@@ -1,12 +1,19 @@
-import { useSearchParams } from 'react-router-dom';
+import { Fragment, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useUpcomingSessions } from '@/hooks/useSessions';
 import SessionCard from '@/components/class-delivery/SessionCard';
 import EmptyState from '@/components/common/EmptyState';
+import { ROUTES } from '@/constants';
 import { useAuthStore } from '@/store/auth.store';
-import type { ScheduledSession } from '@/types';
+import { dayHeading } from '@/utils/sessionTime';
 
 function UpcomingList({ studentId }: { studentId?: string }) {
-  const { data, isLoading } = useUpcomingSessions({ studentId });
+  const { data, isLoading, isError, error } = useUpcomingSessions({
+    studentId,
+    upcoming: true,
+    limit: 50,
+  });
+  const [now] = useState(() => Date.now());
 
   if (isLoading) {
     return (
@@ -16,17 +23,48 @@ function UpcomingList({ studentId }: { studentId?: string }) {
     );
   }
 
+  if (isError) {
+    const message =
+      (error as { response?: { data?: { message?: string } } } | null)?.response?.data?.message ??
+      'We could not load your classes. Please try again.';
+    return <EmptyState message={message} />;
+  }
+
   if (!data?.sessions.length) {
-    return <EmptyState message="No classes scheduled yet" />;
+    return (
+      <div>
+        <EmptyState message="No classes scheduled yet" />
+        <p className="pb-4 text-center text-s text-muted-foreground">
+          Classes appear here once your tutor match is paid for.{' '}
+          <Link to={ROUTES.PAYMENTS} className="text-primary hover:underline">
+            Go to payments
+          </Link>
+          {' · '}
+          <Link to={ROUTES.STUDENT_FIND_TUTOR} className="text-primary hover:underline">
+            Find a tutor
+          </Link>
+        </p>
+      </div>
+    );
   }
 
   return (
     <div className="flex flex-col gap-4 p-4">
-      <h1 className="mb-4 text-2xl font-bold">Upcoming Classes</h1>
+      <h1 className="mb-2 text-2xl font-bold">Upcoming Classes</h1>
       <div className="flex flex-col gap-4">
-        {data.sessions.map((session) => (
-          <SessionCard key={session.id} session={session as unknown as ScheduledSession} />
-        ))}
+        {data.sessions.map((session, index) => {
+          const heading = dayHeading(session.scheduledStart, now);
+          const showHeading =
+            index === 0 || heading !== dayHeading(data.sessions[index - 1].scheduledStart, now);
+          return (
+            <Fragment key={session.id}>
+              {showHeading && (
+                <h2 className="mt-2 text-m font-semibold text-muted-foreground">{heading}</h2>
+              )}
+              <SessionCard session={session} isNext={index === 0} />
+            </Fragment>
+          );
+        })}
       </div>
     </div>
   );

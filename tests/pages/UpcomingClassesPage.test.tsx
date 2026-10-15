@@ -32,4 +32,48 @@ describe('UpcomingClassesPage', () => {
     renderPage('?studentId=s1');
     expect(screen.getByText('No classes scheduled yet')).toBeInTheDocument();
   });
+
+  it('asks the API for upcoming sessions only and groups them under day headings', () => {
+    useAuthStore.setState({ user: { role: 'STUDENT', id: 'u1', email: null, phone: null } });
+    const start = new Date(Date.now() + 5 * 86400000);
+    mockUseUpcomingSessions.mockReturnValue({
+      isLoading: false,
+      data: {
+        sessions: [
+          {
+            id: 'a',
+            cohortId: 'c1',
+            scheduledStart: start.toISOString(),
+            scheduledEnd: new Date(start.getTime() + 3600000).toISOString(),
+            status: 'SCHEDULED',
+            isMakeup: false,
+            recordingStatus: 'PENDING',
+            subjectName: 'Mathematics',
+            tutorName: 'Abel',
+            format: 'ONE_TO_ONE',
+          },
+        ],
+        page: 1,
+        limit: 50,
+        total: 1,
+      },
+    } as never);
+    renderPage('');
+    expect(mockUseUpcomingSessions).toHaveBeenCalledWith(
+      expect.objectContaining({ upcoming: true })
+    );
+    expect(screen.getByText('Mathematics')).toBeInTheDocument();
+    expect(screen.getByText('Next class')).toBeInTheDocument();
+  });
+
+  it('shows the API error message (e.g. account on hold) instead of an empty list', () => {
+    useAuthStore.setState({ user: { role: 'STUDENT', id: 'u1', email: null, phone: null } });
+    mockUseUpcomingSessions.mockReturnValue({
+      isLoading: false,
+      isError: true,
+      error: { response: { data: { message: 'Account on hold' } } },
+    } as never);
+    renderPage('');
+    expect(screen.getByText('Account on hold')).toBeInTheDocument();
+  });
 });

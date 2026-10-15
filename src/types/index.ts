@@ -221,7 +221,8 @@ export interface CohortMember {
 }
 
 // ── class-delivery-library ─────────────────────────────────
-export type SessionStatus = 'SCHEDULED' | 'COMPLETED' | 'MISSED' | 'PAYMENT_PAUSE_RESCHEDULED';
+export type SessionStatus =
+  'SCHEDULED' | 'COMPLETED' | 'MISSED' | 'RESCHEDULED' | 'PAYMENT_PAUSE_RESCHEDULED' | 'CANCELLED';
 export type RecordingStatus = 'PENDING' | 'AVAILABLE' | 'MISSING' | 'ESCALATED';
 
 export interface ScheduledSession {

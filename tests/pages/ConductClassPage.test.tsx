@@ -47,9 +47,7 @@ describe('ConductClassPage', () => {
       },
     } as never);
     const { unmount } = renderPage();
-    expect(
-      screen.getByRole('button', { name: /Generate & submit Jitsi link/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Save Jitsi link/i })).toBeInTheDocument();
     unmount();
 
     mockUseSession.mockReturnValue({
@@ -63,9 +61,7 @@ describe('ConductClassPage', () => {
     } as never);
     renderPage();
     expect(screen.getByRole('button', { name: /Mark session completed/i })).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /Generate & submit Jitsi link/i })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Save Jitsi link/i })).not.toBeInTheDocument();
   });
 
   it('"Mark completed" disabled until scheduledEnd has passed', () => {

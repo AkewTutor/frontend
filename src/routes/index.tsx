@@ -55,6 +55,7 @@ const TutorProfilePage = lazy(() => import('@/pages/tutor/TutorProfilePage'));
 const SubjectRankingPage = lazy(() => import('@/pages/tutor/SubjectRankingPage'));
 const AvailabilityPage = lazy(() => import('@/pages/tutor/AvailabilityPage'));
 const ConductClassPage = lazy(() => import('@/pages/tutor/ConductClassPage'));
+const TutorClassesPage = lazy(() => import('@/pages/tutor/TutorClassesPage'));
 const WeeklyAssessmentPage = lazy(() => import('@/pages/tutor/WeeklyAssessmentPage'));
 const TutorSessionMissesPage = lazy(() => import('@/pages/tutor/TutorSessionMissesPage'));
 const EarningsPage = lazy(() => import('@/pages/tutor/EarningsPage'));
@@ -189,6 +190,7 @@ const router = createBrowserRouter([
       leaf(ROUTES.TUTOR_PROFILE, TutorProfilePage),
       leaf(ROUTES.TUTOR_SUBJECTS, SubjectRankingPage),
       leaf(ROUTES.TUTOR_AVAILABILITY, AvailabilityPage),
+      leaf(ROUTES.TUTOR_CLASSES, TutorClassesPage),
       leaf(ROUTES.TUTOR_CONDUCT_CLASS, ConductClassPage),
       leaf(ROUTES.TUTOR_ASSESSMENTS, WeeklyAssessmentPage),
       leaf(ROUTES.TUTOR_SESSION_MISSES, TutorSessionMissesPage),

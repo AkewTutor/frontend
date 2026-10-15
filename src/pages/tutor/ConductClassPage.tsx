@@ -1,11 +1,33 @@
 import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import type { AxiosError } from 'axios';
+import { toast } from 'sonner';
 import { useSession, useProvideLink, useMarkCompleted } from '@/hooks/useSessions';
 import { useUploadRecording } from '@/hooks/useRecordings';
 import RecordingIndicatorBanner from '@/components/class-delivery/RecordingIndicatorBanner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+
+function apiMessage(error: unknown, fallback: string): string {
+  return (error as AxiosError<{ message?: string }> | null)?.response?.data?.message ?? fallback;
+}
+
+/** Jitsi links must be full web addresses; anything else is rejected before it is sent. */
+function isWebUrl(value: string): boolean {
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === 'https:' || url.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+/** Public Jitsi needs no API: any unused room name is a new room. */
+function newJitsiRoomUrl(sessionId?: string): string {
+  const random = Math.random().toString(36).slice(2, 10);
+  return `https://meet.jit.si/AKEWTutor-${(sessionId ?? '').slice(0, 4)}-${random}`;
+}
 
 export default function ConductClassPage() {
   const { sessionId } = useParams<{ sessionId: string }>();
@@ -15,6 +37,7 @@ export default function ConductClassPage() {
   const { mutate: uploadRecording, isPending: uploading } = useUploadRecording();
 
   const [jitsiUrl, setJitsiUrl] = useState('');
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -29,6 +52,26 @@ export default function ConductClassPage() {
   const showBanner = isStarted && !['MISSING', 'ESCALATED'].includes(session.recordingStatus);
   const canComplete = now >= new Date(session.scheduledEnd).getTime();
 
+  const submitLink = () => {
+    if (!sessionId) return;
+    const value = jitsiUrl.trim();
+    if (!isWebUrl(value)) {
+      setLinkError(
+        'Enter a full link starting with https://, for example https://meet.jit.si/my-class'
+      );
+      return;
+    }
+    setLinkError(null);
+    provideLink(
+      { sessionId, jitsiLinkUrl: value },
+      {
+        onSuccess: () => toast.success('Link saved. Your students can now join.'),
+        onError: (error) =>
+          toast.error(apiMessage(error, 'Could not save the link. Please try again.')),
+      }
+    );
+  };
+
   return (
     <div className="flex flex-col gap-6 p-4">
       <h1 className="text-2xl font-bold">Conduct Class</h1>
@@ -36,10 +79,11 @@ export default function ConductClassPage() {
 
       {!session.jitsiLinkUrl ? (
         <form
+          noValidate
           className="flex max-w-sm flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (jitsiUrl && sessionId) provideLink({ sessionId, jitsiLinkUrl: jitsiUrl });
+            submitLink();
           }}
         >
           <div>
@@ -47,13 +91,35 @@ export default function ConductClassPage() {
             <Input
               id="jitsiLink"
               value={jitsiUrl}
-              onChange={(e) => setJitsiUrl(e.target.value)}
+              aria-invalid={linkError ? true : undefined}
+              aria-describedby={linkError ? 'jitsiLink-error' : undefined}
+              onChange={(e) => {
+                setJitsiUrl(e.target.value);
+                if (linkError) setLinkError(null);
+              }}
               placeholder="https://meet.jit.si/..."
             />
+            {linkError && (
+              <p id="jitsiLink-error" role="alert" className="mt-1 text-s text-danger">
+                {linkError}
+              </p>
+            )}
           </div>
-          <Button type="submit" disabled={providing || !jitsiUrl}>
-            Generate & submit Jitsi link
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" disabled={providing || !jitsiUrl}>
+              Save Jitsi link
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setJitsiUrl(newJitsiRoomUrl(sessionId));
+                setLinkError(null);
+              }}
+            >
+              Create a room for me
+            </Button>
+          </div>
         </form>
       ) : (
         <div className="flex flex-col gap-4">
@@ -72,7 +138,19 @@ export default function ConductClassPage() {
             variant="secondary"
             className="w-fit"
             disabled={!canComplete || completing}
-            onClick={() => sessionId && markComplete({ sessionId })}
+            onClick={() =>
+              sessionId &&
+              markComplete(
+                { sessionId },
+                {
+                  onSuccess: () => toast.success('Class marked as completed.'),
+                  onError: (error) =>
+                    toast.error(
+                      apiMessage(error, 'Could not complete the class. Please try again.')
+                    ),
+                }
+              )
+            }
           >
             Mark session completed
           </Button>
@@ -84,7 +162,15 @@ export default function ConductClassPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (sessionId && file) uploadRecording({ sessionId, file });
+            if (sessionId && file)
+              uploadRecording(
+                { sessionId, file },
+                {
+                  onSuccess: () => toast.success('Recording uploaded.'),
+                  onError: (error) =>
+                    toast.error(apiMessage(error, 'Upload failed. Please try again.')),
+                }
+              );
           }}
           className="flex flex-col gap-2"
         >

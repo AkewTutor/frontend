@@ -3,12 +3,19 @@ import type { AxiosError } from 'axios';
 
 import { QUERY_KEYS } from '@/constants';
 import api from '@/lib/axios';
-import type { ScheduledSession, SessionStatus } from '@/types';
+import type { CohortFormat, ScheduledSession, SessionStatus } from '@/types';
 
 export type SessionListItem = Pick<
   ScheduledSession,
   'id' | 'cohortId' | 'scheduledStart' | 'scheduledEnd' | 'status' | 'isMakeup' | 'recordingStatus'
->;
+> & {
+  jitsiLinkUrl?: string | null;
+  subjectName?: string | null;
+  tutorName?: string | null;
+  format?: CohortFormat | null;
+  /** Head count of paid members (group formats); never their identities. */
+  memberCount?: number | null;
+};
 
 export interface SessionListResponse {
   sessions: SessionListItem[];
@@ -32,6 +39,8 @@ export interface CompleteSessionResponse {
 export function useUpcomingSessions(params?: {
   studentId?: string;
   status?: SessionStatus;
+  /** Only sessions that have not ended and are still open, soonest first. */
+  upcoming?: boolean;
   page?: number;
   limit?: number;
 }) {
