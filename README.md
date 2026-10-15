@@ -7,17 +7,17 @@
 
 ## ✨ Features
 
-* ⚡ **Vite** for lightning-fast development and builds
-* 🔷 **TypeScript** for type-safe development
-* 🎨 **Tailwind CSS v4** with **shadcn/ui** and Radix UI primitives
-* 🔄 **TanStack Query** for server-state management
-* 🧠 **Zustand** for lightweight client-state management
-* 🌐 **Axios** with centralized configuration and interceptors
-* 🛣️ **React Router v7** with lazy-loaded routes
-* 📝 **React Hook Form + Zod** for robust forms and validation
-* 🧪 **Vitest + React Testing Library** for testing
-* 🧹 **ESLint + Prettier + Husky + lint-staged** for consistent, automated code quality
-* 📦 Opinionated folder structure designed for long-term scalability
+- ⚡ **Vite** for lightning-fast development and builds
+- 🔷 **TypeScript** for type-safe development
+- 🎨 **Tailwind CSS v4** with **shadcn/ui** and Radix UI primitives
+- 🔄 **TanStack Query** for server-state management
+- 🧠 **Zustand** for lightweight client-state management
+- 🌐 **Axios** with centralized configuration and interceptors
+- 🛣️ **React Router v7** with lazy-loaded routes
+- 📝 **React Hook Form + Zod** for robust forms and validation
+- 🧪 **Vitest + React Testing Library** for testing
+- 🧹 **ESLint + Prettier + Husky + lint-staged** for consistent, automated code quality
+- 📦 Opinionated folder structure designed for long-term scalability
 
 ---
 
@@ -48,13 +48,13 @@ This template is designed specifically for authenticated Single Page Application
 
 Ideal for:
 
-* SaaS products
-* Internal company tools
-* Admin dashboards
-* Analytics platforms
-* CRM systems
-* Data visualization applications
-* Management portals
+- SaaS products
+- Internal company tools
+- Admin dashboards
+- Analytics platforms
+- CRM systems
+- Data visualization applications
+- Management portals
 
 ---
 
@@ -62,11 +62,11 @@ Ideal for:
 
 Use another starter (such as a Next.js template) if your project requires:
 
-* SEO
-* Server-side rendering (SSR)
-* Static site generation (SSG)
-* Server Actions
-* Public marketing websites
+- SEO
+- Server-side rendering (SSR)
+- Static site generation (SSG)
+- Server Actions
+- Public marketing websites
 
 ---
 
@@ -74,7 +74,7 @@ Use another starter (such as a Next.js template) if your project requires:
 
 ## Prerequisites
 
-* Node.js **20.x**
+- Node.js **20.x**
 
 The repository includes an `.nvmrc` file.
 
@@ -197,21 +197,21 @@ This template intentionally enforces a few rules to keep applications maintainab
 ✅ Correct
 
 ```ts
-import axios from "@/lib/axios";
+import axios from '@/lib/axios';
 ```
 
 ❌ Never
 
 ```ts
-import axios from "axios";
+import axios from 'axios';
 ```
 
 The configured instance automatically handles:
 
-* Authorization headers
-* Request interceptors
-* Response interceptors
-* Global 401 handling
+- Authorization headers
+- Request interceptors
+- Response interceptors
+- Global 401 handling
 
 ---
 
@@ -233,12 +233,12 @@ const { data } = useQuery(...);
 
 Benefits:
 
-* Automatic caching
-* Background refetching
-* Loading states
-* Error handling
-* Cache invalidation
-* Request deduplication
+- Automatic caching
+- Background refetching
+- Loading states
+- Error handling
+- Cache invalidation
+- Request deduplication
 
 ---
 
@@ -247,7 +247,7 @@ Benefits:
 Always import:
 
 ```ts
-import { env } from "@/config/env";
+import { env } from '@/config/env';
 ```
 
 This guarantees all environment variables are validated before the application runs.
@@ -260,21 +260,21 @@ This guarantees all environment variables are validated before the application r
 
 Use for:
 
-* Users
-* Products
-* Orders
-* API responses
-* Remote data
+- Users
+- Products
+- Orders
+- API responses
+- Remote data
 
 ### Zustand
 
 Use for:
 
-* Authentication
-* Theme
-* Sidebar state
-* Modal state
-* UI preferences
+- Authentication
+- Theme
+- Sidebar state
+- Modal state
+- UI preferences
 
 A simple rule:
 
@@ -304,10 +304,10 @@ Authentication is handled using **Zustand Persist** with **localStorage**.
 
 This approach is intentionally chosen because it is:
 
-* Simple
-* Reliable
-* Standard for authenticated SPAs
-* Easy to integrate with any backend
+- Simple
+- Reliable
+- Standard for authenticated SPAs
+- Easy to integrate with any backend
 
 Trade-off:
 
@@ -315,9 +315,9 @@ Since tokens live in JavaScript-accessible storage, an XSS vulnerability could e
 
 Projects requiring stricter security should instead use:
 
-* httpOnly cookies
-* Backend-managed sessions
-* CSRF protection
+- httpOnly cookies
+- Backend-managed sessions
+- CSRF protection
 
 Those patterns require backend support and are intentionally outside the scope of this template.
 
@@ -351,9 +351,9 @@ npm run test
 
 Technology stack:
 
-* Vitest
-* React Testing Library
-* jsdom
+- Vitest
+- React Testing Library
+- jsdom
 
 Tests should mirror the source directory structure.
 
@@ -363,8 +363,8 @@ Tests should mirror the source directory structure.
 
 Pages are lazy-loaded using:
 
-* `React.lazy()`
-* `Suspense`
+- `React.lazy()`
+- `Suspense`
 
 This keeps the initial bundle small and improves loading performance as the application grows.
 
@@ -378,12 +378,12 @@ This repository is intended to be cloned for future projects.
 
 Avoid committing:
 
-* Business logic
-* Domain models
-* Project-specific API endpoints
-* Real authentication implementations
-* Customer data
-* Hardcoded application content
+- Business logic
+- Domain models
+- Project-specific API endpoints
+- Real authentication implementations
+- Customer data
+- Hardcoded application content
 
 Infrastructure belongs here.
 
@@ -395,11 +395,11 @@ Business logic belongs in the cloned project.
 
 This template favors:
 
-* Simplicity over cleverness
-* Convention over configuration
-* Scalability over shortcuts
-* Readability over abstraction
-* Explicit architecture over hidden magic
+- Simplicity over cleverness
+- Convention over configuration
+- Scalability over shortcuts
+- Readability over abstraction
+- Explicit architecture over hidden magic
 
 The goal is to provide a foundation that remains maintainable whether your application has **5 pages or 500**.
 

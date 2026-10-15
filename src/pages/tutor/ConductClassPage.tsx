@@ -23,6 +23,9 @@ function isWebUrl(value: string): boolean {
   }
 }
 
+/** Minutes before the start from which the link can be added or changed (matches the API). */
+const LINK_WINDOW_MINUTES = 30;
+
 /** Public Jitsi needs no API: any unused room name is a new room. */
 function newJitsiRoomUrl(sessionId?: string): string {
   const random = Math.random().toString(36).slice(2, 10);
@@ -38,6 +41,7 @@ export default function ConductClassPage() {
 
   const [jitsiUrl, setJitsiUrl] = useState('');
   const [linkError, setLinkError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -51,6 +55,12 @@ export default function ConductClassPage() {
   const isStarted = now >= new Date(session.scheduledStart).getTime();
   const showBanner = isStarted && !['MISSING', 'ESCALATED'].includes(session.recordingStatus);
   const canComplete = now >= new Date(session.scheduledEnd).getTime();
+  const opensAt = new Date(session.scheduledStart).getTime() - LINK_WINDOW_MINUTES * 60_000;
+  const windowOpen = now >= opensAt;
+  const hasLink = !!session.jitsiLinkUrl;
+  const noLinkEnded = !hasLink && canComplete;
+  const showForm = !hasLink || editing;
+  const formLocked = !windowOpen || (hasLink && isStarted);
 
   const submitLink = () => {
     if (!sessionId) return;
@@ -65,7 +75,11 @@ export default function ConductClassPage() {
     provideLink(
       { sessionId, jitsiLinkUrl: value },
       {
-        onSuccess: () => toast.success('Link saved. Your students can now join.'),
+        onSuccess: () => {
+          setEditing(false);
+          setJitsiUrl('');
+          toast.success('Link saved. Your students can now join.');
+        },
         onError: (error) =>
           toast.error(apiMessage(error, 'Could not save the link. Please try again.')),
       }
@@ -77,7 +91,11 @@ export default function ConductClassPage() {
       <h1 className="text-2xl font-bold">Conduct Class</h1>
       <RecordingIndicatorBanner visible={showBanner} />
 
-      {!session.jitsiLinkUrl ? (
+      {noLinkEnded ? (
+        <div role="alert" className="max-w-sm rounded-md border border-danger p-4 text-danger">
+          No link was submitted for this class, so it can't be marked completed.
+        </div>
+      ) : showForm ? (
         <form
           noValidate
           className="flex max-w-sm flex-col gap-4"
@@ -98,7 +116,19 @@ export default function ConductClassPage() {
                 if (linkError) setLinkError(null);
               }}
               placeholder="https://meet.jit.si/..."
+              disabled={formLocked}
             />
+            {!windowOpen && (
+              <p className="mt-1 text-s">
+                You can add the link from{' '}
+                {new Date(opensAt).toLocaleString([], {
+                  weekday: 'short',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}{' '}
+                ({LINK_WINDOW_MINUTES} minutes before the class starts).
+              </p>
+            )}
             {linkError && (
               <p id="jitsiLink-error" role="alert" className="mt-1 text-s text-danger">
                 {linkError}
@@ -106,12 +136,13 @@ export default function ConductClassPage() {
             )}
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={providing || !jitsiUrl}>
+            <Button type="submit" disabled={providing || !jitsiUrl || formLocked}>
               Save Jitsi link
             </Button>
             <Button
               type="button"
               variant="secondary"
+              disabled={formLocked}
               onClick={() => {
                 setJitsiUrl(newJitsiRoomUrl(sessionId));
                 setLinkError(null);
@@ -119,6 +150,19 @@ export default function ConductClassPage() {
             >
               Create a room for me
             </Button>
+            {editing && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setEditing(false);
+                  setJitsiUrl('');
+                  setLinkError(null);
+                }}
+              >
+                Cancel
+              </Button>
+            )}
           </div>
         </form>
       ) : (
@@ -134,6 +178,18 @@ export default function ConductClassPage() {
               {session.jitsiLinkUrl}
             </a>
           </p>
+          {windowOpen && !isStarted && (
+            <Button
+              variant="secondary"
+              className="w-fit"
+              onClick={() => {
+                setJitsiUrl(session.jitsiLinkUrl ?? '');
+                setEditing(true);
+              }}
+            >
+              Change link
+            </Button>
+          )}
           <Button
             variant="secondary"
             className="w-fit"
@@ -157,33 +213,35 @@ export default function ConductClassPage() {
         </div>
       )}
 
-      <div className="mt-8 max-w-sm border-t pt-4">
-        <h3 className="mb-2 text-lg font-semibold">Manual Recording Upload</h3>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (sessionId && file)
-              uploadRecording(
-                { sessionId, file },
-                {
-                  onSuccess: () => toast.success('Recording uploaded.'),
-                  onError: (error) =>
-                    toast.error(apiMessage(error, 'Upload failed. Please try again.')),
-                }
-              );
-          }}
-          className="flex flex-col gap-2"
-        >
-          <Input
-            type="file"
-            accept="video/mp4,video/webm"
-            onChange={(e) => setFile(e.target.files?.[0] || null)}
-          />
-          <Button type="submit" disabled={uploading || !file}>
-            Upload
-          </Button>
-        </form>
-      </div>
+      {hasLink && (
+        <div className="mt-8 max-w-sm border-t pt-4">
+          <h3 className="mb-2 text-lg font-semibold">Manual Recording Upload</h3>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (sessionId && file)
+                uploadRecording(
+                  { sessionId, file },
+                  {
+                    onSuccess: () => toast.success('Recording uploaded.'),
+                    onError: (error) =>
+                      toast.error(apiMessage(error, 'Upload failed. Please try again.')),
+                  }
+                );
+            }}
+            className="flex flex-col gap-2"
+          >
+            <Input
+              type="file"
+              accept="video/mp4,video/webm"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+            />
+            <Button type="submit" disabled={uploading || !file}>
+              Upload
+            </Button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
