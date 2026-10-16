@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import type { AxiosError } from 'axios';
 import { toast } from 'sonner';
+import api from '@/lib/axios';
 import { useSession, useProvideLink, useMarkCompleted } from '@/hooks/useSessions';
 import { useUploadRecording } from '@/hooks/useRecordings';
 import RecordingIndicatorBanner from '@/components/class-delivery/RecordingIndicatorBanner';
@@ -172,6 +173,19 @@ export default function ConductClassPage() {
             <a
               href={session.jitsiLinkUrl}
               target="_blank"
+              onClick={async (e) => {
+                e.preventDefault();
+                const popup = window.open('', '_blank');
+                try {
+                  const res = await api.post<{ jitsiLinkUrl: string }>(
+                    `/sessions/${session.id}/join`
+                  );
+                  if (popup) popup.location.href = res.data.jitsiLinkUrl;
+                } catch (error) {
+                  popup?.close();
+                  toast.error(apiMessage(error, 'Could not join the class. Please try again.'));
+                }
+              }}
               rel="noreferrer"
               className="text-primary hover:underline"
             >

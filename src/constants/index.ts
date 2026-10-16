@@ -57,6 +57,7 @@ export const ROUTES = {
   ADMIN_LIBRARY: '/admin/library', // ?cohortId=:id (query param)
   TUTOR_SESSION_MISSES: '/tutor/session-misses',
   ADMIN_SESSION_MISSES: '/admin/session-misses',
+  ADMIN_RESCHEDULES: '/admin/reschedules',
 
   // ── messaging ──
   MESSAGING: '/messaging',
@@ -120,6 +121,7 @@ export const QUERY_KEYS = {
   LIBRARY_MATERIALS: 'library-materials',
   ASSESSMENTS: 'assessments',
   SESSION_MISSES: 'session-misses',
+  ADMIN_RESCHEDULES: 'admin-reschedules',
 
   // ── messaging ──
   THREAD: 'thread',

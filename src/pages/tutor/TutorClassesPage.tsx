@@ -26,6 +26,9 @@ function ClassRow({ session, ended }: { session: SessionListItem; ended: boolean
           </span>
           <span>{hasLink ? 'Link shared' : 'No link yet'}</span>
           {session.status !== 'SCHEDULED' && <StatusBadge status={session.status} />}
+          {session.pendingReschedule && (
+            <StatusBadge status="RESCHEDULE_PENDING" severity="warning" />
+          )}
         </div>
       </div>
       <Button asChild size="sm">

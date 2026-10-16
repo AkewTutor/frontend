@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import type { AxiosError } from 'axios';
+import { toast } from 'sonner';
+import api from '@/lib/axios';
 import CountdownTimer from '@/components/common/CountdownTimer';
 import StatusBadge from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
@@ -28,6 +31,7 @@ export interface SessionCardData extends Pick<
   tutorName?: string | null;
   format?: CohortFormat | null;
   memberCount?: number | null;
+  pendingReschedule?: { id: string; requestedNewStart: string } | null;
 }
 
 interface Props {
@@ -38,6 +42,7 @@ interface Props {
 
 export default function SessionCard({ session, isNext = false }: Props) {
   const [now, setNow] = useState(() => Date.now());
+  const [joining, setJoining] = useState(false);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30000);
     return () => clearInterval(id);
@@ -53,10 +58,31 @@ export default function SessionCard({ session, isNext = false }: Props) {
 
   const isGroup = isGroupFormat(session.format);
   const closed = ['COMPLETED', 'MISSED', 'CANCELLED'].includes(session.status) || hasEnded;
-  const canReschedule = !closed && !isGroup && untilStart >= 12 * HOUR;
+  const canReschedule =
+    !closed && !isGroup && untilStart >= 12 * HOUR && !session.pendingReschedule;
   const chip = formatLabel(session.format, session.memberCount);
   const hasLink = Boolean(session.jitsiLinkUrl);
   const helperId = `join-help-${session.id}`;
+
+  // Log the Join click (attendance evidence), then open the link. The blank tab is opened
+  // synchronously so the browser does not treat the delayed open as a blocked popup.
+  const handleJoin = async () => {
+    const popup = window.open('', '_blank');
+    setJoining(true);
+    try {
+      const res = await api.post<{ jitsiLinkUrl: string }>(`/sessions/${session.id}/join`);
+      if (popup) popup.location.href = res.data.jitsiLinkUrl;
+      else window.open(res.data.jitsiLinkUrl, '_blank');
+    } catch (error) {
+      popup?.close();
+      toast.error(
+        (error as AxiosError<{ message?: string }>)?.response?.data?.message ??
+          'Could not join the class. Please try again.'
+      );
+    } finally {
+      setJoining(false);
+    }
+  };
 
   return (
     <div
@@ -112,13 +138,23 @@ export default function SessionCard({ session, isNext = false }: Props) {
         </div>
       )}
 
+      {session.pendingReschedule && <StatusBadge status="RESCHEDULE_PENDING" severity="warning" />}
+
+      {session.pendingReschedule && (
+        <p className="text-s text-muted-foreground">
+          Reschedule pending admin approval. Requested:{' '}
+          {new Date(session.pendingReschedule.requestedNewStart).toLocaleString()}. Your class stays
+          at this time until an admin decides.
+        </p>
+      )}
+
       <div className="mt-1 flex flex-wrap items-center gap-4">
         <Button
           size="sm"
-          disabled={!hasLink}
+          disabled={!hasLink || joining}
           aria-describedby={!hasLink && !closed ? helperId : undefined}
           className="disabled:border-transparent disabled:bg-ink/10 disabled:text-ink/60 disabled:opacity-100"
-          onClick={() => session.jitsiLinkUrl && window.open(session.jitsiLinkUrl, '_blank')}
+          onClick={handleJoin}
         >
           Join
         </Button>

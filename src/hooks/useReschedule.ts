@@ -11,6 +11,7 @@ export interface RescheduleResponse {
   requestedNewStart: string;
   noticeHours: string;
   classification: RescheduleClassification;
+  status?: 'APPLIED' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
   freeReschedulesUsedThisMonth?: number;
   sessionMissId?: string;
 }

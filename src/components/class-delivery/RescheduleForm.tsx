@@ -76,15 +76,35 @@ export default function RescheduleForm({ session, onSuccess }: RescheduleFormPro
       <div className="flex max-w-lg flex-col gap-4 rounded-md border p-6">
         <div className="flex items-center gap-3">
           <FontAwesomeIcon icon={faCircleCheck} className="text-2xl text-success" aria-hidden />
-          <h2 className="text-xl font-semibold">Reschedule request confirmed</h2>
+          <h2 className="text-xl font-semibold">
+            {data.status === 'PENDING_REVIEW'
+              ? 'Reschedule request sent for admin review'
+              : 'Reschedule request confirmed'}
+          </h2>
         </div>
-        <p>
-          Your class has been moved to{' '}
-          <strong>{new Date(data.requestedNewStart).toLocaleString()}</strong>.
-        </p>
+        {data.status === 'PENDING_REVIEW' ? (
+          <p>
+            You have used your free reschedules for this month. Your class stays at its current time
+            until an admin approves the move to{' '}
+            <strong>{new Date(data.requestedNewStart).toLocaleString()}</strong>.
+          </p>
+        ) : (
+          <p>
+            Your class has been moved to{' '}
+            <strong>{new Date(data.requestedNewStart).toLocaleString()}</strong>.
+          </p>
+        )}
         <p className="text-s text-muted-foreground">Notice provided: {data.noticeHours} hours</p>
         <p>
-          Classification: <StatusBadge status={data.classification} />
+          {data.status === 'PENDING_REVIEW' ? (
+            <>
+              Status: <StatusBadge status="PENDING_ADMIN_REVIEW" severity="warning" />
+            </>
+          ) : (
+            <>
+              Classification: <StatusBadge status={data.classification} />
+            </>
+          )}
         </p>
 
         {data.classification === 'SAME_DAY_MISS' && (

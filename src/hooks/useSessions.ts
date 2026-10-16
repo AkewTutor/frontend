@@ -15,6 +15,7 @@ export type SessionListItem = Pick<
   format?: CohortFormat | null;
   /** Head count of paid members (group formats); never their identities. */
   memberCount?: number | null;
+  pendingReschedule?: { id: string; requestedNewStart: string } | null;
 };
 
 export interface SessionListResponse {

@@ -98,6 +98,7 @@ export const ADMIN_NAV: NavItem[] = [
   { label: 'Recording compliance', to: ROUTES.ADMIN_RECORDING_COMPLIANCE, icon: faVideo },
   { label: 'Library', to: ROUTES.ADMIN_LIBRARY, icon: faFileLines },
   { label: 'Session misses', to: ROUTES.ADMIN_SESSION_MISSES, icon: faClipboardList },
+  { label: 'Reschedules', to: ROUTES.ADMIN_RESCHEDULES, icon: faCalendarDays },
   { label: 'Badges', to: ROUTES.ADMIN_BADGES, icon: faMedal },
   { label: 'Challenges', to: ROUTES.ADMIN_CHALLENGES, icon: faBolt },
   { label: 'Pricing', to: ROUTES.ADMIN_PRICING, icon: faTag },
