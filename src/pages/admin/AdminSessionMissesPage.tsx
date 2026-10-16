@@ -4,6 +4,7 @@ import { useSessionMisses } from '@/hooks/useSessionMiss';
 import SessionMissTable from '@/components/class-delivery/SessionMissTable';
 import EscalationBanner from '@/components/class-delivery/EscalationBanner';
 import RecordMissForm from '@/components/class-delivery/RecordMissForm';
+import AttendanceQueue from '@/components/class-delivery/AttendanceQueue';
 import EmptyState from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/button';
 
@@ -48,11 +49,18 @@ export default function AdminSessionMissesPage() {
     <div className="admin-session-misses-page">
       <h1>Admin: Session Misses</h1>
 
+      <section className="mb-8">
+        <h2 className="mb-2 text-lg font-semibold">Classes needing a decision</h2>
+        <AttendanceQueue />
+      </section>
+
       <div className="admin-actions" style={{ display: 'flex', gap: '2rem' }}>
-        <div className="record-panel">
-          <h2>Record a Miss</h2>
+        <details className="record-panel" open={Boolean(initialSessionId)}>
+          <summary className="cursor-pointer font-semibold">
+            Record a miss by hand (exceptions only)
+          </summary>
           <RecordMissForm initialSessionId={initialSessionId} />
-        </div>
+        </details>
 
         <div className="list-panel" style={{ flex: 1 }}>
           <div className="filters">

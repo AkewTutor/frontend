@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import ConductClassPage from '@/pages/tutor/ConductClassPage';
 import { useSession } from '@/hooks/useSessions';
 
+vi.mock('@/components/class-delivery/TutorAttendanceSection', () => ({ default: () => null }));
 vi.mock('@/hooks/useSessions', () => ({
   useSession: vi.fn(),
   useProvideLink: () => ({ mutate: vi.fn(), isPending: false }),

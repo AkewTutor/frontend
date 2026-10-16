@@ -6,6 +6,7 @@ import type { SessionMissListResponse } from '@/types';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 
+vi.mock('@/components/class-delivery/AttendanceQueue', () => ({ default: () => null }));
 vi.mock('@/hooks/useSessionMiss');
 vi.mock('@/components/common/EmptyState', () => ({
   default: ({ message }: { message: string }) =>

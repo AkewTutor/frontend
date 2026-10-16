@@ -122,6 +122,9 @@ export const QUERY_KEYS = {
   ASSESSMENTS: 'assessments',
   SESSION_MISSES: 'session-misses',
   ADMIN_RESCHEDULES: 'admin-reschedules',
+  ATTENDANCE_PENDING: 'attendance-pending',
+  ATTENDANCE_MINE: 'attendance-mine',
+  ATTENDANCE_QUEUE: 'attendance-queue',
 
   // ── messaging ──
   THREAD: 'thread',

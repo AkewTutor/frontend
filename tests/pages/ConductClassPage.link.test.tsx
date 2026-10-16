@@ -5,6 +5,7 @@ import ConductClassPage from '@/pages/tutor/ConductClassPage';
 import { useSession } from '@/hooks/useSessions';
 
 const provideLink = vi.fn();
+vi.mock('@/components/class-delivery/TutorAttendanceSection', () => ({ default: () => null }));
 vi.mock('@/hooks/useSessions', () => ({
   useSession: vi.fn(),
   useProvideLink: () => ({ mutate: provideLink, isPending: false }),

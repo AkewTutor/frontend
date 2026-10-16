@@ -6,6 +6,7 @@ import api from '@/lib/axios';
 import { useSession, useProvideLink, useMarkCompleted } from '@/hooks/useSessions';
 import { useUploadRecording } from '@/hooks/useRecordings';
 import RecordingIndicatorBanner from '@/components/class-delivery/RecordingIndicatorBanner';
+import TutorAttendanceSection from '@/components/class-delivery/TutorAttendanceSection';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -171,7 +172,7 @@ export default function ConductClassPage() {
           <p>
             Link:{' '}
             <a
-              href={session.jitsiLinkUrl}
+              href={session.jitsiLinkUrl ?? undefined}
               target="_blank"
               onClick={async (e) => {
                 e.preventDefault();
@@ -225,6 +226,17 @@ export default function ConductClassPage() {
             Mark session completed
           </Button>
         </div>
+      )}
+
+      {canComplete && (
+        <TutorAttendanceSection
+          sessionId={sessionId ?? ''}
+          plannedMinutes={Math.round(
+            (new Date(session.scheduledEnd).getTime() -
+              new Date(session.scheduledStart).getTime()) /
+              60000
+          )}
+        />
       )}
 
       {hasLink && (

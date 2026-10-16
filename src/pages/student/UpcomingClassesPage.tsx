@@ -2,6 +2,8 @@ import { Fragment, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useUpcomingSessions } from '@/hooks/useSessions';
 import SessionCard from '@/components/class-delivery/SessionCard';
+import AttendancePrompts from '@/components/class-delivery/AttendancePrompts';
+import StudentAttendanceFocus from '@/components/class-delivery/StudentAttendanceFocus';
 import EmptyState from '@/components/common/EmptyState';
 import { ROUTES } from '@/constants';
 import { useAuthStore } from '@/store/auth.store';
@@ -73,11 +75,23 @@ function UpcomingList({ studentId }: { studentId?: string }) {
 export default function UpcomingClassesPage() {
   const [params] = useSearchParams();
   const studentId = params.get('studentId') ?? undefined;
+  const attendanceId = params.get('attendance') ?? undefined;
   const user = useAuthStore((s) => s.user);
 
   if (user?.role === 'PARENT' && !studentId) {
-    return <EmptyState message="Please select a student" />;
+    return (
+      <>
+        {attendanceId && <StudentAttendanceFocus sessionId={attendanceId} />}
+        <EmptyState message="Please select a student" />
+      </>
+    );
   }
 
-  return <UpcomingList studentId={studentId} />;
+  return (
+    <>
+      {attendanceId && <StudentAttendanceFocus sessionId={attendanceId} />}
+      <AttendancePrompts studentId={studentId} />
+      <UpcomingList studentId={studentId} />
+    </>
+  );
 }

@@ -5,6 +5,8 @@ import UpcomingClassesPage from '@/pages/student/UpcomingClassesPage';
 import { useUpcomingSessions } from '@/hooks/useSessions';
 import { useAuthStore } from '@/store/auth.store';
 
+vi.mock('@/components/class-delivery/AttendancePrompts', () => ({ default: () => null }));
+vi.mock('@/components/class-delivery/StudentAttendanceFocus', () => ({ default: () => null }));
 vi.mock('@/hooks/useSessions', () => ({
   useUpcomingSessions: vi.fn(),
 }));
