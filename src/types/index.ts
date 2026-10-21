@@ -472,6 +472,10 @@ export interface FormatPricing {
 export type RefundStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface RefundCase {
+  studentName?: string;
+  studentEmail?: string | null;
+  tutorName?: string;
+  tutorEmail?: string | null;
   id: string;
   paymentId: string;
   amount: string;
