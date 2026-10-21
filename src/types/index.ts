@@ -1,4 +1,4 @@
-﻿// API response shape matching your backend's ApiResponse class
+// API response shape matching your backend's ApiResponse class
 export interface ApiResponse<T> {
   statusCode: number;
   success: boolean;
@@ -474,6 +474,10 @@ export interface FormatPricing {
 export type RefundStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface RefundCase {
+  studentName?: string;
+  studentEmail?: string | null;
+  tutorName?: string;
+  tutorEmail?: string | null;
   id: string;
   paymentId: string;
   amount: string;
