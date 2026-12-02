@@ -4,6 +4,16 @@ import StudentScope from '@/components/gamification/StudentScope';
 import XPProgressBar from '@/components/gamification/XPProgressBar';
 import { useMyBadges, useMyProgress } from '@/hooks/useGamification';
 
+const REASON_LABELS: Record<string, string> = {
+  CLASS_ATTENDED: 'Class attended',
+  ASSESSMENT_COMPLETED: 'Assessment completed',
+  STREAK_MILESTONE: 'Streak milestone',
+  CHALLENGE_COMPLETED: 'Challenge completed',
+  BADGE_AWARDED: 'Badge awarded',
+};
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+const xpFormat = new Intl.NumberFormat(undefined, { signDisplay: 'exceptZero' });
+
 function AchievementsContent({ studentId }: { studentId: string | undefined }) {
   const progress = useMyProgress(studentId);
   const badges = useMyBadges(studentId);
@@ -17,6 +27,33 @@ function AchievementsContent({ studentId }: { studentId: string | undefined }) {
     <div className="flex flex-col gap-space-lg">
       <XPProgressBar totalXP={progress.data.totalXP} />
       <StreakFlame streak={progress.data.streak} totalXP={progress.data.totalXP} />
+      <section className="space-y-2" aria-labelledby="xp-history-heading">
+        <h2 id="xp-history-heading" className="text-m font-semibold">
+          Recent XP activity
+        </h2>
+        {progress.data.recentEntries.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No XP activity yet.</p>
+        ) : (
+          <ul className="divide-y rounded-md border">
+            {progress.data.recentEntries.map((entry, index) => (
+              <li
+                key={`${entry.createdAt}-${index}`}
+                className="flex items-center justify-between gap-4 px-4 py-3"
+              >
+                <div>
+                  <p className="font-medium">{REASON_LABELS[entry.reason] ?? 'Other activity'}</p>
+                  <time className="text-sm text-muted-foreground" dateTime={entry.createdAt}>
+                    {dateFormat.format(new Date(entry.createdAt))}
+                  </time>
+                </div>
+                <span className="shrink-0 font-semibold tabular-nums">
+                  {xpFormat.format(entry.amount)} XP
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <section className="flex flex-col gap-space-md">
         <h2 className="text-m font-semibold">Badges</h2>
         <BadgeGrid badges={badges.data.badges} />

@@ -49,7 +49,7 @@ function ParentScope({ children, studentId, onStudentChange }: StudentScopeProps
           >
             {active.map((r, i) => (
               <option key={r.id} value={r.studentId}>
-                {`Student ${i + 1}`}
+                {r.studentName || `Student ${i + 1}`}
               </option>
             ))}
           </select>
