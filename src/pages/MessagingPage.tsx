@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import EmptyState from '@/components/common/EmptyState';
 import MessageThreadView from '@/components/messaging/MessageThreadView';
 import { Button } from '@/components/ui/button';
+import { ROUTES } from '@/constants';
 import { useMyCohorts } from '@/hooks/useCohort';
+import { useAuthStore } from '@/store/auth.store';
 import type { CohortFormat } from '@/types';
 
 const FORMAT_LABEL: Record<CohortFormat, string> = {
@@ -14,6 +17,7 @@ const FORMAT_LABEL: Record<CohortFormat, string> = {
 
 export default function MessagingPage() {
   const [selectedCohortId, setSelectedCohortId] = useState<string | null>(null);
+  const role = useAuthStore((s) => s.user?.role);
   const { data, isLoading, isError } = useMyCohorts();
 
   if (isLoading) return <p className="p-6">Loading…</p>;
@@ -25,8 +29,13 @@ export default function MessagingPage() {
 
   if (active.length === 0) {
     return (
-      <div className="p-6">
+      <div className="flex flex-col items-center p-6">
         <EmptyState message="You have no active class yet." />
+        {role === 'STUDENT' && (
+          <Button asChild>
+            <Link to={ROUTES.STUDENT_FIND_TUTOR}>Find a tutor</Link>
+          </Button>
+        )}
       </div>
     );
   }
