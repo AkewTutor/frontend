@@ -20,7 +20,7 @@ export interface LoginCredentials {
   password: string;
 }
 
-// ── shared-config ──────────────────────────────────────────
+// â”€â”€ shared-config â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export type Role = 'STUDENT' | 'PARENT' | 'TUTOR' | 'ADMIN';
 
 export interface AuthUser {
@@ -83,7 +83,7 @@ export interface Announcement {
   createdAt: string;
 }
 
-// ── accounts-guardianship ──────────────────────────────────
+// â”€â”€ accounts-guardianship â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export interface StudentProfile {
   id: string;
   userId: string;
@@ -142,7 +142,7 @@ export interface Subject {
   isActive: boolean;
 }
 
-// ── matching-cohorts ───────────────────────────────────────
+// â”€â”€ matching-cohorts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export type CohortFormat = 'ONE_TO_ONE' | 'ONE_TO_THREE' | 'ONE_TO_FIVE';
 
 export interface TutorRecommendation {
@@ -187,6 +187,7 @@ export interface MatchingQueueItem {
   path: 'PATH_A' | 'PATH_B' | 'PATH_C';
   format: CohortFormat;
   tutorId: string;
+  tutorEmail?: string | null; // beyond Doc 06-api/03: shown in the admin queue
   studentIds: string[];
   createdAt: string;
   isOverdue: boolean;
@@ -207,6 +208,7 @@ export interface Cohort {
   format: CohortFormat;
   status: 'FORMING' | 'PENDING_APPROVAL' | 'PENDING_ADMIN_APPROVAL' | 'ACTIVE' | 'ENDED';
   targetGroupSize: number;
+  memberCount?: number; // beyond Doc 06-api/03: non-ended memberships in the cohort
   groupFormationWindowExpiresAt: string | null;
   membershipStatus: 'PENDING_PAYMENT' | 'ACTIVE' | 'ENDED';
 }
@@ -249,6 +251,8 @@ export interface Recording {
   cohortId: string;
   keepPermanently: boolean;
   expiresAt: string | null; // null once keepPermanently is true
+  sessionNumber?: number | null; // position of the session within its cohort (1 = first)
+  sessionStart?: string | null;
   createdAt: string;
 }
 
@@ -328,7 +332,7 @@ export type RecordSessionMissResult =
       tutorEarningRateForOriginalSession: 'FULL';
     };
 
-// ── messaging ──────────────────────────────────────────────
+// â”€â”€ messaging â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export interface MessageThread {
   id: string;
   cohortId: string;
@@ -363,7 +367,7 @@ export interface AdminThreadView {
   total: number;
 }
 
-// ── gamification-engagement ────────────────────────────────
+// â”€â”€ gamification-engagement â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export interface XPProgress {
   totalXP: number;
   streak: {
@@ -433,7 +437,7 @@ export interface AdminBadgesResponse {
   total: number;
 }
 
-// ── payments-earnings (money fields are Decimal-as-string) ──
+// â”€â”€ payments-earnings (money fields are Decimal-as-string) â”€â”€
 export interface InitiatedPayment {
   paymentId: string;
   chapaCheckoutUrl: string;
@@ -475,6 +479,10 @@ export interface FormatPricing {
 export type RefundStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface RefundCase {
+  studentName?: string;
+  studentEmail?: string | null;
+  tutorName?: string;
+  tutorEmail?: string | null;
   id: string;
   paymentId: string;
   amount: string;
@@ -548,7 +556,7 @@ export interface CreatedPromotion {
   isActive: boolean;
 }
 
-// ── support-trust-admin ────────────────────────────────────
+// â”€â”€ support-trust-admin â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export type ComplaintCategory =
   'SESSION_ISSUE' | 'TUTOR_CONDUCT' | 'PAYMENT_ISSUE' | 'MESSAGE_ISSUE' | 'OTHER';
 export type ComplaintStatus = 'OPEN' | 'UNDER_REVIEW' | 'RESOLVED' | 'DISMISSED';
@@ -638,22 +646,24 @@ export interface TutorPerformancePage {
   pagination?: Pagination;
 }
 
-// ── admin people (covers Dev A's useUsers; API 02 GET /admin/people) ──
+// â”€â”€ admin people (covers Dev A's useUsers; API 02 GET /admin/people) â”€â”€
+export type UserAccountStatus = 'ACTIVE' | 'SUSPENDED' | 'RESTRICTED';
+
 export interface AdminUser {
   id: string;
   role: Role;
   email: string | null;
   phone: string | null;
+  status: UserAccountStatus;
   createdAt: string;
 }
-
 export interface AdminPeopleResponse {
   users: AdminUser[];
   page: number;
   limit: number;
   total: number;
 }
-// ── admin tutor verification (API 02 GET /admin/tutors/pending) ──
+// â”€â”€ admin tutor verification (API 02 GET /admin/tutors/pending) â”€â”€
 export interface PendingTutor {
   id: string;
   userId: string;

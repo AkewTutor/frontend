@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 
 import EmptyState from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Table,
@@ -13,20 +14,29 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
-import { useSuspendAccount, useUsers, type RestrictionType } from '@/hooks/useAdminPeople';
+import {
+  useReactivateAccount,
+  useSuspendAccount,
+  useUsers,
+  type RestrictionType,
+} from '@/hooks/useAdminPeople';
 import type { AdminUser, Role } from '@/types';
+import StatusBadge from '@/components/common/StatusBadge';
 
 const ROLES: Role[] = ['STUDENT', 'PARENT', 'TUTOR', 'ADMIN'];
 
 export default function PeopleManagementPage() {
   const [page, setPage] = useState(1);
   const [roleFilter, setRoleFilter] = useState<Role | ''>('');
+  const [searchInput, setSearchInput] = useState('');
+  const [search, setSearch] = useState('');
   const [target, setTarget] = useState<AdminUser | null>(null);
   const [reason, setReason] = useState('');
   const [restrictionType, setRestrictionType] = useState<RestrictionType>('SUSPENDED');
 
-  const { data, isLoading, isError } = useUsers(page, roleFilter || undefined);
+  const { data, isLoading, isError } = useUsers(page, roleFilter || undefined, search || undefined);
   const suspend = useSuspendAccount();
+  const reactivate = useReactivateAccount();
 
   if (isLoading) return <p className="p-6">Loading people…</p>;
   if (isError || !data) {
@@ -40,6 +50,11 @@ export default function PeopleManagementPage() {
     setTarget(null);
     setReason('');
     setRestrictionType('SUSPENDED');
+  };
+
+  const applySearch = (value: string) => {
+    setSearch(value.trim());
+    setPage(1);
   };
 
   const confirmSuspend = () => {
@@ -59,6 +74,41 @@ export default function PeopleManagementPage() {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-space-md p-6">
       <h1 className="text-l font-bold">People</h1>
+
+      <form
+        className="flex flex-col gap-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          applySearch(searchInput);
+        }}
+      >
+        <Label htmlFor="peopleSearch">Search</Label>
+        <div className="flex gap-3">
+          <Input
+            id="peopleSearch"
+            className="w-64"
+            placeholder="Email or phone"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+          <Button type="submit" size="sm">
+            Search
+          </Button>
+          {search && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setSearchInput('');
+                applySearch('');
+              }}
+            >
+              Clear
+            </Button>
+          )}
+        </div>
+      </form>
 
       <div className="flex flex-col gap-1">
         <Label htmlFor="roleFilter">Role</Label>
@@ -89,6 +139,7 @@ export default function PeopleManagementPage() {
               <TableHead>Role</TableHead>
               <TableHead>Contact</TableHead>
               <TableHead>Joined</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -99,17 +150,46 @@ export default function PeopleManagementPage() {
                 <TableCell>{u.email ?? u.phone ?? '—'}</TableCell>
                 <TableCell>{new Date(u.createdAt).toLocaleDateString()}</TableCell>
                 <TableCell>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      setTarget(u);
-                      setReason('');
-                    }}
-                  >
-                    Suspend
-                  </Button>
+                  <StatusBadge
+                    status={u.status}
+                    severity={
+                      u.status === 'SUSPENDED'
+                        ? 'danger'
+                        : u.status === 'RESTRICTED'
+                          ? 'warning'
+                          : 'success'
+                    }
+                  />
+                </TableCell>
+                <TableCell>
+                  {u.status === 'ACTIVE' ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        setTarget(u);
+                        setReason('');
+                      }}
+                    >
+                      Suspend
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      disabled={reactivate.isPending}
+                      onClick={() =>
+                        reactivate.mutate(u.id, {
+                          onSuccess: () => toast.success('Account reactivated.'),
+                          onError: () => toast.error('Could not reactivate this account.'),
+                        })
+                      }
+                    >
+                      Reactivate
+                    </Button>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

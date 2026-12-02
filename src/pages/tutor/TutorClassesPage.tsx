@@ -9,7 +9,13 @@ import { daysUntilLabel, formatLabel, formatSessionWindow } from '@/utils/sessio
 
 const OPEN = ['SCHEDULED', 'RESCHEDULED', 'PAYMENT_PAUSE_RESCHEDULED'];
 
-function ClassRow({ session, ended }: { session: SessionListItem; ended: boolean }) {
+function ClassRow({
+  session,
+  group,
+}: {
+  session: SessionListItem;
+  group: 'upcoming' | 'attention' | 'history';
+}) {
   const chip = formatLabel(session.format, session.memberCount);
   const hasLink = Boolean(session.jitsiLinkUrl);
   return (
@@ -21,21 +27,29 @@ function ClassRow({ session, ended }: { session: SessionListItem; ended: boolean
         </p>
         <div className="flex flex-wrap items-center gap-2 text-s text-muted-foreground">
           {chip && <span className="rounded-pill bg-ink/5 px-3 py-1">{chip}</span>}
-          <span>
-            {ended ? 'Ended, not marked complete' : daysUntilLabel(session.scheduledStart)}
-          </span>
+          {group === 'attention' && <span>Ended, not marked complete</span>}
+          {group === 'upcoming' && <span>{daysUntilLabel(session.scheduledStart)}</span>}
           <span>{hasLink ? 'Link shared' : 'No link yet'}</span>
           {session.status !== 'SCHEDULED' && <StatusBadge status={session.status} />}
+          {group === 'history' && <StatusBadge status={session.recordingStatus} />}
           {session.pendingReschedule && (
             <StatusBadge status="RESCHEDULE_PENDING" severity="warning" />
           )}
         </div>
       </div>
-      <Button asChild size="sm">
-        <Link to={ROUTES.TUTOR_CONDUCT_CLASS.replace(':sessionId', session.id)}>
-          {ended ? 'Open to mark complete' : 'Open class'}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button asChild size="sm">
+          <Link to={ROUTES.TUTOR_CONDUCT_CLASS.replace(':sessionId', session.id)}>
+            {group === 'attention' ? 'Open to mark complete' : 'Open class'}
+          </Link>
+        </Button>
+        <Link
+          className="text-sm underline underline-offset-4"
+          to={ROUTES.TUTOR_ASSESSMENTS.replace(':cohortId', session.cohortId)}
+        >
+          Assessments
         </Link>
-      </Button>
+      </div>
     </div>
   );
 }
@@ -53,11 +67,13 @@ export default function TutorClassesPage() {
   }
   if (isError) return <EmptyState message="We could not load your classes. Please try again." />;
 
-  const open = (data?.sessions ?? []).filter((s) => OPEN.includes(s.status));
+  const sessions = data?.sessions ?? [];
+  const open = sessions.filter((s) => OPEN.includes(s.status));
+  const history = sessions.filter((s) => !OPEN.includes(s.status));
   const needsCompletion = open.filter((s) => new Date(s.scheduledEnd).getTime() < now);
   const upcoming = open.filter((s) => new Date(s.scheduledEnd).getTime() >= now);
 
-  if (!needsCompletion.length && !upcoming.length) {
+  if (!sessions.length) {
     return (
       <EmptyState message="No classes yet. They appear once a student's payment goes through." />
     );
@@ -70,7 +86,7 @@ export default function TutorClassesPage() {
         <section className="flex flex-col gap-3">
           <h2 className="text-m font-semibold text-muted-foreground">Needs your attention</h2>
           {needsCompletion.map((s) => (
-            <ClassRow key={s.id} session={s} ended />
+            <ClassRow key={s.id} session={s} group="attention" />
           ))}
         </section>
       )}
@@ -78,7 +94,17 @@ export default function TutorClassesPage() {
         <section className="flex flex-col gap-3">
           <h2 className="text-m font-semibold text-muted-foreground">Upcoming</h2>
           {upcoming.map((s) => (
-            <ClassRow key={s.id} session={s} ended={false} />
+            <ClassRow key={s.id} session={s} group="upcoming" />
+          ))}
+        </section>
+      )}
+      {history.length > 0 && (
+        <section className="flex flex-col gap-3" aria-labelledby="class-history-heading">
+          <h2 id="class-history-heading" className="text-m font-semibold text-muted-foreground">
+            Class history
+          </h2>
+          {history.map((s) => (
+            <ClassRow key={s.id} session={s} group="history" />
           ))}
         </section>
       )}

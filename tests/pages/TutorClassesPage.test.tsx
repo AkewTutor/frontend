@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import TutorClassesPage from '@/pages/tutor/TutorClassesPage';
 import { useUpcomingSessions } from '@/hooks/useSessions';
@@ -52,12 +52,20 @@ describe('TutorClassesPage', () => {
       'href',
       '/tutor/conduct-class/past-1'
     );
-    expect(screen.getByRole('link', { name: 'Open class' })).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: 'Open class' })[0]).toHaveAttribute(
       'href',
       '/tutor/conduct-class/soon-1'
     );
     expect(screen.getByText('Link shared')).toBeInTheDocument();
-    expect(screen.getAllByText('Mathematics')).toHaveLength(2); // completed one is hidden
+    const history = within(screen.getByRole('region', { name: 'Class history' }));
+    expect(history.getByRole('link', { name: 'Open class' })).toHaveAttribute(
+      'href',
+      '/tutor/conduct-class/done-1'
+    );
+    expect(history.getByRole('link', { name: 'Assessments' })).toHaveAttribute(
+      'href',
+      '/tutor/assessments/c1'
+    );
   });
 
   it('shows an empty state when there are no classes', () => {

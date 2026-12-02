@@ -1,17 +1,22 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { QUERY_KEYS } from '@/constants';
 import api from '@/lib/axios';
 import type { AdminPeopleResponse, Role } from '@/types';
 
 // GET /admin/people (Admin). `role` and `search` are optional filters.
-export function useUsers(page = 1, role?: Role, search?: string) {
+// `subjectId` narrows TUTOR to verified tutors ranking it and STUDENT to those waiting for it.
+export function useUsers(page = 1, role?: Role, search?: string, subjectId?: string) {
   return useQuery({
-    queryKey: [QUERY_KEYS.ADMIN_PEOPLE, page, role, search],
+    queryKey: [QUERY_KEYS.ADMIN_PEOPLE, page, role, search, subjectId],
     queryFn: () =>
       api
-        .get<AdminPeopleResponse>('/admin/people', { params: { page, limit: 20, role, search } })
+        .get<AdminPeopleResponse>('/admin/people', {
+          params: { page, limit: 20, role, search, subjectId },
+        })
         .then((r) => r.data),
+    // Keep the old suggestions on screen while the next search loads (no flicker while typing).
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -35,6 +40,19 @@ export function useSuspendAccount() {
           `/admin/people/${userId}/suspend`,
           { reason, restrictionType }
         )
+        .then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [QUERY_KEYS.ADMIN_PEOPLE] }),
+  });
+}
+
+// POST /admin/people/:userId/reactivate (no body). Sets status back to ACTIVE.
+// Beyond Doc 06-api/02, which only specifies suspend.
+export function useReactivateAccount() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) =>
+      api
+        .post<{ userId: string; status: 'ACTIVE' }>(`/admin/people/${userId}/reactivate`)
         .then((r) => r.data),
     onSuccess: () => qc.invalidateQueries({ queryKey: [QUERY_KEYS.ADMIN_PEOPLE] }),
   });

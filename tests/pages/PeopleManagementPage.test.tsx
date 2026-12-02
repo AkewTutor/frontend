@@ -7,11 +7,13 @@ import type { AdminUser } from '@/types';
 const mocks = vi.hoisted(() => ({
   users: vi.fn(),
   suspend: { mutate: vi.fn(), isPending: false },
+  reactivate: { mutate: vi.fn(), isPending: false },
 }));
 
 vi.mock('@/hooks/useAdminPeople', () => ({
   useUsers: (...a: unknown[]) => mocks.users(...a),
   useSuspendAccount: () => mocks.suspend,
+  useReactivateAccount: () => mocks.reactivate,
 }));
 
 const user: AdminUser = {
@@ -20,6 +22,7 @@ const user: AdminUser = {
   email: 'tutor@b.co',
   phone: null,
   createdAt: '2026-01-05T10:00:00.000Z',
+  status: 'ACTIVE',
 };
 
 const withUsers = (users: AdminUser[]) =>
@@ -42,9 +45,40 @@ describe('PeopleManagementPage', () => {
 
   it('re-queries with the selected role filter', () => {
     render(<PeopleManagementPage />);
-    expect(mocks.users).toHaveBeenLastCalledWith(1, undefined);
+    expect(mocks.users).toHaveBeenLastCalledWith(1, undefined, undefined);
     fireEvent.change(screen.getByLabelText('Role'), { target: { value: 'TUTOR' } });
-    expect(mocks.users).toHaveBeenLastCalledWith(1, 'TUTOR');
+    expect(mocks.users).toHaveBeenLastCalledWith(1, 'TUTOR', undefined);
+  });
+
+  it('searches on submit with a trimmed term', () => {
+    render(<PeopleManagementPage />);
+    fireEvent.change(screen.getByLabelText('Search'), { target: { value: '  amy@b.co ' } });
+    expect(mocks.users).toHaveBeenLastCalledWith(1, undefined, undefined);
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    expect(mocks.users).toHaveBeenLastCalledWith(1, undefined, 'amy@b.co');
+  });
+
+  it('goes back to page 1 when a search is submitted', () => {
+    mocks.users.mockReturnValue({
+      data: { users: [user], page: 1, limit: 20, total: 60 },
+      isLoading: false,
+      isError: false,
+    });
+    render(<PeopleManagementPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(mocks.users).toHaveBeenLastCalledWith(2, undefined, undefined);
+    fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'amy' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    expect(mocks.users).toHaveBeenLastCalledWith(1, undefined, 'amy');
+  });
+
+  it('Clear empties the box and removes the search term', () => {
+    render(<PeopleManagementPage />);
+    fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'amy' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.getByLabelText('Search')).toHaveValue('');
+    expect(mocks.users).toHaveBeenLastCalledWith(1, undefined, undefined);
   });
 
   it('does not suspend until a non-empty reason is entered', () => {
@@ -83,4 +117,13 @@ describe('PeopleManagementPage', () => {
     render(<PeopleManagementPage />);
     expect(screen.getByText('No people match this filter.')).toBeInTheDocument();
   });
+});
+
+it('shows Reactivate (not Suspend) for a suspended account and fires it', () => {
+  withUsers([{ ...user, id: 'u2', status: 'SUSPENDED' }]);
+  render(<PeopleManagementPage />);
+
+  expect(screen.queryByRole('button', { name: 'Suspend' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Reactivate' }));
+  expect(mocks.reactivate.mutate.mock.calls[0][0]).toBe('u2');
 });

@@ -52,6 +52,18 @@ export default function RefundCard({
         </div>
 
         <ul className="text-s text-muted-foreground">
+          <li>
+            Student: {refund.studentName ?? 'Unknown'}
+            {refund.studentEmail && refund.studentEmail !== refund.studentName
+              ? ' (' + refund.studentEmail + ')'
+              : ''}
+          </li>
+          <li>
+            Tutor: {refund.tutorName ?? 'Unknown'}
+            {refund.tutorEmail && refund.tutorEmail !== refund.tutorName
+              ? ' (' + refund.tutorEmail + ')'
+              : ''}
+          </li>
           <li>Payment: {refund.paymentId}</li>
           <li>
             Sessions remaining: {refund.sessionsRemaining} of {refund.totalSessionsBilled}
