@@ -439,6 +439,13 @@ export interface AdminBadgesResponse {
 }
 
 // â”€â”€ payments-earnings (money fields are Decimal-as-string) â”€â”€
+export interface PaymentPreview {
+  originalAmount: string;
+  discountAmount: string;
+  amount: string;
+  billingPeriodDays: number;
+}
+
 export interface InitiatedPayment {
   paymentId: string;
   chapaCheckoutUrl: string;
@@ -555,6 +562,10 @@ export interface CreatedPromotion {
   id: string;
   code: string;
   isActive: boolean;
+}
+
+export interface AdminPromotion extends ActivePromotion, CreatedPromotion {
+  validFrom: string;
 }
 
 // â”€â”€ support-trust-admin â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

@@ -4,9 +4,14 @@ import { useInitiatePayment } from '@/hooks/usePayments';
 interface Props {
   cohortMembershipId: string;
   promotionCode?: string;
+  disabled?: boolean;
 }
 
-export default function ChapaCheckoutButton({ cohortMembershipId, promotionCode }: Props) {
+export default function ChapaCheckoutButton({
+  cohortMembershipId,
+  promotionCode,
+  disabled,
+}: Props) {
   const { mutate, isPending, isSuccess, error } = useInitiatePayment();
   const busy = isPending || isSuccess; // isSuccess: browser is about to leave the page
 
@@ -18,7 +23,7 @@ export default function ChapaCheckoutButton({ cohortMembershipId, promotionCode 
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <Button type="button" onClick={pay} disabled={busy}>
+      <Button type="button" onClick={pay} disabled={busy || disabled}>
         {busy ? 'Redirecting to Chapa…' : 'Pay with Chapa'}
       </Button>
       {error && (
