@@ -67,9 +67,24 @@ describe('AssessmentHistoryPage', () => {
 
   it('sorts students A to Z by name or email', () => {
     mockHistory([
-      row({ attemptId: 'a1', studentId: 'b', studentName: 'b@test.local', studentEmail: 'b@test.local' }),
-      row({ attemptId: 'a2', studentId: 'a', studentName: 'Amara', studentEmail: 'amara@test.local' }),
-      row({ attemptId: 'a3', studentId: 'c', studentName: 'c@test.local', studentEmail: 'c@test.local' }),
+      row({
+        attemptId: 'a1',
+        studentId: 'b',
+        studentName: 'b@test.local',
+        studentEmail: 'b@test.local',
+      }),
+      row({
+        attemptId: 'a2',
+        studentId: 'a',
+        studentName: 'Amara',
+        studentEmail: 'amara@test.local',
+      }),
+      row({
+        attemptId: 'a3',
+        studentId: 'c',
+        studentName: 'c@test.local',
+        studentEmail: 'c@test.local',
+      }),
     ]);
     render(createElement(AssessmentHistoryPage));
     const buttons = screen.getAllByRole('button');
@@ -90,12 +105,42 @@ describe('AssessmentHistoryPage', () => {
     mockHistory([row({})]);
     render(createElement(AssessmentHistoryPage));
     expect(screen.queryByLabelText('Search assessment history')).toBeNull();
-    expect(useAssessmentHistory).toHaveBeenCalledWith({ q: undefined });
+    expect(useAssessmentHistory).toHaveBeenCalledWith({ q: undefined, page: 1 });
   });
 
   it('shows an empty message when there is no history', () => {
     mockHistory([]);
     render(createElement(AssessmentHistoryPage));
     expect(screen.getByText('No assessment history found.')).toBeInTheDocument();
+  });
+});
+
+function mockPaged(history: AssessmentHistoryRow[], totalStudents: number, pageSize = 20) {
+  vi.mocked(useAssessmentHistory).mockReturnValue({
+    data: { history, page: 1, pageSize, totalStudents },
+    isLoading: false,
+    isError: false,
+  } as never);
+}
+
+describe('AssessmentHistoryPage paging', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(useAuth).mockReturnValue({ user: { role: 'ADMIN', id: 'a1' } } as never);
+  });
+
+  it('shows the pager and asks for the next page', () => {
+    mockPaged([row({})], 45);
+    render(createElement(AssessmentHistoryPage));
+    expect(screen.getByText(/Page 1 of 3/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(useAssessmentHistory).toHaveBeenLastCalledWith({ q: '', page: 2 });
+  });
+
+  it('hides the pager when everything fits on one page', () => {
+    mockPaged([row({})], 5);
+    render(createElement(AssessmentHistoryPage));
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
   });
 });
