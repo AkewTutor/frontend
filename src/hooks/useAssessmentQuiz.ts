@@ -192,13 +192,30 @@ export interface AssessmentHistoryRow {
 }
 
 // ADMIN (all students, optional search) and PARENT (linked children only).
-export function useAssessmentHistory(filters: { q?: string; studentId?: string } = {}) {
+export function useAssessmentHistory(
+  filters: { q?: string; studentId?: string; page?: number } = {}
+) {
   return useQuery({
-    queryKey: [QUERY_KEYS.ASSESSMENTS, 'history', filters.q ?? '', filters.studentId ?? ''],
+    queryKey: [
+      QUERY_KEYS.ASSESSMENTS,
+      'history',
+      filters.q ?? '',
+      filters.studentId ?? '',
+      filters.page ?? 1,
+    ],
     queryFn: () =>
       api
-        .get<{ history: AssessmentHistoryRow[] }>('/assessment-quizzes/history', {
-          params: { q: filters.q || undefined, studentId: filters.studentId || undefined },
+        .get<{
+          history: AssessmentHistoryRow[];
+          page: number;
+          pageSize: number;
+          totalStudents: number;
+        }>('/assessment-quizzes/history', {
+          params: {
+            q: filters.q || undefined,
+            studentId: filters.studentId || undefined,
+            page: filters.page,
+          },
         })
         .then((r) => r.data),
   });
