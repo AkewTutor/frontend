@@ -46,6 +46,7 @@ export const ROUTES = {
 
   // ── class-delivery-library ──
   STUDENT_UPCOMING_CLASSES: '/student/upcoming-classes',
+  STUDENT_CLASS_OUTCOME: '/student/class-outcome/:sessionId',
   TUTOR_CONDUCT_CLASS: '/tutor/conduct-class/:sessionId',
   TUTOR_CLASSES: '/tutor/classes',
   LIBRARY: '/library',

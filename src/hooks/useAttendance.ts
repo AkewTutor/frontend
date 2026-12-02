@@ -25,6 +25,13 @@ export interface MyAttendance {
   canDispute: boolean;
   myAnswer: string | null;
   studentId?: string;
+  originalClass?: {
+    subjectName: string;
+    tutorName: string | null;
+    scheduledStart: string;
+    scheduledEnd: string;
+  };
+  makeup?: { id: string; scheduledStart: string; scheduledEnd: string } | null;
   roster?: Array<{ studentId: string; name: string; roll: 'PRESENT' | 'ABSENT' | null }>;
 }
 

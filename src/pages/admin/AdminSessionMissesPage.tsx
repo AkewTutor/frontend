@@ -13,6 +13,7 @@ export default function AdminSessionMissesPage() {
   const initialSessionId = searchParams.get('sessionId');
 
   const [tutorId, setTutorId] = useState<string>('');
+  const [selectedTutorLabel, setSelectedTutorLabel] = useState<string | null>(null);
   const [causedBy, setCausedBy] = useState<string>('');
   const [page, setPage] = useState(1);
   const limit = 20;
@@ -23,13 +24,15 @@ export default function AdminSessionMissesPage() {
       setPage(1);
     };
 
-  const handleTutorSelect = (id: string) => {
+  const handleTutorSelect = (id: string, name?: string | null) => {
     setTutorId(id);
+    setSelectedTutorLabel(name || 'Selected tutor');
     setPage(1);
   };
 
   const clearFilters = () => {
     setTutorId('');
+    setSelectedTutorLabel(null);
     setCausedBy('');
     setPage(1);
   };
@@ -54,7 +57,7 @@ export default function AdminSessionMissesPage() {
         <AttendanceQueue />
       </section>
 
-      <div className="admin-actions" style={{ display: 'flex', gap: '2rem' }}>
+      <div className="space-y-4">
         <details className="record-panel" open={Boolean(initialSessionId)}>
           <summary className="cursor-pointer font-semibold">
             Record a miss by hand (exceptions only)
@@ -62,13 +65,20 @@ export default function AdminSessionMissesPage() {
           <RecordMissForm initialSessionId={initialSessionId} />
         </details>
 
-        <div className="list-panel" style={{ flex: 1 }}>
-          <div className="filters">
-            <input
-              placeholder="Tutor ID"
-              value={tutorId}
-              onChange={handleFilterChange(setTutorId)}
-            />
+        <div className="min-w-0 space-y-3">
+          <div className="flex flex-wrap items-center gap-3">
+            {selectedTutorLabel ? (
+              <span className="rounded-md bg-muted px-3 py-2 text-sm">
+                Tutor: {selectedTutorLabel}
+              </span>
+            ) : (
+              <input
+                aria-label="Tutor ID"
+                placeholder="Tutor ID"
+                value={tutorId}
+                onChange={handleFilterChange(setTutorId)}
+              />
+            )}
             <select value={causedBy} onChange={handleFilterChange(setCausedBy)}>
               <option value="">Any Caused By</option>
               <option value="TUTOR">Tutor</option>

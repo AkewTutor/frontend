@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import NotificationsPage from '@/pages/NotificationsPage';
@@ -67,6 +68,32 @@ describe('NotificationsPage', () => {
     mockResult([makeNotification('n1', '2026-10-06T11:00:00.000Z')]);
     render(<NotificationsPage />);
     expect(screen.queryByRole('button', { name: 'Mark read' })).toBeNull();
+  });
+
+  it('opens a specific class outcome from an already-read make-up notice', () => {
+    mockResult([
+      {
+        ...makeNotification('n1', '2026-10-06T11:00:00.000Z'),
+        type: 'MAKEUP_SCHEDULED',
+        payload: {
+          title: 'Make-up class scheduled',
+          link: '/student/upcoming-classes?attendance=session-1',
+        },
+      },
+    ]);
+    render(
+      <MemoryRouter initialEntries={['/notifications']}>
+        <Routes>
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/student/upcoming-classes" element={<h1>Class outcome</h1>} />
+        </Routes>
+      </MemoryRouter>
+    );
+    const notice = screen.getByRole('link', { name: /Make-up class scheduled/ });
+    expect(notice).toHaveAttribute('href', '/student/upcoming-classes?attendance=session-1');
+    fireEvent.click(notice);
+    expect(screen.getByRole('heading', { name: 'Class outcome' })).toBeInTheDocument();
+    expect(mutate).not.toHaveBeenCalled();
   });
 
   it('flips the unread filter and resets to page 1', () => {

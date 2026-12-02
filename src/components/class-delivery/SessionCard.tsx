@@ -107,6 +107,9 @@ export default function SessionCard({ session, isNext = false }: Props) {
           {chip && <span className="w-fit rounded-pill bg-ink/5 px-3 py-1 text-s">{chip}</span>}
         </div>
         <div className="flex flex-col items-end gap-2">
+          {session.isMakeup && (
+            <span className="rounded-pill bg-ink/5 px-3 py-1 text-s">Make-up class</span>
+          )}
           {inProgress ? (
             <StatusBadge status="IN_PROGRESS" severity="success" />
           ) : startingSoon ? (

@@ -41,6 +41,7 @@ const TutorProfileViewPage = lazy(() => import('@/pages/student/TutorProfileView
 const GroupFormatStatusPage = lazy(() => import('@/pages/student/GroupFormatStatusPage'));
 const FormatSwitchPage = lazy(() => import('@/pages/student/FormatSwitchPage'));
 const UpcomingClassesPage = lazy(() => import('@/pages/student/UpcomingClassesPage'));
+const StudentClassOutcomePage = lazy(() => import('@/pages/student/StudentClassOutcomePage'));
 const ProgressPage = lazy(() => import('@/pages/student/ProgressPage'));
 const AchievementsPage = lazy(() => import('@/pages/student/AchievementsPage'));
 const LeaderboardPage = lazy(() => import('@/pages/student/LeaderboardPage'));
@@ -167,6 +168,7 @@ const router = createBrowserRouter([
       leaf(ROUTES.STUDENT_TUTOR_VIEW, TutorProfileViewPage),
       leaf(ROUTES.STUDENT_GROUP_STATUS, GroupFormatStatusPage),
       leaf(ROUTES.STUDENT_FORMAT_SWITCH, FormatSwitchPage),
+      leaf(ROUTES.STUDENT_CLASS_OUTCOME, StudentClassOutcomePage),
       {
         path: ROUTES.STUDENT_UPCOMING_CLASSES,
         element: withSuspense(

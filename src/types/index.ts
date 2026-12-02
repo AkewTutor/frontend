@@ -283,9 +283,13 @@ export type SessionMissType = 'NO_SHOW' | 'LATE_CANCELLATION' | 'TECHNICAL_FAILU
 export interface SessionMiss {
   id: string;
   sessionId: string;
+  subjectName?: string | null;
+  scheduledStart?: string | null;
+  scheduledEnd?: string | null;
   causedBy: SessionMissCausedBy;
   missType: SessionMissType;
   tutorId: string;
+  tutorName?: string | null;
   makeupSessionId: string | null; // null for STUDENT-caused misses
   createdAt: string;
 }
