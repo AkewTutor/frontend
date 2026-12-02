@@ -15,14 +15,24 @@ export default function AssessmentHistoryPage() {
   const [input, setInput] = useState('');
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
-    const handle = setTimeout(() => setQ(input.trim()), 300);
+    const handle = setTimeout(() => {
+      setQ(input.trim());
+      setPage(1);
+    }, 300);
     return () => clearTimeout(handle);
   }, [input]);
 
-  const { data, isLoading, isError } = useAssessmentHistory({ q: isAdmin ? q : undefined });
+  const { data, isLoading, isError } = useAssessmentHistory({ q: isAdmin ? q : undefined, page });
   const rows = data?.history ?? [];
+  const totalStudents = data?.totalStudents ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalStudents / (data?.pageSize ?? 20)));
+
+  useEffect(() => {
+    if (data && page > totalPages) setPage(totalPages);
+  }, [data, page, totalPages]);
 
   const groupMap = new Map<string, StudentGroup>();
   for (const r of rows) {
@@ -125,6 +135,30 @@ export default function AssessmentHistoryPage() {
             </section>
           );
         })
+      )}
+
+      {totalPages > 1 && (
+        <nav className="flex items-center justify-between gap-3" aria-label="History pages">
+          <button
+            type="button"
+            disabled={page <= 1}
+            onClick={() => setPage((n) => n - 1)}
+            className="rounded border px-3 py-1 text-sm disabled:opacity-50"
+          >
+            Previous
+          </button>
+          <span className="text-sm text-gray-600">
+            Page {page} of {totalPages} - {totalStudents} {isAdmin ? 'students' : 'children'}
+          </span>
+          <button
+            type="button"
+            disabled={page >= totalPages}
+            onClick={() => setPage((n) => n + 1)}
+            className="rounded border px-3 py-1 text-sm disabled:opacity-50"
+          >
+            Next
+          </button>
+        </nav>
       )}
     </div>
   );
