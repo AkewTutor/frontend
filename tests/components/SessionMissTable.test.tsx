@@ -1,5 +1,6 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render as renderWithOptions, screen, fireEvent } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import SessionMissTable from '@/components/class-delivery/SessionMissTable';
 import type { SessionMiss } from '@/types';
 import { vi, describe, it, expect } from 'vitest';
@@ -31,6 +32,7 @@ const miss = (o: Partial<SessionMiss> = {}): SessionMiss => ({
   ...o,
 });
 const base = { page: 1, limit: 10, total: 1, onPageChange: vi.fn() };
+const render = (element: ReactNode) => renderWithOptions(element, { wrapper: MemoryRouter });
 
 describe('SessionMissTable', () => {
   it('renders loading state', () => {
@@ -43,11 +45,11 @@ describe('SessionMissTable', () => {
     expect(screen.getByTestId('empty-state')).toHaveTextContent('No session misses found.');
   });
 
-  it('renders inline Prev/Next using Button, disabled at bounds, and shows Page X of Y', () => {
+  it('renders Previous and Next, disables them at the bounds, and shows the page count', () => {
     const onPageChange = vi.fn();
     render(createElement(SessionMissTable, { ...base, misses: [miss()], total: 25, onPageChange }));
     expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
-    expect(screen.getByText('Prev')).toBeDisabled();
+    expect(screen.getByText('Previous')).toBeDisabled();
     expect(screen.getByText('Next')).not.toBeDisabled();
     fireEvent.click(screen.getByText('Next'));
     expect(onPageChange).toHaveBeenCalledWith(2);
@@ -67,13 +69,17 @@ describe('SessionMissTable', () => {
 
   it('tutor column only with showTutor; tutor click calls onSelectTutor', () => {
     const onSelectTutor = vi.fn();
-    const { rerender } = render(createElement(SessionMissTable, { ...base, misses: [miss()] }));
+    const misses = [miss({ subjectName: 'Mathematics', tutorName: 'Abel Tesfaye' })];
+    const { rerender } = render(createElement(SessionMissTable, { ...base, misses }));
     expect(screen.queryByRole('columnheader', { name: 'Tutor' })).not.toBeInTheDocument();
-    rerender(
-      createElement(SessionMissTable, { ...base, misses: [miss()], showTutor: true, onSelectTutor })
+    expect(screen.getByRole('link', { name: 'Mathematics' })).toHaveAttribute(
+      'href',
+      '/tutor/conduct-class/s1'
     );
+    rerender(createElement(SessionMissTable, { ...base, misses, showTutor: true, onSelectTutor }));
     expect(screen.getByRole('columnheader', { name: 'Tutor' })).toBeInTheDocument();
-    fireEvent.click(screen.getByText('t1'));
-    expect(onSelectTutor).toHaveBeenCalledWith('t1');
+    expect(screen.queryByRole('link', { name: 'Mathematics' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Abel Tesfaye' }));
+    expect(onSelectTutor).toHaveBeenCalledWith('t1', 'Abel Tesfaye');
   });
 });
