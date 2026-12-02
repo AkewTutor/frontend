@@ -207,7 +207,13 @@ export interface Cohort {
   cohortId: string;
   cohortMembershipId: string;
   format: CohortFormat;
-  status: 'FORMING' | 'PENDING_APPROVAL' | 'PENDING_ADMIN_APPROVAL' | 'ACTIVE' | 'ENDED';
+  status:
+    | 'FORMING'
+    | 'PENDING_APPROVAL'
+    | 'PENDING_ADMIN_APPROVAL'
+    | 'PENDING_PAYMENT'
+    | 'ACTIVE'
+    | 'ENDED';
   targetGroupSize: number;
   memberCount?: number; // beyond Doc 06-api/03: non-ended memberships in the cohort
   groupFormationWindowExpiresAt: string | null;
@@ -440,6 +446,8 @@ export interface AdminBadgesResponse {
 
 // â”€â”€ payments-earnings (money fields are Decimal-as-string) â”€â”€
 export interface PaymentPreview {
+  hourlyRate: string;
+  sessionsBilled: number;
   originalAmount: string;
   discountAmount: string;
   amount: string;

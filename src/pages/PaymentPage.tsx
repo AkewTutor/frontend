@@ -39,11 +39,12 @@ function CheckoutCard({ membershipId, format }: { membershipId: string; format: 
       <p className="text-m font-semibold">{format.replace(/_/g, ' ').toLowerCase()}</p>
       {quote && (
         <div>
-          <p className="text-s text-muted-foreground">
-            {formatMoney(quote.originalAmount)} per hour
-          </p>
+          <p className="text-s text-muted-foreground">{formatMoney(quote.hourlyRate)} per hour</p>
           <p className="text-s text-muted-foreground">
             Billing period: {quote.billingPeriodDays} days from checkout
+          </p>
+          <p className="text-s text-muted-foreground">
+            {quote.sessionsBilled} sessions in this cycle
           </p>
         </div>
       )}
@@ -85,10 +86,16 @@ function CheckoutCard({ membershipId, format }: { membershipId: string; format: 
       {quote && !codeChanged && !preview.isError && (
         <dl className="space-y-1 text-s">
           {appliedCode && (
-            <div className="flex gap-2">
-              <dt>Discount</dt>
-              <dd>−{formatMoney(quote.discountAmount)}</dd>
-            </div>
+            <>
+              <div className="flex gap-2">
+                <dt>Subtotal</dt>
+                <dd>{formatMoney(quote.originalAmount)}</dd>
+              </div>
+              <div className="flex gap-2">
+                <dt>Discount</dt>
+                <dd>−{formatMoney(quote.discountAmount)}</dd>
+              </div>
+            </>
           )}
           <div className="flex gap-2 font-semibold">
             <dt>Total due</dt>
@@ -111,13 +118,24 @@ function PaymentContent({ studentId }: { studentId: string | undefined }) {
   if (cohorts.isLoading) return <p role="status">Loading…</p>;
   if (cohorts.isError) return <p role="alert">Could not load payment details.</p>;
 
-  const due = (cohorts.data?.cohorts ?? []).filter((c) => c.membershipStatus === 'PENDING_PAYMENT');
+  const pending = (cohorts.data?.cohorts ?? []).filter(
+    (c) => c.membershipStatus === 'PENDING_PAYMENT'
+  );
+  const due = pending.filter((c) => c.status === 'PENDING_PAYMENT' || c.status === 'ACTIVE');
+  const awaitingApproval = pending.some(
+    (c) => c.status === 'PENDING_ADMIN_APPROVAL' || c.status === 'PENDING_APPROVAL'
+  );
 
   return (
     <div className="flex flex-col gap-space-md">
       <LatestPayment studentId={studentId} />
       {due.length === 0 ? (
-        <EmptyState icon={faCreditCard} message="Nothing to pay right now." />
+        <EmptyState
+          icon={faCreditCard}
+          message={
+            awaitingApproval ? 'Your booking is awaiting approval.' : 'Nothing to pay right now.'
+          }
+        />
       ) : (
         <ul className="flex flex-col gap-space-md">
           {due.map((c) => (
