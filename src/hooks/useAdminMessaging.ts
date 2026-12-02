@@ -3,7 +3,7 @@ import type { AxiosError } from 'axios';
 
 import { QUERY_KEYS } from '@/constants';
 import api from '@/lib/axios';
-import type { AdminThreadView } from '@/types';
+import type { AdminThreadList, AdminThreadView } from '@/types';
 
 // GET /admin/messaging/threads/:threadId (read-only full history).
 export function useReviewThread(threadId: string, page = 1) {
@@ -29,5 +29,16 @@ export function useCloseThread() {
       api.post(`/admin/messaging/threads/${threadId}/close`, { reason }).then((r) => r.data),
     onSuccess: (_data, vars) =>
       qc.invalidateQueries({ queryKey: [QUERY_KEYS.ADMIN_THREAD, vars.threadId] }),
+  });
+}
+
+// GET /admin/messaging/threads (all conversations, newest first).
+export function useAdminThreads(page = 1) {
+  return useQuery<AdminThreadList, AxiosError>({
+    queryKey: [QUERY_KEYS.ADMIN_THREADS, page],
+    queryFn: () =>
+      api
+        .get<AdminThreadList>('/admin/messaging/threads', { params: { page, limit: 20 } })
+        .then((r) => r.data),
   });
 }

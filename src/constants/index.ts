@@ -64,6 +64,7 @@ export const ROUTES = {
 
   // â”€â”€ messaging â”€â”€
   MESSAGING: '/messaging',
+  ADMIN_MESSAGING: '/admin/messaging',
   ADMIN_MESSAGE_THREAD: '/admin/messaging/:threadId',
 
   // â”€â”€ gamification-engagement â”€â”€
@@ -133,6 +134,7 @@ export const QUERY_KEYS = {
   THREAD: 'thread',
   MESSAGES: 'messages',
   ADMIN_THREAD: 'admin-thread',
+  ADMIN_THREADS: 'admin-threads',
 
   // â”€â”€ gamification-engagement â”€â”€
   XP_PROGRESS: 'xp-progress',
