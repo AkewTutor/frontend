@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AchievementsPage from '@/pages/student/AchievementsPage';
 import { useAuthStore } from '@/store/auth.store';
-import type { ParentStudentRelationship, Role } from '@/types';
+import type { ParentStudentRelationship, Role, XPProgress } from '@/types';
 
 const mocks = vi.hoisted(() => ({ progress: vi.fn(), badges: vi.fn(), rels: vi.fn() }));
 
@@ -27,13 +27,18 @@ const rel = (
 
 const ok = <T,>(data: T) => ({ data, isLoading: false, isError: false });
 
-function setup(role: Role, relationships: ParentStudentRelationship[] = [], badges = true) {
+function setup(
+  role: Role,
+  relationships: ParentStudentRelationship[] = [],
+  badges = true,
+  recentEntries: XPProgress['recentEntries'] = []
+) {
   useAuthStore.setState({ user: { id: 'u1', email: 'a@b.co', phone: null, role } });
   mocks.progress.mockReturnValue(
     ok({
       totalXP: 4500,
       streak: { currentStreakDays: 0, longestStreakDays: 12, lastActivityDate: '2026-01-01' },
-      recentEntries: [],
+      recentEntries,
     })
   );
   mocks.badges.mockReturnValue(
@@ -77,9 +82,15 @@ describe('AchievementsPage', () => {
   });
 
   it('Parent with several children: options come only from own ACTIVE relationships', () => {
-    setup('PARENT', [rel('r1', 's1'), rel('r2', 's2'), rel('r3', 's3', 'REVOKED')]);
+    setup('PARENT', [
+      { ...rel('r1', 's1'), studentName: 'First Child' },
+      rel('r2', 's2'),
+      rel('r3', 's3', 'REVOKED'),
+    ]);
     const values = screen.getAllByRole('option').map((o) => (o as HTMLOptionElement).value);
     expect(values).toEqual(['s1', 's2']);
+    expect(screen.getByRole('option', { name: 'First Child' })).toHaveValue('s1');
+    expect(screen.getByRole('option', { name: 'Student 2' })).toHaveValue('s2');
     expect(mocks.progress).toHaveBeenLastCalledWith('s1');
 
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 's2' } });
@@ -95,8 +106,23 @@ describe('AchievementsPage', () => {
 
   it('shows the badge empty state and the XP total', () => {
     setup('STUDENT', [], false);
-    expect(screen.getByText('No badges earned yet.')).toBeInTheDocument();
+    expect(
+      screen.getByText(/No badges earned yet\. Badges recognize milestones/)
+    ).toBeInTheDocument();
     expect(screen.getByText('4500 XP total')).toBeInTheDocument();
+    expect(screen.getByText('No XP activity yet.')).toBeInTheDocument();
+  });
+
+  it('shows recent XP awards and deductions in API order', () => {
+    setup('STUDENT', [], false, [
+      { amount: -10, reason: 'OTHER', createdAt: '2026-01-04T12:00:00Z' },
+      { amount: 50, reason: 'CLASS_ATTENDED', createdAt: '2026-01-01T12:00:00Z' },
+    ]);
+    const rows = screen.getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent('-10 XP');
+    expect(rows[1]).toHaveTextContent('Class attended');
+    expect(rows[1]).toHaveTextContent('+50 XP');
   });
 
   it('shows a loading state', () => {

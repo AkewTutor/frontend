@@ -6,7 +6,12 @@ import type { Badge } from '@/types';
 
 export default function BadgeGrid({ badges }: { badges: Badge[] }) {
   if (badges.length === 0) {
-    return <EmptyState icon={faMedal} message="No badges earned yet." />;
+    return (
+      <EmptyState
+        icon={faMedal}
+        message="No badges earned yet. Badges recognize milestones such as completing your first class, building a streak, and finishing challenges."
+      />
+    );
   }
 
   return (
