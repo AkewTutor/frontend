@@ -714,3 +714,22 @@ export interface PendingTutorsResponse {
   limit: number;
   total: number;
 }
+
+export interface AdminThreadSummary {
+  id: string;
+  cohortId: string;
+  status: MessageThread['status'];
+  createdAt: string;
+  messageCount: number;
+  format?: string;
+  subjectName: string | null;
+  tutorName: string | null;
+  studentNames: string[];
+}
+
+export interface AdminThreadList {
+  threads: AdminThreadSummary[];
+  page: number;
+  limit: number;
+  total: number;
+}

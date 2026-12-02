@@ -109,6 +109,7 @@ export const ADMIN_NAV: NavItem[] = [
   { label: 'Promotions', to: ROUTES.ADMIN_PROMOTIONS, icon: faPercent },
   { label: 'Refunds', to: ROUTES.ADMIN_REFUNDS, icon: faReceipt },
   { label: 'Payouts', to: ROUTES.ADMIN_PAYOUTS, icon: faMoneyBill },
+  { label: 'Conversations', to: ROUTES.ADMIN_MESSAGING, icon: faComments },
   { label: 'Disputes', to: ROUTES.ADMIN_DISPUTES, icon: faGavel },
   { label: 'Reports', to: ROUTES.ADMIN_REPORTS, icon: faChartPie },
   { label: 'Announcements', to: ROUTES.ADMIN_ANNOUNCEMENTS, icon: faBullhorn },
