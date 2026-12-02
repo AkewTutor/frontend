@@ -10,6 +10,7 @@ import { ROUTES } from '@/constants';
 import type { Role } from '@/types';
 import PublicLayout from '@/components/layouts/PublicLayout';
 import PaymentPauseGuard from '@/components/payments/PaymentPauseGuard';
+import { useAuthStore } from '@/store/auth.store';
 
 // â”€â”€ shared / public / auth â”€â”€
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
@@ -85,6 +86,7 @@ const PayoutManagementPage = lazy(() => import('@/pages/admin/PayoutManagementPa
 const PromotionManagementPage = lazy(() => import('@/pages/admin/PromotionManagementPage'));
 const DisputeQueuePage = lazy(() => import('@/pages/admin/DisputeQueuePage'));
 const PlatformReportsPage = lazy(() => import('@/pages/admin/PlatformReportsPage'));
+const AdminHomePage = lazy(() => import('@/pages/admin/AdminHomePage'));
 
 function PageLoader() {
   return (
@@ -113,11 +115,20 @@ const guarded = (roles: Role[] | 'any', children: RouteObject[]): RouteObject =>
   children: [{ element: <DashboardLayout />, children }],
 });
 
+function SupportLayout() {
+  const signedIn = useAuthStore((state) => Boolean(state.token && state.user));
+  return signedIn ? <DashboardLayout /> : <PublicLayout />;
+}
+
 const router = createBrowserRouter([
   // Public (no auth concept)
   {
     element: <PublicLayout />,
     children: [leaf(ROUTES.LANDING, LandingPage), leaf(ROUTES.POLICY, PolicyPage)],
+  },
+  {
+    element: <SupportLayout />,
+    children: [leaf(ROUTES.SUPPORT, SupportContactPage)],
   },
 
   // Guest actions
@@ -207,7 +218,7 @@ const router = createBrowserRouter([
   guarded(
     ['ADMIN'],
     [
-      leaf(ROUTES.ADMIN_HOME, RoleHomePage),
+      leaf(ROUTES.ADMIN_HOME, AdminHomePage),
       leaf(ROUTES.ADMIN_ANNOUNCEMENTS, AnnouncementsPage),
       leaf(ROUTES.ADMIN_POLICIES, PolicyManagementPage),
       leaf(ROUTES.ADMIN_TUTOR_VERIFICATION, TutorVerificationPage),
@@ -242,7 +253,6 @@ const router = createBrowserRouter([
     leaf(ROUTES.STUDENT_ACHIEVEMENTS, AchievementsPage),
     leaf(ROUTES.STUDENT_CHALLENGES, ChallengesPage),
     leaf(ROUTES.COMPLAINTS, SubmitComplaintPage),
-    leaf(ROUTES.SUPPORT, SupportContactPage),
   ]),
 
   { path: '*', element: withSuspense(<NotFoundPage />) },

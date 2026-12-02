@@ -3,8 +3,25 @@ import { createElement } from 'react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import SupportContactPage from '@/pages/SupportContactPage';
 import { useSupportContact } from '@/hooks/useComplaints';
+import { RouterProvider, createMemoryRouter, Outlet } from 'react-router-dom';
+import router from '@/routes';
+import { useAuthStore } from '@/store/auth.store';
 
 vi.mock('@/hooks/useComplaints');
+vi.mock('@/components/layouts/PublicLayout', () => ({
+  default: () => (
+    <main aria-label="Public layout">
+      <Outlet />
+    </main>
+  ),
+}));
+vi.mock('@/components/layouts/DashboardLayout', () => ({
+  default: () => (
+    <main aria-label="Dashboard layout">
+      <Outlet />
+    </main>
+  ),
+}));
 
 const contact = {
   phone: '+251911000000',
@@ -24,6 +41,25 @@ const renderPage = () => render(createElement(SupportContactPage));
 describe('SupportContactPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useAuthStore.setState({ token: null, user: null });
+  });
+
+  it.each([false, true])('opens Support directly when signed in is %s', async (signedIn) => {
+    mockHook({ data: contact });
+    if (signedIn) {
+      useAuthStore.setState({
+        token: 'test-token',
+        user: { id: 'student-1', role: 'STUDENT', email: null, phone: null },
+      });
+    }
+    const memoryRouter = createMemoryRouter(router.routes, { initialEntries: ['/support'] });
+    render(<RouterProvider router={memoryRouter} />);
+
+    expect(await screen.findByRole('heading', { name: 'Contact support' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('main', { name: signedIn ? 'Dashboard layout' : 'Public layout' })
+    ).toBeInTheDocument();
+    expect(memoryRouter.state.location.pathname).toBe('/support');
   });
 
   it('Renders static content, no submit action anywhere on the page', () => {
