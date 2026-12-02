@@ -346,6 +346,7 @@ export interface Message {
   id: string;
   senderId: string;
   senderRole: 'STUDENT' | 'PARENT' | 'TUTOR';
+  senderName?: string | null;
   body: string;
   createdAt: string;
 }

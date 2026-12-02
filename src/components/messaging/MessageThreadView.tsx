@@ -11,6 +11,21 @@ import { useAuthStore } from '@/store/auth.store';
 
 const ROLE_LABEL = { STUDENT: 'Student', PARENT: 'Parent', TUTOR: 'Tutor' } as const;
 
+const SENDER_COLORS = [
+  'bg-[#e8f1ff] border-[#b6d0ff]',
+  'bg-[#e6f6ec] border-[#a9dcbc]',
+  'bg-[#fff4e0] border-[#f2cf8e]',
+  'bg-[#f3e8ff] border-[#d4b6f5]',
+  'bg-[#ffe8ee] border-[#f5b6c6]',
+  'bg-[#e0f5f5] border-[#9cd6d6]',
+];
+
+function senderColor(id: string): string {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return SENDER_COLORS[h % SENDER_COLORS.length];
+}
+
 export default function MessageThreadView({ cohortId }: { cohortId: string }) {
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
@@ -54,12 +69,12 @@ export default function MessageThreadView({ cohortId }: { cohortId: string }) {
             <li
               key={message.id}
               className={`flex max-w-[80%] flex-col gap-1 rounded-lg border p-3 ${
-                mine ? 'self-end bg-accent' : 'self-start'
+                mine ? 'self-end bg-accent' : 'self-start ' + senderColor(message.senderId)
               }`}
             >
               {showSender && (
                 <span className="text-s font-semibold">
-                  {mine ? 'You' : ROLE_LABEL[message.senderRole]}
+                  {mine ? 'You' : (message.senderName ?? ROLE_LABEL[message.senderRole] ?? 'Participant')}
                 </span>
               )}
               <p className="whitespace-pre-wrap break-words">{message.body}</p>
