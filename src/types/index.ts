@@ -369,7 +369,14 @@ export interface AdminThreadView {
   id: string;
   cohortId: string;
   status: MessageThread['status'];
-  messages: { id: string; senderId: string; body: string; createdAt: string }[];
+  messages: {
+    id: string;
+    senderId: string;
+    senderName?: string | null;
+    senderRole?: 'STUDENT' | 'PARENT' | 'TUTOR';
+    body: string;
+    createdAt: string;
+  }[];
   page: number;
   limit: number;
   total: number;
