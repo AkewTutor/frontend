@@ -50,7 +50,7 @@ export default function AssessmentHistoryPage() {
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Search by student email, phone or name"
+          placeholder="Search by student or tutor name, email or phone"
           aria-label="Search assessment history"
         />
       )}
