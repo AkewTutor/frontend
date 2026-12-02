@@ -42,7 +42,7 @@ const GroupFormatStatusPage = lazy(() => import('@/pages/student/GroupFormatStat
 const FormatSwitchPage = lazy(() => import('@/pages/student/FormatSwitchPage'));
 const UpcomingClassesPage = lazy(() => import('@/pages/student/UpcomingClassesPage'));
 const StudentClassOutcomePage = lazy(() => import('@/pages/student/StudentClassOutcomePage'));
-const ProgressPage = lazy(() => import('@/pages/student/StudentQuizProgressPage'));
+const StudentQuizProgressPage = lazy(() => import('@/pages/student/StudentQuizProgressPage'));
 const AchievementsPage = lazy(() => import('@/pages/student/AchievementsPage'));
 const LeaderboardPage = lazy(() => import('@/pages/student/LeaderboardPage'));
 const ChallengesPage = lazy(() => import('@/pages/student/ChallengesPage'));
@@ -57,7 +57,7 @@ const SubjectRankingPage = lazy(() => import('@/pages/tutor/SubjectRankingPage')
 const AvailabilityPage = lazy(() => import('@/pages/tutor/AvailabilityPage'));
 const ConductClassPage = lazy(() => import('@/pages/tutor/ConductClassPage'));
 const TutorClassesPage = lazy(() => import('@/pages/tutor/TutorClassesPage'));
-const WeeklyAssessmentPage = lazy(() => import('@/pages/tutor/QuizAssessmentPage'));
+const QuizAssessmentPage = lazy(() => import('@/pages/tutor/QuizAssessmentPage'));
 const TutorSessionMissesPage = lazy(() => import('@/pages/tutor/TutorSessionMissesPage'));
 const EarningsPage = lazy(() => import('@/pages/tutor/EarningsPage'));
 
@@ -179,7 +179,7 @@ const router = createBrowserRouter([
           </PaymentPauseGuard>
         ),
       },
-      leaf(ROUTES.STUDENT_PROGRESS, ProgressPage),
+      leaf(ROUTES.STUDENT_PROGRESS, StudentQuizProgressPage),
       leaf(ROUTES.STUDENT_LEADERBOARD, LeaderboardPage),
       leaf(ROUTES.PAYMENTS, PaymentPage),
       leaf(ROUTES.PAYMENT_HISTORY, PaymentHistoryPage),
@@ -197,7 +197,7 @@ const router = createBrowserRouter([
       leaf(ROUTES.TUTOR_AVAILABILITY, AvailabilityPage),
       leaf(ROUTES.TUTOR_CLASSES, TutorClassesPage),
       leaf(ROUTES.TUTOR_CONDUCT_CLASS, ConductClassPage),
-      leaf(ROUTES.TUTOR_ASSESSMENTS, WeeklyAssessmentPage),
+      leaf(ROUTES.TUTOR_ASSESSMENTS, QuizAssessmentPage),
       leaf(ROUTES.TUTOR_SESSION_MISSES, TutorSessionMissesPage),
       leaf(ROUTES.TUTOR_EARNINGS, EarningsPage),
     ]

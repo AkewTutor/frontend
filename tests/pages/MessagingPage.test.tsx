@@ -36,7 +36,7 @@ beforeEach(() => {
 describe('MessagingPage', () => {
   it('renders an EmptyState and no thread UI with zero cohorts', () => {
     useAuthStore.setState({
-      user: { id: 'u1', role: 'STUDENT', email: null, phone: null, verificationRequired: false },
+      user: { id: 'u1', role: 'STUDENT', email: null, phone: null },
     });
     mockCohorts([]);
     render(<MessagingPage />, { wrapper: MemoryRouter });
