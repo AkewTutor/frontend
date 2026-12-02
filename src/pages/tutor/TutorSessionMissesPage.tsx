@@ -14,8 +14,8 @@ export default function TutorSessionMissesPage() {
   if (error) return <EmptyState message="Error loading session misses." />;
 
   return (
-    <div className="tutor-session-misses-page">
-      <h1>My Session Misses</h1>
+    <div className="space-y-4">
+      <h1 className="text-2xl font-semibold">My Session Misses</h1>
       <EscalationBanner visible={data?.escalationFlag === true} />
       <SessionMissTable
         misses={data?.misses || []}

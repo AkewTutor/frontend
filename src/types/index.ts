@@ -222,8 +222,9 @@ export interface CohortMember {
   profilePictureUrl: string | null;
 }
 
-// â”€â”€ class-delivery-library â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-export type SessionStatus = 'SCHEDULED' | 'COMPLETED' | 'MISSED' | 'PAYMENT_PAUSE_RESCHEDULED';
+// ── class-delivery-library ─────────────────────────────────
+export type SessionStatus =
+  'SCHEDULED' | 'COMPLETED' | 'MISSED' | 'RESCHEDULED' | 'PAYMENT_PAUSE_RESCHEDULED' | 'CANCELLED';
 export type RecordingStatus = 'PENDING' | 'AVAILABLE' | 'MISSING' | 'ESCALATED';
 
 export interface ScheduledSession {
@@ -286,9 +287,13 @@ export type SessionMissType = 'NO_SHOW' | 'LATE_CANCELLATION' | 'TECHNICAL_FAILU
 export interface SessionMiss {
   id: string;
   sessionId: string;
+  subjectName?: string | null;
+  scheduledStart?: string | null;
+  scheduledEnd?: string | null;
   causedBy: SessionMissCausedBy;
   missType: SessionMissType;
   tutorId: string;
+  tutorName?: string | null;
   makeupSessionId: string | null; // null for STUDENT-caused misses
   createdAt: string;
 }

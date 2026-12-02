@@ -41,6 +41,7 @@ const TutorProfileViewPage = lazy(() => import('@/pages/student/TutorProfileView
 const GroupFormatStatusPage = lazy(() => import('@/pages/student/GroupFormatStatusPage'));
 const FormatSwitchPage = lazy(() => import('@/pages/student/FormatSwitchPage'));
 const UpcomingClassesPage = lazy(() => import('@/pages/student/UpcomingClassesPage'));
+const StudentClassOutcomePage = lazy(() => import('@/pages/student/StudentClassOutcomePage'));
 const StudentQuizProgressPage = lazy(() => import('@/pages/student/StudentQuizProgressPage'));
 const AchievementsPage = lazy(() => import('@/pages/student/AchievementsPage'));
 const LeaderboardPage = lazy(() => import('@/pages/student/LeaderboardPage'));
@@ -55,7 +56,7 @@ const TutorProfilePage = lazy(() => import('@/pages/tutor/TutorProfilePage'));
 const SubjectRankingPage = lazy(() => import('@/pages/tutor/SubjectRankingPage'));
 const AvailabilityPage = lazy(() => import('@/pages/tutor/AvailabilityPage'));
 const ConductClassPage = lazy(() => import('@/pages/tutor/ConductClassPage'));
-const MyClassesPage = lazy(() => import('@/pages/tutor/MyClassesPage'));
+const TutorClassesPage = lazy(() => import('@/pages/tutor/TutorClassesPage'));
 const QuizAssessmentPage = lazy(() => import('@/pages/tutor/QuizAssessmentPage'));
 const TutorSessionMissesPage = lazy(() => import('@/pages/tutor/TutorSessionMissesPage'));
 const EarningsPage = lazy(() => import('@/pages/tutor/EarningsPage'));
@@ -73,6 +74,7 @@ const RecordingComplianceQueuePage = lazy(
 );
 const AdminLibraryPage = lazy(() => import('@/pages/admin/AdminLibraryHubPage'));
 const AdminSessionMissesPage = lazy(() => import('@/pages/admin/AdminSessionMissesPage'));
+const RescheduleReviewPage = lazy(() => import('@/pages/admin/RescheduleReviewPage'));
 const AssessmentHistoryPage = lazy(() => import('@/pages/AssessmentHistoryPage'));
 const MessageThreadReviewPage = lazy(() => import('@/pages/admin/MessageThreadReviewPage'));
 const BadgeManagementPage = lazy(() => import('@/pages/admin/BadgeManagementPage'));
@@ -168,6 +170,7 @@ const router = createBrowserRouter([
       leaf(ROUTES.STUDENT_TUTOR_VIEW, TutorProfileViewPage),
       leaf(ROUTES.STUDENT_GROUP_STATUS, GroupFormatStatusPage),
       leaf(ROUTES.STUDENT_FORMAT_SWITCH, FormatSwitchPage),
+      leaf(ROUTES.STUDENT_CLASS_OUTCOME, StudentClassOutcomePage),
       {
         path: ROUTES.STUDENT_UPCOMING_CLASSES,
         element: withSuspense(
@@ -192,7 +195,7 @@ const router = createBrowserRouter([
       leaf(ROUTES.TUTOR_PROFILE, TutorProfilePage),
       leaf(ROUTES.TUTOR_SUBJECTS, SubjectRankingPage),
       leaf(ROUTES.TUTOR_AVAILABILITY, AvailabilityPage),
-      leaf(ROUTES.TUTOR_MY_CLASSES, MyClassesPage),
+      leaf(ROUTES.TUTOR_CLASSES, TutorClassesPage),
       leaf(ROUTES.TUTOR_CONDUCT_CLASS, ConductClassPage),
       leaf(ROUTES.TUTOR_ASSESSMENTS, QuizAssessmentPage),
       leaf(ROUTES.TUTOR_SESSION_MISSES, TutorSessionMissesPage),
@@ -215,6 +218,7 @@ const router = createBrowserRouter([
       leaf(ROUTES.ADMIN_RECORDING_COMPLIANCE, RecordingComplianceQueuePage),
       leaf(ROUTES.ADMIN_LIBRARY, AdminLibraryPage),
       leaf(ROUTES.ADMIN_SESSION_MISSES, AdminSessionMissesPage),
+      leaf(ROUTES.ADMIN_RESCHEDULES, RescheduleReviewPage),
       leaf(ROUTES.ADMIN_ASSESSMENT_HISTORY, AssessmentHistoryPage),
       leaf(ROUTES.ADMIN_MESSAGE_THREAD, MessageThreadReviewPage),
       leaf(ROUTES.ADMIN_BADGES, BadgeManagementPage),

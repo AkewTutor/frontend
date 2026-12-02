@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import MessagingPage from '@/pages/MessagingPage';
+import { useAuthStore } from '@/store/auth.store';
 import type { Cohort } from '@/types';
 
 const { useMyCohortsMock } = vi.hoisted(() => ({ useMyCohortsMock: vi.fn() }));
@@ -28,14 +30,22 @@ function mockCohorts(cohorts: Cohort[]) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  useAuthStore.setState({ user: null });
 });
 
 describe('MessagingPage', () => {
   it('renders an EmptyState and no thread UI with zero cohorts', () => {
+    useAuthStore.setState({
+      user: { id: 'u1', role: 'STUDENT', email: null, phone: null },
+    });
     mockCohorts([]);
-    render(<MessagingPage />);
+    render(<MessagingPage />, { wrapper: MemoryRouter });
     expect(screen.getByRole('status')).toHaveTextContent('You have no active class yet.');
     expect(screen.queryByTestId('thread')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Find a tutor' })).toHaveAttribute(
+      'href',
+      '/student/find-tutor'
+    );
   });
 
   it('ignores cohorts that are not ACTIVE', () => {

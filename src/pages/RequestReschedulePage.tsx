@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom';
 import { useSession } from '@/hooks/useSessions';
 import EmptyState from '@/components/common/EmptyState';
 import RescheduleForm from '@/components/class-delivery/RescheduleForm';
+import { formatSessionWindow } from '@/utils/sessionTime';
 
 export default function RequestReschedulePage() {
   const { sessionId } = useParams<{ sessionId: string }>();
@@ -20,8 +21,13 @@ export default function RequestReschedulePage() {
   }
 
   return (
-    <div className="request-reschedule-page">
-      <h1>Request Reschedule</h1>
+    <div className="flex flex-col gap-4 p-4">
+      <div>
+        <h1 className="text-2xl font-bold">Reschedule class</h1>
+        <p className="mt-1 text-m text-muted-foreground">
+          Current time: {formatSessionWindow(session.scheduledStart, session.scheduledEnd)}
+        </p>
+      </div>
       <RescheduleForm session={{ id: session.id, scheduledStart: session.scheduledStart }} />
     </div>
   );

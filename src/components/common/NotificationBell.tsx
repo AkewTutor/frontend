@@ -5,8 +5,9 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import { ROUTES } from '@/constants';
 import { useMarkRead, useMyNotifications } from '@/hooks/useNotifications';
-import { notificationTypeToRoute } from '@/lib/notificationTypeToRoute';
+import { notificationPayloadLink, notificationTypeToRoute } from '@/lib/notificationTypeToRoute';
 import { notificationText } from '@/lib/notificationText';
+import type { AppNotification } from '@/types';
 
 const MAX_ITEMS = 5;
 const POLL_MS = 30_000;
@@ -37,9 +38,11 @@ export default function NotificationBell() {
     };
   }, [open]);
 
-  const handleSelect = (id: string, type: string) => {
-    markRead.mutate(id);
-    navigate(notificationTypeToRoute(type));
+  const handleSelect = (notification: AppNotification) => {
+    markRead.mutate(notification.id);
+    navigate(
+      notificationPayloadLink(notification.payload) ?? notificationTypeToRoute(notification.type)
+    );
     setOpen(false);
   };
 
@@ -79,7 +82,7 @@ export default function NotificationBell() {
                   key={n.id}
                   type="button"
                   role="menuitem"
-                  onClick={() => handleSelect(n.id, n.type)}
+                  onClick={() => handleSelect(n)}
                   className="block w-full rounded px-3 py-2 text-left text-s hover:bg-black/5"
                 >
                   <span className="block font-semibold">{title}</span>

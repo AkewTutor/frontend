@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import EmptyState from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/button';
 import { useMarkRead, useMyNotifications } from '@/hooks/useNotifications';
 import { notificationText } from '@/lib/notificationText';
+import { notificationPayloadLink } from '@/lib/notificationTypeToRoute';
 
 export default function NotificationsPage() {
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -45,6 +47,7 @@ export default function NotificationsPage() {
           {notifications.map((n) => {
             const unread = n.readAt === null;
             const { title, body } = notificationText(n);
+            const destination = notificationPayloadLink(n.payload);
             const content = (
               <>
                 <span className="block font-semibold">
@@ -63,7 +66,17 @@ export default function NotificationsPage() {
             );
             return (
               <li key={n.id} className="flex items-center justify-between gap-3 p-3">
-                {unread ? (
+                {destination ? (
+                  <Link
+                    to={destination}
+                    onClick={() => {
+                      if (unread) markRead.mutate(n.id);
+                    }}
+                    className={`flex-1 rounded text-left hover:underline ${unread ? '' : 'opacity-70'}`}
+                  >
+                    {content}
+                  </Link>
+                ) : unread ? (
                   <button
                     type="button"
                     data-testid={`row-${n.id}`}

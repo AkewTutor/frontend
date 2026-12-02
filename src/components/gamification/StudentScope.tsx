@@ -7,16 +7,21 @@ import { useMyRelationships } from '@/hooks/useGuardianship';
 import { useAuthStore } from '@/store/auth.store';
 
 type Render = (studentId: string | undefined) => ReactNode;
+interface StudentScopeProps {
+  children: Render;
+  studentId?: string;
+  onStudentChange?: (studentId: string) => void;
+}
 
 // Student: render with no studentId (server resolves self). Parent: resolve an ACTIVE child first,
 // so no gamification request fires until a studentId exists. Options come only from the caller's own relationships.
-export default function StudentScope({ children }: { children: Render }) {
+export default function StudentScope(props: StudentScopeProps) {
   const role = useAuthStore((s) => s.user?.role);
-  if (role === 'PARENT') return <ParentScope>{children}</ParentScope>;
-  return <>{children(undefined)}</>;
+  if (role === 'PARENT') return <ParentScope {...props} />;
+  return <>{props.children(undefined)}</>;
 }
 
-function ParentScope({ children }: { children: Render }) {
+function ParentScope({ children, studentId, onStudentChange }: StudentScopeProps) {
   const { data, isLoading, isError } = useMyRelationships();
   const [picked, setPicked] = useState<string>();
 
@@ -28,7 +33,8 @@ function ParentScope({ children }: { children: Render }) {
     return <EmptyState icon={faUserGroup} message="No linked students yet." />;
   }
 
-  const selected = active.find((r) => r.studentId === picked)?.studentId ?? active[0].studentId;
+  const requested = studentId ?? picked;
+  const selected = active.find((r) => r.studentId === requested)?.studentId ?? active[0].studentId;
 
   return (
     <div className="flex flex-col gap-space-md">
@@ -38,7 +44,7 @@ function ParentScope({ children }: { children: Render }) {
           <select
             id="student-select"
             value={selected}
-            onChange={(e) => setPicked(e.target.value)}
+            onChange={(e) => (onStudentChange ?? setPicked)(e.target.value)}
             className="h-9 rounded-md border border-input bg-background px-3 text-sm"
           >
             {active.map((r, i) => (

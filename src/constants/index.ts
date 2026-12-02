@@ -1,4 +1,4 @@
-﻿export const ROUTES = {
+export const ROUTES = {
   // HOME stays until useAuth/PublicRoute use roleDefaultRoute (Dev A, Phase 1), then delete
   HOME: '/',
   LOGIN: '/login',
@@ -46,8 +46,9 @@
 
   // â”€â”€ class-delivery-library â”€â”€
   STUDENT_UPCOMING_CLASSES: '/student/upcoming-classes',
-  TUTOR_MY_CLASSES: '/tutor/classes',
+  STUDENT_CLASS_OUTCOME: '/student/class-outcome/:sessionId',
   TUTOR_CONDUCT_CLASS: '/tutor/conduct-class/:sessionId',
+  TUTOR_CLASSES: '/tutor/classes',
   LIBRARY: '/library',
   RECORDING_CONSENT: '/recording-consent',
   RESCHEDULE: '/reschedule/:sessionId',
@@ -57,6 +58,7 @@
   ADMIN_LIBRARY: '/admin/library', // ?cohortId=:id (query param)
   TUTOR_SESSION_MISSES: '/tutor/session-misses',
   ADMIN_SESSION_MISSES: '/admin/session-misses',
+  ADMIN_RESCHEDULES: '/admin/reschedules',
   ADMIN_ASSESSMENT_HISTORY: '/admin/assessments',
   PARENT_ASSESSMENT_HISTORY: '/parent/assessments',
 
@@ -122,6 +124,10 @@ export const QUERY_KEYS = {
   LIBRARY_MATERIALS: 'library-materials',
   ASSESSMENTS: 'assessments',
   SESSION_MISSES: 'session-misses',
+  ADMIN_RESCHEDULES: 'admin-reschedules',
+  ATTENDANCE_PENDING: 'attendance-pending',
+  ATTENDANCE_MINE: 'attendance-mine',
+  ATTENDANCE_QUEUE: 'attendance-queue',
 
   // â”€â”€ messaging â”€â”€
   THREAD: 'thread',
