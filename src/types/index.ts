@@ -1,4 +1,4 @@
-﻿// API response shape matching your backend's ApiResponse class
+// API response shape matching your backend's ApiResponse class
 export interface ApiResponse<T> {
   statusCode: number;
   success: boolean;
