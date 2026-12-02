@@ -73,6 +73,7 @@ export const PARENT_NAV: NavItem[] = [
   { label: 'Guardian settings', to: ROUTES.PARENT_GUARDIAN_SETTINGS, icon: faUserCheck },
   { label: 'Upcoming classes', to: ROUTES.STUDENT_UPCOMING_CLASSES, icon: faCalendarDays },
   { label: 'Assessments', to: ROUTES.PARENT_ASSESSMENT_HISTORY, icon: faClipboardList },
+  { label: 'Achievements', to: ROUTES.STUDENT_ACHIEVEMENTS, icon: faMedal },
   { label: 'Payments', to: ROUTES.PAYMENTS, icon: faCreditCard, end: true },
   { label: 'Payment history', to: ROUTES.PAYMENT_HISTORY, icon: faReceipt },
   { label: 'Paused payments', to: ROUTES.PAYMENT_PAUSED, icon: faPause },
