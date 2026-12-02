@@ -7,6 +7,7 @@ import type {
   InitiatedPayment,
   PaymentHistoryResponse,
   PaymentPauseStatus,
+  PaymentPreview,
   PaymentRecord,
 } from '@/types';
 
@@ -16,6 +17,21 @@ export function useInitiatePayment() {
   return useMutation({
     mutationFn: (body: { cohortMembershipId: string; promotionCode?: string }) =>
       api.post<InitiatedPayment>('/payments/initiate', body).then((r) => r.data),
+  });
+}
+
+export function usePaymentPreview(cohortMembershipId: string, promotionCode: string) {
+  return useQuery({
+    queryKey: ['payment-preview', cohortMembershipId, promotionCode],
+    queryFn: ({ signal }) =>
+      api
+        .post<PaymentPreview>(
+          '/payments/preview',
+          { cohortMembershipId, promotionCode: promotionCode || undefined },
+          { signal }
+        )
+        .then((r) => r.data),
+    retry: false,
   });
 }
 
