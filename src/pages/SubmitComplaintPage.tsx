@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { useMyComplaints } from '@/hooks/useComplaints';
+import { useMyComplaintDetail, useMyComplaints } from '@/hooks/useComplaints';
 import type { ComplaintStatus } from '@/types';
 import ComplaintForm from '@/components/support/ComplaintForm';
 import EmptyState from '@/components/common/EmptyState';
@@ -14,9 +14,30 @@ const humanize = (v: string) => {
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
+function ComplaintDetails({ complaintId, id }: { complaintId: string; id: string }) {
+  const { data, isLoading, isError } = useMyComplaintDetail(complaintId);
+
+  return (
+    <div id={id} className="space-y-2 border-t border-neutral-200 pt-2">
+      {isLoading ? (
+        <p role="status">Loading complaint details…</p>
+      ) : isError || !data ? (
+        <p role="alert">Could not load complaint details.</p>
+      ) : (
+        <>
+          <p className="whitespace-pre-wrap break-words">{data.description}</p>
+          {data.resolutionAction && <p>Resolution: {humanize(data.resolutionAction)}</p>}
+          {data.resolvedAt && <p>Closed {new Date(data.resolvedAt).toLocaleDateString()}</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function SubmitComplaintPage() {
   const [status, setStatus] = useState<ComplaintStatus | undefined>();
   const [page, setPage] = useState(1);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const { data, isLoading, error } = useMyComplaints(status, page);
 
   const complaints = data?.complaints ?? [];
@@ -27,6 +48,7 @@ export default function SubmitComplaintPage() {
   const handleStatus = (e: ChangeEvent<HTMLSelectElement>) => {
     setStatus(e.target.value ? (e.target.value as ComplaintStatus) : undefined);
     setPage(1);
+    setExpandedId(null);
   };
 
   return (
@@ -62,42 +84,63 @@ export default function SubmitComplaintPage() {
           <EmptyState message="You have not filed any complaints." />
         ) : (
           <>
-            <ul className="space-y-space-xs">
-              {complaints.map((c) => (
-                <li
-                  key={c.id}
-                  data-testid={`complaint-${c.id}`}
-                  className="flex items-center justify-between gap-space-sm rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm"
-                >
-                  <span>
-                    <span className="block font-medium">{humanize(c.category)}</span>
-                    <span className="block text-muted-foreground">
-                      Filed {new Date(c.createdAt).toLocaleDateString()}
-                    </span>
-                  </span>
-                  <StatusBadge status={c.status} />
-                </li>
-              ))}
+            <ul className="grid gap-space-sm">
+              {complaints.map((c) => {
+                const expanded = expandedId === c.id;
+                const detailsId = `complaint-details-${c.id}`;
+                return (
+                  <li
+                    key={c.id}
+                    data-testid={`complaint-${c.id}`}
+                    className="space-y-2 rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-space-sm">
+                      <span>
+                        <span className="block font-medium">{humanize(c.category)}</span>
+                        <span className="block text-muted-foreground">
+                          Filed {new Date(c.createdAt).toLocaleDateString()}
+                        </span>
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusBadge status={c.status} />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          aria-expanded={expanded}
+                          aria-controls={expanded ? detailsId : undefined}
+                          onClick={() => setExpandedId(expanded ? null : c.id)}
+                        >
+                          {expanded ? 'Hide details' : 'View details'}
+                        </Button>
+                      </div>
+                    </div>
+                    {expanded && <ComplaintDetails complaintId={c.id} id={detailsId} />}
+                  </li>
+                );
+              })}
             </ul>
-            <div className="flex items-center gap-space-sm">
-              <Button
-                variant="secondary"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                Previous
-              </Button>
-              <span>
-                Page {page} of {totalPages}
-              </span>
-              <Button
-                variant="secondary"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Next
-              </Button>
-            </div>
+            {totalPages > 1 && (
+              <div className="flex items-center gap-space-sm">
+                <Button
+                  variant="secondary"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                >
+                  Previous
+                </Button>
+                <span>
+                  Page {page} of {totalPages}
+                </span>
+                <Button
+                  variant="secondary"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Next
+                </Button>
+              </div>
+            )}
           </>
         )}
       </section>

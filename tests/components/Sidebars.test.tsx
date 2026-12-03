@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { render, screen, within } from '@testing-library/react';
+import { matchRoutes, MemoryRouter } from 'react-router-dom';
 import { describe, it, expect } from 'vitest';
 
 import StudentSidebar from '@/components/common/StudentSidebar';
@@ -8,6 +8,8 @@ import TutorSidebar from '@/components/common/TutorSidebar';
 import AdminSidebar from '@/components/admin-support/AdminSidebar';
 import { ADMIN_NAV, PARENT_NAV, STUDENT_NAV, TUTOR_NAV } from '@/components/common/navItems';
 import { ROUTES } from '@/constants';
+import AdminHomePage from '@/pages/admin/AdminHomePage';
+import router from '@/routes';
 
 const cases = [
   ['Student', StudentSidebar, STUDENT_NAV, ROUTES.STUDENT_HOME],
@@ -43,6 +45,23 @@ describe('role sidebars', () => {
     for (const items of [STUDENT_NAV, PARENT_NAV, TUTOR_NAV, ADMIN_NAV]) {
       const tos = items.map((i) => i.to);
       expect(new Set(tos).size).toBe(tos.length);
+    }
+  });
+
+  it('lists each admin destination on Admin Home and keeps it behind the admin guard', () => {
+    render(
+      <MemoryRouter initialEntries={[ROUTES.ADMIN_HOME]}>
+        <AdminHomePage />
+      </MemoryRouter>
+    );
+    const nav = within(screen.getByRole('navigation', { name: 'Admin quick links' }));
+    const destinations = ADMIN_NAV.filter(({ to }) => to !== ROUTES.ADMIN_HOME);
+    expect(nav.getAllByRole('link')).toHaveLength(destinations.length);
+    for (const { label, to } of destinations) {
+      expect(nav.getByRole('link', { name: label })).toHaveAttribute('href', to);
+      const matches = matchRoutes(router.routes, to);
+      expect(matches?.at(-1)?.route.path).toBe(to);
+      expect(matches?.[0]?.route.handle).toEqual({ roles: ['ADMIN'] });
     }
   });
 });

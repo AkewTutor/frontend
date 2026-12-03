@@ -12,6 +12,8 @@ import { useMyPayments } from '@/hooks/usePayments';
 import { useMyCohorts } from '@/hooks/useCohort';
 import { useAuthStore } from '@/store/auth.store';
 import type { ComplaintCategory } from '@/types';
+import { formatSessionWindow } from '@/utils/sessionTime';
+import StudentScope from '@/components/gamification/StudentScope';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 
@@ -55,18 +57,35 @@ function SessionPicker({ id, value, onChange }: PickerProps) {
         onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
       >
         <option value="">None</option>
-        {sessions.map((s) => (
-          <option key={s.id} value={s.id}>
-            {new Date(s.scheduledStart).toLocaleString()} · {humanize(s.status)}
-          </option>
-        ))}
+        {sessions.map((session) => {
+          const subject = session.subjectName || 'Class';
+          const title = session.tutorName ? `${subject} with ${session.tutorName}` : subject;
+          const status =
+            session.status === 'PAYMENT_PAUSE_RESCHEDULED'
+              ? 'Rescheduled after payment pause'
+              : humanize(session.status);
+          const label = [
+            title,
+            formatSessionWindow(session.scheduledStart, session.scheduledEnd),
+            session.isMakeup ? 'Make-up' : null,
+            status,
+          ]
+            .filter(Boolean)
+            .join(' · ');
+
+          return (
+            <option key={session.id} value={session.id}>
+              {label}
+            </option>
+          );
+        })}
       </select>
     </div>
   );
 }
 
-function PaymentPicker({ id, value, onChange }: PickerProps) {
-  const { data } = useMyPayments();
+function PaymentPicker({ id, value, onChange, studentId }: PickerProps & { studentId?: string }) {
+  const { data, isLoading, isError } = useMyPayments(1, studentId);
   const payments = data?.payments ?? [];
   return (
     <div className="space-y-1">
@@ -75,15 +94,23 @@ function PaymentPicker({ id, value, onChange }: PickerProps) {
         id={id}
         className={FIELD_CLASS}
         value={value}
+        disabled={isLoading || isError || payments.length === 0}
         onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
       >
-        <option value="">None</option>
+        <option value="">
+          {isLoading
+            ? 'Loading payments…'
+            : payments.length === 0
+              ? 'No payments available'
+              : 'None'}
+        </option>
         {payments.map((p) => (
           <option key={p.id} value={p.id}>
             {p.amount} ETB · {new Date(p.createdAt).toLocaleDateString()} · {humanize(p.status)}
           </option>
         ))}
       </select>
+      {isError && <p role="alert">Could not load payments.</p>}
     </div>
   );
 }
@@ -123,14 +150,15 @@ export default function ComplaintForm() {
   const [relatedSessionId, setSessionId] = useState('');
   const [relatedPaymentId, setPaymentId] = useState('');
   const [relatedCohortId, setCohortId] = useState('');
+  const [paymentStudentId, setPaymentStudentId] = useState<string>();
 
-  // Pickers per role (docs silent): Student all three, Tutor sessions only. Parents need a
-  // child selection that does not exist yet, so they may file with "Other" only.
   const showSessions = role === 'STUDENT' || role === 'TUTOR';
   const showStudentOnly = role === 'STUDENT';
+  const showParentPayment = role === 'PARENT' && category === 'PAYMENT_ISSUE';
 
   const length = description.trim().length;
   const descriptionValid = length >= MIN_DESCRIPTION && length <= MAX_DESCRIPTION;
+  const categoryMissing = category === '' && descriptionValid;
   const hasRelated = !!(relatedSessionId || relatedPaymentId || relatedCohortId);
   // Mirrors the backend 400 rule: a related entity unless the category is OTHER.
   const ruleSatisfied = category === 'OTHER' || hasRelated;
@@ -173,11 +201,15 @@ export default function ComplaintForm() {
         <Label htmlFor={`${uid}-category`}>Category</Label>
         <select
           id={`${uid}-category`}
+          required
+          aria-invalid={categoryMissing || undefined}
+          aria-describedby={categoryMissing ? `${uid}-category-error` : undefined}
           className={FIELD_CLASS}
           value={category}
-          onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-            setCategory(e.target.value as ComplaintCategory | '')
-          }
+          onChange={(e: ChangeEvent<HTMLSelectElement>) => {
+            setCategory(e.target.value as ComplaintCategory | '');
+            if (role === 'PARENT') setPaymentId('');
+          }}
         >
           <option value="">Select a category</option>
           {CATEGORY_OPTIONS.map((c) => (
@@ -186,19 +218,39 @@ export default function ComplaintForm() {
             </option>
           ))}
         </select>
+        {categoryMissing && (
+          <p id={`${uid}-category-error`} className="text-sm text-destructive">
+            Select a category to submit your complaint.
+          </p>
+        )}
       </div>
 
       <div className="space-y-1">
         <Label htmlFor={`${uid}-description`}>Description</Label>
         <textarea
           id={`${uid}-description`}
+          aria-describedby={[
+            `${uid}-description-help`,
+            `${uid}-description-length`,
+            descriptionError && `${uid}-description-error`,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          aria-invalid={Boolean(descriptionError) || undefined}
           className={FIELD_CLASS}
           rows={5}
           value={description}
           onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setDescription(e.target.value)}
         />
+        <p id={`${uid}-description-help`} className="text-sm text-muted-foreground">
+          Describe what happened and how it affected you. For a session issue, mention when the
+          problem started if you remember.
+        </p>
+        <p id={`${uid}-description-length`} className="text-sm text-muted-foreground">
+          {length.toLocaleString()} / {MAX_DESCRIPTION.toLocaleString()} characters
+        </p>
         {descriptionError && (
-          <p role="alert" className="text-sm text-destructive">
+          <p id={`${uid}-description-error`} role="alert" className="text-sm text-destructive">
             {descriptionError}
           </p>
         )}
@@ -213,10 +265,30 @@ export default function ComplaintForm() {
           <CohortPicker id={`${uid}-cohort`} value={relatedCohortId} onChange={setCohortId} />
         </>
       )}
-      {role === 'PARENT' && (
+      {showParentPayment && (
+        <StudentScope
+          studentId={paymentStudentId}
+          onStudentChange={(studentId) => {
+            setPaymentStudentId(studentId);
+            setPaymentId('');
+          }}
+        >
+          {(studentId) => (
+            <PaymentPicker
+              id={`${uid}-payment`}
+              studentId={studentId}
+              value={paymentStudentId === studentId ? relatedPaymentId : ''}
+              onChange={(paymentId) => {
+                setPaymentStudentId(studentId);
+                setPaymentId(paymentId);
+              }}
+            />
+          )}
+        </StudentScope>
+      )}
+      {role === 'PARENT' && !showParentPayment && (
         <p className="text-sm text-muted-foreground">
-          Choose "Other" to describe your issue. Linking a specific class or payment is not
-          available yet.
+          Choose “Payment issue” to link a child’s payment, or “Other” to file a general complaint.
         </p>
       )}
 

@@ -38,7 +38,7 @@ export function useTutorPerformance(params: {
 export function useActivityHistory(params: {
   page?: number;
   limit?: number;
-  dateRange?: '7d' | '30d' | '90d' | 'all';
+  dateRange?: '7d' | '30d' | '90d' | '1y' | 'all';
   eventType?: ActivityEventType;
 }) {
   return useQuery({
