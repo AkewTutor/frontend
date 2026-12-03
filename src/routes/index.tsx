@@ -78,6 +78,7 @@ const AdminSessionMissesPage = lazy(() => import('@/pages/admin/AdminSessionMiss
 const RescheduleReviewPage = lazy(() => import('@/pages/admin/RescheduleReviewPage'));
 const AssessmentHistoryPage = lazy(() => import('@/pages/AssessmentHistoryPage'));
 const MessageThreadReviewPage = lazy(() => import('@/pages/admin/MessageThreadReviewPage'));
+const ConversationsPage = lazy(() => import('@/pages/admin/ConversationsPage'));
 const BadgeManagementPage = lazy(() => import('@/pages/admin/BadgeManagementPage'));
 const ChallengeManagementPage = lazy(() => import('@/pages/admin/ChallengeManagementPage'));
 const PricingConfigPage = lazy(() => import('@/pages/admin/PricingConfigPage'));
@@ -231,6 +232,7 @@ const router = createBrowserRouter([
       leaf(ROUTES.ADMIN_SESSION_MISSES, AdminSessionMissesPage),
       leaf(ROUTES.ADMIN_RESCHEDULES, RescheduleReviewPage),
       leaf(ROUTES.ADMIN_ASSESSMENT_HISTORY, AssessmentHistoryPage),
+      leaf(ROUTES.ADMIN_MESSAGING, ConversationsPage),
       leaf(ROUTES.ADMIN_MESSAGE_THREAD, MessageThreadReviewPage),
       leaf(ROUTES.ADMIN_BADGES, BadgeManagementPage),
       leaf(ROUTES.ADMIN_CHALLENGES, ChallengeManagementPage),

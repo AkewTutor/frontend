@@ -57,7 +57,14 @@ export default function MessageThreadReviewPage() {
         {data.messages.length === 0 && <li>No messages in this conversation.</li>}
         {data.messages.map((message) => (
           <li key={message.id} className="flex flex-col gap-1 rounded-lg border p-3">
-            <span className="text-s font-semibold">Sender {message.senderId.slice(0, 8)}</span>
+            <span className="text-s font-semibold">
+              {message.senderName ?? 'Participant'}
+              {message.senderRole && (
+                <span className="ml-2 font-normal capitalize text-muted-foreground">
+                  {message.senderRole.toLowerCase()}
+                </span>
+              )}
+            </span>
             <p className="whitespace-pre-wrap break-words">{message.body}</p>
             <time className="text-s text-muted-foreground" dateTime={message.createdAt}>
               {new Date(message.createdAt).toLocaleString()}

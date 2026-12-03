@@ -6,14 +6,12 @@ import type { AdminBadge } from '@/types';
 
 const mocks = vi.hoisted(() => ({
   list: vi.fn(),
-  create: { mutate: vi.fn(), isPending: false },
   adjust: { mutate: vi.fn(), isPending: false },
   xp: { mutate: vi.fn(), isPending: false },
 }));
 
 vi.mock('@/hooks/useAdminGamification', () => ({
   useAllBadges: (category?: string, page?: number) => mocks.list(category, page),
-  useCreateBadge: () => mocks.create,
   useAdjustBadge: () => mocks.adjust,
   useAdjustStudentXP: () => mocks.xp,
 }));
@@ -54,36 +52,24 @@ describe('BadgeManagementPage', () => {
     expect(mocks.list).toHaveBeenLastCalledWith('TUTOR', 1);
   });
 
-  it('edit sends only the changed fields', () => {
+  it('deactivate sends only isActive false', () => {
     setup();
-    fireEvent.click(screen.getByRole('button', { name: 'Edit 5-Session Streak' }));
-    fireEvent.click(screen.getByLabelText('Active'));
-    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Deactivate 5-Session Streak' }));
     expect(mocks.adjust.mutate.mock.calls[0][0]).toEqual({ badgeId: 'b1', isActive: false });
   });
 
-  it('edit save is disabled until something changes', () => {
-    setup();
-    fireEvent.click(screen.getByRole('button', { name: 'Edit 5-Session Streak' }));
-    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+  it('an inactive badge offers Activate and sends isActive true', () => {
+    setup([{ ...badge, isActive: false }]);
+    fireEvent.click(screen.getByRole('button', { name: 'Activate 5-Session Streak' }));
+    expect(mocks.adjust.mutate.mock.calls[0][0]).toEqual({ badgeId: 'b1', isActive: true });
   });
 
-  it('create form sends name, description, category, criteriaDescription', () => {
+  it('badges are built in: no create or edit controls, criteria shown read-only', () => {
     setup();
-    fireEvent.click(screen.getByRole('button', { name: 'Create badge' }));
-    type('Name', 'Quarter Champion');
-    type('Description', 'Reached a 90-day streak');
-    type('Category', 'TUTOR');
-    type('Criteria', 'Reach a 90-day streak');
-    fireEvent.click(screen.getByRole('button', { name: 'Save badge' }));
-    expect(mocks.create.mutate.mock.calls[0][0]).toEqual({
-      name: 'Quarter Champion',
-      description: 'Reached a 90-day streak',
-      category: 'TUTOR',
-      criteriaDescription: 'Reach a 90-day streak',
-    });
+    expect(screen.queryByRole('button', { name: 'Create badge' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Edit / })).toBeNull();
+    expect(screen.getByText(/Attended 5 consecutive sessions/)).toBeInTheDocument();
   });
-
   it('XP adjustment without a note is blocked with a message', () => {
     setup();
     type('Student ID', 's1');
