@@ -3,16 +3,10 @@ import { toast } from 'sonner';
 
 import StatusBadge from '@/components/common/StatusBadge';
 import EmptyState from '@/components/common/EmptyState';
-import BadgeForm from '@/components/gamification/BadgeForm';
 import XPAdjustmentForm from '@/components/gamification/XPAdjustmentForm';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import {
-  useAdjustBadge,
-  useAdjustStudentXP,
-  useAllBadges,
-  useCreateBadge,
-} from '@/hooks/useAdminGamification';
+import { useAdjustBadge, useAdjustStudentXP, useAllBadges } from '@/hooks/useAdminGamification';
 
 type CategoryFilter = '' | 'STUDENT' | 'TUTOR';
 
@@ -24,17 +18,14 @@ function apiMessage(error: unknown, fallback: string): string {
 export default function BadgeManagementPage() {
   const [category, setCategory] = useState<CategoryFilter>('');
   const [page, setPage] = useState(1);
-  const [showCreate, setShowCreate] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
   const [xpFormKey, setXpFormKey] = useState(0);
 
   const { data, isLoading, isError } = useAllBadges(category || undefined, page);
-  const create = useCreateBadge();
   const adjust = useAdjustBadge();
   const adjustXp = useAdjustStudentXP();
 
   const renderList = () => {
-    if (isLoading) return <p role="status">Loading badges…</p>;
+    if (isLoading) return <p role="status">Loading badges...</p>;
     if (isError || !data || !Array.isArray(data.badges)) {
       return <p role="alert">Could not load badges.</p>;
     }
@@ -46,51 +37,39 @@ export default function BadgeManagementPage() {
       <>
         <ul className="flex flex-col gap-2">
           {data.badges.map((badge) => (
-            <li key={badge.id} className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-3 rounded-m border border-border p-3">
-                <div className="flex flex-col">
-                  <span className="text-m font-semibold">{badge.name}</span>
-                  <span className="text-s text-muted-foreground">
-                    {badge.category} · {badge.criteriaDescription}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <StatusBadge status={badge.isActive ? 'ACTIVE' : 'INACTIVE'} />
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    aria-label={`Edit ${badge.name}`}
-                    onClick={() => {
-                      setShowCreate(false);
-                      setEditingId(editingId === badge.id ? null : badge.id);
-                    }}
-                  >
-                    Edit
-                  </Button>
-                </div>
+            <li
+              key={badge.id}
+              className="flex items-center justify-between gap-3 rounded-m border border-border p-3"
+            >
+              <div className="flex flex-col">
+                <span className="text-m font-semibold">{badge.name}</span>
+                <span className="text-s text-muted-foreground">
+                  {badge.category} - {badge.criteriaDescription}
+                </span>
               </div>
-              {editingId === badge.id && (
-                <BadgeForm
-                  mode="edit"
-                  badge={badge}
-                  isSubmitting={adjust.isPending}
-                  onCancel={() => setEditingId(null)}
-                  onSubmit={(changes) =>
+              <div className="flex items-center gap-3">
+                <StatusBadge status={badge.isActive ? 'ACTIVE' : 'INACTIVE'} />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={adjust.isPending}
+                  aria-label={`${badge.isActive ? 'Deactivate' : 'Activate'} ${badge.name}`}
+                  onClick={() =>
                     adjust.mutate(
-                      { badgeId: badge.id, ...changes },
+                      { badgeId: badge.id, isActive: !badge.isActive },
                       {
-                        onSuccess: () => {
-                          toast.success('Badge updated.');
-                          setEditingId(null);
-                        },
+                        onSuccess: () =>
+                          toast.success(badge.isActive ? 'Badge deactivated.' : 'Badge activated.'),
                         onError: (error) =>
                           toast.error(apiMessage(error, 'Could not update the badge.')),
                       }
                     )
                   }
-                />
-              )}
+                >
+                  {badge.isActive ? 'Deactivate' : 'Activate'}
+                </Button>
+              </div>
             </li>
           ))}
         </ul>
@@ -124,35 +103,11 @@ export default function BadgeManagementPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-space-lg p-6">
       <section className="flex flex-col gap-space-md">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-l font-bold">Badges</h1>
-          <Button
-            type="button"
-            onClick={() => {
-              setEditingId(null);
-              setShowCreate((v) => !v);
-            }}
-          >
-            Create badge
-          </Button>
-        </div>
-
-        {showCreate && (
-          <BadgeForm
-            mode="create"
-            isSubmitting={create.isPending}
-            onCancel={() => setShowCreate(false)}
-            onSubmit={(values) =>
-              create.mutate(values, {
-                onSuccess: () => {
-                  toast.success('Badge created.');
-                  setShowCreate(false);
-                },
-                onError: (error) => toast.error(apiMessage(error, 'Could not create the badge.')),
-              })
-            }
-          />
-        )}
+        <h1 className="text-l font-bold">Badges</h1>
+        <p className="text-s text-muted-foreground">
+          Badges are built in and awarded automatically. You can only activate or deactivate them.
+          Deactivated badges are no longer awarded.
+        </p>
 
         <div className="flex items-center gap-2">
           <Label htmlFor="badge-filter">Filter by category</Label>
