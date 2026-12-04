@@ -42,3 +42,33 @@ export function useCreateChallenge() {
     onSuccess: () => qc.invalidateQueries({ queryKey: [QUERY_KEYS.CHALLENGES] }),
   });
 }
+
+export interface AdminChallenge {
+  id: string;
+  title: string;
+  description: string;
+  period: 'WEEKLY' | 'MONTHLY';
+  startsAt: string;
+  endsAt: string;
+  targetValue: number;
+  isActive: boolean;
+}
+
+// GET /admin/challenges: the built-in challenges for the current week and month.
+export function useAdminChallenges() {
+  return useQuery({
+    queryKey: [QUERY_KEYS.CHALLENGES, 'admin'],
+    queryFn: () =>
+      api.get<{ challenges: AdminChallenge[] }>('/admin/challenges').then((r) => r.data),
+  });
+}
+
+// PATCH /admin/challenges/:id. Built-in challenges can only be activated or deactivated.
+export function useToggleChallenge() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { challengeId: string; isActive: boolean }) =>
+      api.patch(`/admin/challenges/${v.challengeId}`, { isActive: v.isActive }).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [QUERY_KEYS.CHALLENGES] }),
+  });
+}

@@ -73,6 +73,7 @@ export const PARENT_NAV: NavItem[] = [
   { label: 'Guardian settings', to: ROUTES.PARENT_GUARDIAN_SETTINGS, icon: faUserCheck },
   { label: 'Upcoming classes', to: ROUTES.STUDENT_UPCOMING_CLASSES, icon: faCalendarDays },
   { label: 'Assessments', to: ROUTES.PARENT_ASSESSMENT_HISTORY, icon: faClipboardList },
+  { label: 'Challenges', to: ROUTES.STUDENT_CHALLENGES, icon: faBolt },
   { label: 'Achievements', to: ROUTES.STUDENT_ACHIEVEMENTS, icon: faMedal },
   { label: 'Payments', to: ROUTES.PAYMENTS, icon: faCreditCard, end: true },
   { label: 'Payment history', to: ROUTES.PAYMENT_HISTORY, icon: faReceipt },
@@ -88,6 +89,7 @@ export const TUTOR_NAV: NavItem[] = [
   { label: 'Classes', to: ROUTES.TUTOR_CLASSES, icon: faCalendarDays },
   { label: 'Session misses', to: ROUTES.TUTOR_SESSION_MISSES, icon: faClipboardList },
   { label: 'Earnings', to: ROUTES.TUTOR_EARNINGS, icon: faMoneyBill },
+  { label: 'Achievements', to: ROUTES.TUTOR_ACHIEVEMENTS, icon: faMedal },
   ...shared,
 ];
 

@@ -2,7 +2,8 @@ import BadgeGrid from '@/components/gamification/BadgeGrid';
 import StreakFlame from '@/components/gamification/StreakFlame';
 import StudentScope from '@/components/gamification/StudentScope';
 import XPProgressBar from '@/components/gamification/XPProgressBar';
-import { useMyBadges, useMyProgress } from '@/hooks/useGamification';
+import LockedBadges from '@/components/gamification/LockedBadges';
+import { useBadgeCatalog, useMyBadges, useMyProgress } from '@/hooks/useGamification';
 
 const REASON_LABELS: Record<string, string> = {
   CLASS_ATTENDED: 'Class attended',
@@ -17,6 +18,7 @@ const xpFormat = new Intl.NumberFormat(undefined, { signDisplay: 'exceptZero' })
 function AchievementsContent({ studentId }: { studentId: string | undefined }) {
   const progress = useMyProgress(studentId);
   const badges = useMyBadges(studentId);
+  const catalog = useBadgeCatalog(studentId);
 
   if (progress.isLoading || badges.isLoading) return <p role="status">Loading…</p>;
   if (progress.isError || badges.isError || !progress.data || !badges.data) {
@@ -57,6 +59,7 @@ function AchievementsContent({ studentId }: { studentId: string | undefined }) {
       <section className="flex flex-col gap-space-md">
         <h2 className="text-m font-semibold">Badges</h2>
         <BadgeGrid badges={badges.data.badges} />
+        <LockedBadges badges={(catalog.data?.badges ?? []).filter((b) => !b.earned)} />
       </section>
     </div>
   );
