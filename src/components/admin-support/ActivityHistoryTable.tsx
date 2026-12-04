@@ -19,12 +19,13 @@ import type { ActivityEventType } from '@/types';
 
 const LIMIT = 20;
 
-type DateRange = '7d' | '30d' | '90d' | 'all';
+type DateRange = '7d' | '30d' | '90d' | '1y' | 'all';
 
 const DATE_RANGES: { value: DateRange; label: string }[] = [
   { value: '7d', label: 'Last 7 days' },
   { value: '30d', label: 'Last 30 days' },
   { value: '90d', label: 'Last 90 days' },
+  { value: '1y', label: 'Last year' },
   { value: 'all', label: 'All time' },
 ];
 

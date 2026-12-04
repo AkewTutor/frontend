@@ -1,8 +1,8 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { createElement } from 'react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import SubmitComplaintPage from '@/pages/SubmitComplaintPage';
-import { useMyComplaints } from '@/hooks/useComplaints';
+import { useMyComplaintDetail, useMyComplaints } from '@/hooks/useComplaints';
 
 vi.mock('@/hooks/useComplaints');
 vi.mock('@/components/support/ComplaintForm', () => ({
@@ -46,6 +46,8 @@ describe('SubmitComplaintPage', () => {
     expect(screen.getByTestId('complaint-c1')).toBeInTheDocument();
     expect(screen.getByTestId('complaint-c2')).toBeInTheDocument();
     expect(vi.mocked(useMyComplaints)).toHaveBeenLastCalledWith(undefined, 1);
+    expect(screen.queryByRole('button', { name: 'Previous' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
   });
 
   it('empty history shows a calm empty state', () => {
@@ -53,6 +55,26 @@ describe('SubmitComplaintPage', () => {
     renderPage();
     expect(screen.getByText('You have not filed any complaints.')).toBeInTheDocument();
     expect(screen.getByTestId('complaint-form')).toBeInTheDocument();
+  });
+
+  it('opens the selected complaint and shows its description and resolution', () => {
+    vi.mocked(useMyComplaintDetail).mockReturnValue({
+      data: {
+        ...row('c2', 'RESOLVED', 'PAYMENT_ISSUE'),
+        description: 'The payment was recorded twice.',
+        resolutionAction: 'REFUND_ISSUED',
+        resolvedAt: '2026-10-02T10:00:00Z',
+      },
+    } as never);
+    renderPage();
+    expect(useMyComplaintDetail).not.toHaveBeenCalled();
+    const complaint = within(screen.getByTestId('complaint-c2'));
+    fireEvent.click(complaint.getByRole('button', { name: 'View details' }));
+    expect(useMyComplaintDetail).toHaveBeenCalledWith('c2');
+    expect(complaint.getByText('The payment was recorded twice.')).toBeInTheDocument();
+    expect(complaint.getByText('Resolution: Refund issued')).toBeInTheDocument();
+    fireEvent.click(complaint.getByRole('button', { name: 'Hide details' }));
+    expect(complaint.queryByText('Resolution: Refund issued')).not.toBeInTheDocument();
   });
 
   it('status filter re-queries and resets to page 1', () => {
