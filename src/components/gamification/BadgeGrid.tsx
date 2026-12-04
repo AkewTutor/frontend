@@ -1,6 +1,8 @@
-import { faMedal } from '@fortawesome/free-solid-svg-icons';
+﻿import { faMedal } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import EmptyState from '@/components/common/EmptyState';
+import { badgeIcon } from '@/components/gamification/badgeIcons';
 import { Card, CardContent } from '@/components/ui/card';
 import type { Badge } from '@/types';
 
@@ -20,7 +22,15 @@ export default function BadgeGrid({ badges }: { badges: Badge[] }) {
         <li key={badge.badgeId}>
           <Card className="h-full">
             <CardContent className="flex flex-col gap-1 p-4">
-              <p className="font-semibold">{badge.name}</p>
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#dcfce7] text-[#16a34a]"
+                >
+                  <FontAwesomeIcon icon={badgeIcon(badge.name)} />
+                </span>
+                <p className="font-semibold">{badge.name}</p>
+              </div>
               <p className="text-s text-muted-foreground">{badge.description}</p>
               <p className="text-s text-muted-foreground">
                 Earned {new Date(badge.earnedAt).toLocaleDateString()}
