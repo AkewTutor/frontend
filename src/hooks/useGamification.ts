@@ -36,3 +36,23 @@ export function useMyBadges(studentId?: string) {
         .then((r) => r.data),
   });
 }
+
+export interface CatalogBadge {
+  badgeId: string;
+  name: string;
+  description: string;
+  criteria: string;
+  earned: boolean;
+  earnedAt: string | null;
+}
+
+// GET /gamification/badges/catalog: every active badge with an earned flag (locked/unlocked view).
+export function useBadgeCatalog(studentId?: string) {
+  return useQuery({
+    queryKey: [QUERY_KEYS.MY_BADGES, 'catalog', studentId],
+    queryFn: () =>
+      api
+        .get<{ badges: CatalogBadge[] }>('/gamification/badges/catalog', { params: { studentId } })
+        .then((r) => r.data),
+  });
+}
