@@ -88,6 +88,7 @@ export const TUTOR_NAV: NavItem[] = [
   { label: 'Classes', to: ROUTES.TUTOR_CLASSES, icon: faCalendarDays },
   { label: 'Session misses', to: ROUTES.TUTOR_SESSION_MISSES, icon: faClipboardList },
   { label: 'Earnings', to: ROUTES.TUTOR_EARNINGS, icon: faMoneyBill },
+  { label: 'Achievements', to: ROUTES.TUTOR_ACHIEVEMENTS, icon: faMedal },
   ...shared,
 ];
 

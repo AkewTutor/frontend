@@ -79,6 +79,7 @@ export const ROUTES = {
   PAYMENT_HISTORY: '/payments/history',
   PAYMENT_PAUSED: '/payments/paused',
   TUTOR_EARNINGS: '/tutor/earnings',
+  TUTOR_ACHIEVEMENTS: '/tutor/achievements',
   ADMIN_PRICING: '/admin/pricing',
   ADMIN_REFUNDS: '/admin/refunds',
   ADMIN_PAYOUTS: '/admin/payouts',

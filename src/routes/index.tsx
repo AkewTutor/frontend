@@ -60,6 +60,7 @@ const TutorClassesPage = lazy(() => import('@/pages/tutor/TutorClassesPage'));
 const QuizAssessmentPage = lazy(() => import('@/pages/tutor/QuizAssessmentPage'));
 const TutorSessionMissesPage = lazy(() => import('@/pages/tutor/TutorSessionMissesPage'));
 const EarningsPage = lazy(() => import('@/pages/tutor/EarningsPage'));
+const TutorAchievementsPage = lazy(() => import('@/pages/tutor/TutorAchievementsPage'));
 
 // â”€â”€ admin â”€â”€
 const AnnouncementsPage = lazy(() => import('@/pages/admin/AnnouncementsPage'));
@@ -201,6 +202,7 @@ const router = createBrowserRouter([
       leaf(ROUTES.TUTOR_ASSESSMENTS, QuizAssessmentPage),
       leaf(ROUTES.TUTOR_SESSION_MISSES, TutorSessionMissesPage),
       leaf(ROUTES.TUTOR_EARNINGS, EarningsPage),
+      leaf(ROUTES.TUTOR_ACHIEVEMENTS, TutorAchievementsPage),
     ]
   ),
 
