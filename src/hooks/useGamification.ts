@@ -24,15 +24,27 @@ export function useLeaderboard(period: 'WEEKLY' | 'MONTHLY', studentId?: string)
   });
 }
 
-type RawBadge = { badgeId?: string; earnedAt: string; name?: string; description?: string; badge?: { id: string; name: string; description: string } };
-const normalizeBadge = (b: RawBadge): Badge => ({ badgeId: b.badgeId ?? b.badge?.id ?? '', name: b.name ?? b.badge?.name ?? '', description: b.description ?? b.badge?.description ?? '', earnedAt: b.earnedAt });
+type RawBadge = {
+  badgeId?: string;
+  earnedAt: string;
+  name?: string;
+  description?: string;
+  badge?: { id: string; name: string; description: string };
+};
+const normalizeBadge = (b: RawBadge): Badge => ({
+  badgeId: b.badgeId ?? b.badge?.id ?? '',
+  name: b.name ?? b.badge?.name ?? '',
+  description: b.description ?? b.badge?.description ?? '',
+  earnedAt: b.earnedAt,
+});
 
 export function useMyBadges(studentId?: string) {
   return useQuery({
     queryKey: [QUERY_KEYS.MY_BADGES, studentId],
     queryFn: () =>
       api
-        .get<{ badges: RawBadge[] }>('/gamification/badges/me', { params: { studentId } }).then((r) => ({ data: { badges: r.data.badges.map(normalizeBadge) } }))
+        .get<{ badges: RawBadge[] }>('/gamification/badges/me', { params: { studentId } })
+        .then((r) => ({ data: { badges: r.data.badges.map(normalizeBadge) } }))
         .then((r) => r.data),
   });
 }

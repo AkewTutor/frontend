@@ -5,7 +5,12 @@ import AchievementsPage from '@/pages/student/AchievementsPage';
 import { useAuthStore } from '@/store/auth.store';
 import type { ParentStudentRelationship, Role, XPProgress } from '@/types';
 
-const mocks = vi.hoisted(() => ({ progress: vi.fn(), badges: vi.fn(), rels: vi.fn(), catalog: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  progress: vi.fn(),
+  badges: vi.fn(),
+  rels: vi.fn(),
+  catalog: vi.fn(),
+}));
 
 vi.mock('@/hooks/useGamification', () => ({
   useMyProgress: (id?: string) => mocks.progress(id),
@@ -63,8 +68,22 @@ describe('AchievementsPage', () => {
     mocks.catalog.mockReturnValue(
       ok({
         badges: [
-          { badgeId: 'b9', name: 'Streak 7', description: 'Kept a 7-day streak.', criteria: 'Reach a 7-day streak.', earned: false, earnedAt: null },
-          { badgeId: 'b1', name: 'First Class', description: 'Attended', criteria: 'Attend 1 class.', earned: true, earnedAt: '2026-01-02' },
+          {
+            badgeId: 'b9',
+            name: 'Streak 7',
+            description: 'Kept a 7-day streak.',
+            criteria: 'Reach a 7-day streak.',
+            earned: false,
+            earnedAt: null,
+          },
+          {
+            badgeId: 'b1',
+            name: 'First Class',
+            description: 'Attended',
+            criteria: 'Attend 1 class.',
+            earned: true,
+            earnedAt: '2026-01-02',
+          },
         ],
       })
     );
