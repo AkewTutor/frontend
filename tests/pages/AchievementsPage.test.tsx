@@ -5,11 +5,12 @@ import AchievementsPage from '@/pages/student/AchievementsPage';
 import { useAuthStore } from '@/store/auth.store';
 import type { ParentStudentRelationship, Role, XPProgress } from '@/types';
 
-const mocks = vi.hoisted(() => ({ progress: vi.fn(), badges: vi.fn(), rels: vi.fn() }));
+const mocks = vi.hoisted(() => ({ progress: vi.fn(), badges: vi.fn(), rels: vi.fn(), catalog: vi.fn() }));
 
 vi.mock('@/hooks/useGamification', () => ({
   useMyProgress: (id?: string) => mocks.progress(id),
   useMyBadges: (id?: string) => mocks.badges(id),
+  useBadgeCatalog: (id?: string) => mocks.catalog(id),
 }));
 vi.mock('@/hooks/useGuardianship', () => ({ useMyRelationships: () => mocks.rels() }));
 
@@ -53,7 +54,25 @@ function setup(
 }
 
 describe('AchievementsPage', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.catalog.mockReturnValue(ok({ badges: [] }));
+  });
+
+  it('shows unearned badges as locked with how to earn them', () => {
+    mocks.catalog.mockReturnValue(
+      ok({
+        badges: [
+          { badgeId: 'b9', name: 'Streak 7', description: 'Kept a 7-day streak.', criteria: 'Reach a 7-day streak.', earned: false, earnedAt: null },
+          { badgeId: 'b1', name: 'First Class', description: 'Attended', criteria: 'Attend 1 class.', earned: true, earnedAt: '2026-01-02' },
+        ],
+      })
+    );
+    setup('STUDENT');
+    expect(screen.getByText('Locked badges')).toBeInTheDocument();
+    expect(screen.getByText('Reach a 7-day streak.')).toBeInTheDocument();
+    expect(screen.queryByText('Attend 1 class.')).not.toBeInTheDocument();
+  });
 
   it('renders for Student and for Parent', () => {
     setup('STUDENT');
