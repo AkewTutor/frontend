@@ -41,6 +41,9 @@ const normalizeBadge = (b: RawBadge): Badge => ({
 export function useMyBadges(studentId?: string) {
   return useQuery({
     queryKey: [QUERY_KEYS.MY_BADGES, studentId],
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
     queryFn: () =>
       api
         .get<{ badges: RawBadge[] }>('/gamification/badges/me', { params: { studentId } })
@@ -62,6 +65,9 @@ export interface CatalogBadge {
 export function useBadgeCatalog(studentId?: string) {
   return useQuery({
     queryKey: [QUERY_KEYS.MY_BADGES, 'catalog', studentId],
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
     queryFn: () =>
       api
         .get<{ badges: CatalogBadge[] }>('/gamification/badges/catalog', { params: { studentId } })
