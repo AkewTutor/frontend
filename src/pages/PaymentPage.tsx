@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { faCreditCard } from '@fortawesome/free-solid-svg-icons';
+import { Link } from 'react-router-dom';
 
 import EmptyState from '@/components/common/EmptyState';
 import StatusBadge from '@/components/common/StatusBadge';
@@ -12,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { useMyCohorts } from '@/hooks/useCohort';
 import { useNextPaymentDue } from '@/hooks/useNextPaymentDue';
 import { useMyPayments, usePaymentPreview } from '@/hooks/usePayments';
+import { ROUTES } from '@/constants';
 import { formatMoney } from '@/lib/money';
 
 function LatestPayment({ studentId }: { studentId: string | undefined }) {
@@ -166,7 +168,12 @@ function PaymentContent({ studentId }: { studentId: string | undefined }) {
 export default function PaymentPage() {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-space-md p-6">
-      <h1 className="text-l font-bold">Payment</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-l font-bold">Payment</h1>
+        <Link to={ROUTES.PAYMENT_HISTORY} className="text-s font-medium underline">
+          Payment history
+        </Link>
+      </div>
       <StudentScope>
         {(studentId) => <PaymentContent key={studentId ?? 'self'} studentId={studentId} />}
       </StudentScope>
