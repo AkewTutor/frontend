@@ -534,6 +534,7 @@ export interface TutorEarning {
   amount: string;
   rateType: 'FULL' | 'REDUCED_MAKEUP';
   createdAt: string;
+  session?: { scheduledStart: string; cohort?: { format: string } | null };
 }
 
 export interface UpcomingPayout {
@@ -558,6 +559,8 @@ export interface PayoutBatch {
   periodEnd: string;
   totalAmount: string;
   status: 'PENDING' | 'PAID';
+  tutorName?: string | null;
+  sessionCount?: number;
 }
 
 export interface PayoutsResponse {
