@@ -53,7 +53,12 @@ export default function TutorProfileViewPage() {
         ...(studentId ? { studentId } : {}),
       },
       {
-        onSuccess: () => navigate(ROUTES.STUDENT_GROUP_STATUS),
+        onSuccess: () => {
+          toast.success(
+            'Tutor selected. Your booking is waiting for admin approval, then you can pay.'
+          );
+          navigate(ROUTES.STUDENT_GROUP_STATUS);
+        },
         onError: (err) => toast.error(selectTutorErrorMessage(err)),
       }
     );
