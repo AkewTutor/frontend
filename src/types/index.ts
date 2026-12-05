@@ -190,6 +190,10 @@ export interface MatchingQueueItem {
   tutorId: string;
   tutorEmail?: string | null; // beyond Doc 06-api/03: shown in the admin queue
   studentIds: string[];
+  students?: { id: string; name: string; email: string | null; grade: number | null }[];
+  tutorName?: string | null;
+  subjectName?: string | null;
+  sessionsPerWeek?: number | null;
   createdAt: string;
   isOverdue: boolean;
   adminOverdueNotifiedAt: string | null;
