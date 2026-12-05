@@ -18,6 +18,7 @@ const FORMAT_LABEL: Record<string, string> = {
 };
 
 const date = (iso: string) => new Date(iso).toLocaleDateString();
+const utcDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { timeZone: 'UTC' });
 const classDate = (e: TutorEarning) => e.session?.scheduledStart ?? e.createdAt;
 
 export default function EarningsPage() {
@@ -58,8 +59,8 @@ export default function EarningsPage() {
               <p className="text-s text-muted-foreground">Upcoming payout</p>
               <p className="text-l font-bold">{formatMoney(upcomingPayout.estimatedTotal)}</p>
               <p className="text-s text-muted-foreground">
-                Period {date(upcomingPayout.periodStart)} – {date(upcomingPayout.periodEnd)} ·
-                expected {date(upcomingPayout.expectedDate)}
+                Period {utcDate(upcomingPayout.periodStart)} – {utcDate(upcomingPayout.periodEnd)} ·
+                expected {utcDate(upcomingPayout.expectedDate)}
               </p>
             </CardContent>
           </Card>
