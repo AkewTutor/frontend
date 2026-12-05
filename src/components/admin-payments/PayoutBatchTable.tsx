@@ -35,6 +35,7 @@ export default function PayoutBatchTable({
         <TableRow>
           <TableHead>Tutor</TableHead>
           <TableHead>Period</TableHead>
+          <TableHead>Sessions</TableHead>
           <TableHead>Amount</TableHead>
           <TableHead>Status</TableHead>
           <TableHead>
@@ -45,10 +46,11 @@ export default function PayoutBatchTable({
       <TableBody>
         {payouts.map((payout) => (
           <TableRow key={payout.id}>
-            <TableCell>{payout.tutorId}</TableCell>
+            <TableCell>{payout.tutorName ?? payout.tutorId}</TableCell>
             <TableCell>
               {date(payout.periodStart)} – {date(payout.periodEnd)}
             </TableCell>
+            <TableCell>{payout.sessionCount ?? '—'}</TableCell>
             <TableCell>{formatMoney(payout.totalAmount)}</TableCell>
             <TableCell>
               <StatusBadge status={payout.status} />
