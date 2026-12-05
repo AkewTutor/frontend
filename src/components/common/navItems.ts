@@ -70,6 +70,7 @@ export const STUDENT_NAV: NavItem[] = [
 export const PARENT_NAV: NavItem[] = [
   { label: 'Home', to: ROUTES.PARENT_HOME, icon: faHouse, end: true },
   { label: 'Add student', to: ROUTES.PARENT_ADD_STUDENT, icon: faUserPlus },
+  { label: 'Find a tutor', to: ROUTES.STUDENT_FIND_TUTOR, icon: faMagnifyingGlass },
   { label: 'Guardian settings', to: ROUTES.PARENT_GUARDIAN_SETTINGS, icon: faUserCheck },
   { label: 'Upcoming classes', to: ROUTES.STUDENT_UPCOMING_CLASSES, icon: faCalendarDays },
   { label: 'Assessments', to: ROUTES.PARENT_ASSESSMENT_HISTORY, icon: faClipboardList },
