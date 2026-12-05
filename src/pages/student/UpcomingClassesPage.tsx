@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useUpcomingSessions } from '@/hooks/useSessions';
 import SessionCard from '@/components/class-delivery/SessionCard';
+import PaymentDueBanner from '@/components/payments/PaymentDueBanner';
 import AttendancePrompts from '@/components/class-delivery/AttendancePrompts';
 import EmptyState from '@/components/common/EmptyState';
 import StudentScope from '@/components/gamification/StudentScope';
@@ -106,6 +107,7 @@ export default function UpcomingClassesPage() {
               />
             ) : (
               <>
+                <PaymentDueBanner studentId={id} />
                 <AttendancePrompts studentId={id} />
                 <UpcomingList studentId={id} classId={params.get('class') ?? undefined} />
               </>
@@ -118,6 +120,7 @@ export default function UpcomingClassesPage() {
 
   return (
     <>
+      <PaymentDueBanner studentId={studentId} />
       <AttendancePrompts studentId={studentId} />
       <UpcomingList studentId={studentId} classId={params.get('class') ?? undefined} />
     </>
