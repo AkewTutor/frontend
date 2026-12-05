@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import PaymentPage from '@/pages/PaymentPage';
@@ -59,7 +60,11 @@ function setup(cohorts: unknown[]) {
     });
   });
   mocks.payments.mockReturnValue(ok({ payments: [], page: 1, limit: 20, total: 0 }));
-  render(<PaymentPage />);
+  render(
+    <MemoryRouter>
+      <PaymentPage />
+    </MemoryRouter>
+  );
 }
 
 describe('PaymentPage', () => {

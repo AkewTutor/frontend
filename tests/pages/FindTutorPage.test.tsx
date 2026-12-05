@@ -47,19 +47,19 @@ describe('FindTutorPage', () => {
   it('shows the idle prompt and searches with empty filters when the URL has none', () => {
     renderAt('/student/find-tutor');
     expect(screen.getByText('Select a subject to see tutors.')).toBeInTheDocument();
-    expect(mockedSearch).toHaveBeenCalledWith({});
+    expect(mockedSearch).toHaveBeenCalledWith({}, undefined);
   });
 
   it('reads filters from the URL query params', () => {
     renderAt('/student/find-tutor?subjectId=s1&grade=9&day=1');
-    expect(mockedSearch).toHaveBeenCalledWith({ subjectId: 's1', grade: 9, day: '1' });
+    expect(mockedSearch).toHaveBeenCalledWith({ subjectId: 's1', grade: 9, day: '1' }, undefined);
     expect(screen.getByLabelText('Subject')).toHaveValue('s1');
   });
 
   it('writes a changed filter back to the URL and re-searches', async () => {
     renderAt('/student/find-tutor?subjectId=s1');
     await userEvent.selectOptions(screen.getByLabelText('Day'), '2');
-    expect(mockedSearch).toHaveBeenLastCalledWith({ subjectId: 's1', day: '2' });
+    expect(mockedSearch).toHaveBeenLastCalledWith({ subjectId: 's1', day: '2' }, undefined);
   });
 
   it('keeps prompting for a subject while only other filters are set', () => {
