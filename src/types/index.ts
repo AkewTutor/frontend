@@ -563,6 +563,17 @@ export interface PayoutBatch {
   sessionCount?: number;
 }
 
+export interface DuePayout {
+  tutorId: string;
+  tutorName: string | null;
+  cycleStart: string;
+  dueDate: string;
+  daysLeft: number;
+  status: 'OVERDUE' | 'TODAY' | 'UPCOMING';
+  sessionCount: number;
+  totalAmount: string;
+}
+
 export interface PayoutsResponse {
   payouts: PayoutBatch[];
   page: number;

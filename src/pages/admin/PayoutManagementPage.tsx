@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import GeneratePayoutsForm from '@/components/admin-payments/GeneratePayoutsForm';
+import DuePayoutsSection from '@/components/admin-payments/DuePayoutsSection';
 import PayoutBatchTable from '@/components/admin-payments/PayoutBatchTable';
 import { Button } from '@/components/ui/button';
 import { useMarkPaid, usePayoutBatches } from '@/hooks/usePayouts';
@@ -73,6 +74,7 @@ export default function PayoutManagementPage() {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-space-md p-6">
       <h1 className="text-l font-bold">Payouts</h1>
+      <DuePayoutsSection />
       <GeneratePayoutsForm />
       {renderBody()}
     </div>
