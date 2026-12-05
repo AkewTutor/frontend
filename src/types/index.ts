@@ -485,6 +485,14 @@ export interface PaymentHistoryResponse {
   total: number;
 }
 
+export interface NextPaymentDueItem {
+  cohortMembershipId: string;
+  format: string;
+  nextPaymentDate: string;
+  daysLeft: number;
+  status: 'OK' | 'DUE_SOON' | 'DUE_TODAY' | 'OVERDUE' | 'PAUSED';
+}
+
 export interface PaymentPauseStatus {
   isPaused: boolean;
   startedAt?: string;

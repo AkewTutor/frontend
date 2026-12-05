@@ -5,6 +5,10 @@ import PaymentPage from '@/pages/PaymentPage';
 import { formatMoney } from '@/lib/money';
 import { useAuthStore } from '@/store/auth.store';
 
+vi.mock('@/hooks/useNextPaymentDue', () => ({
+  useNextPaymentDue: () => ({ data: { items: [] } }),
+}));
+
 const mocks = vi.hoisted(() => ({
   cohorts: vi.fn(),
   preview: vi.fn(),

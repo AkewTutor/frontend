@@ -5,10 +5,12 @@ import EmptyState from '@/components/common/EmptyState';
 import StatusBadge from '@/components/common/StatusBadge';
 import StudentScope from '@/components/gamification/StudentScope';
 import ChapaCheckoutButton from '@/components/payments/ChapaCheckoutButton';
+import NextPaymentDue from '@/components/payments/NextPaymentDue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useMyCohorts } from '@/hooks/useCohort';
+import { useNextPaymentDue } from '@/hooks/useNextPaymentDue';
 import { useMyPayments, usePaymentPreview } from '@/hooks/usePayments';
 import { formatMoney } from '@/lib/money';
 
@@ -114,6 +116,7 @@ function CheckoutCard({ membershipId, format }: { membershipId: string; format: 
 
 function PaymentContent({ studentId }: { studentId: string | undefined }) {
   const cohorts = useMyCohorts(studentId);
+  const nextDue = useNextPaymentDue(studentId);
 
   if (cohorts.isLoading) return <p role="status">Loading…</p>;
   if (cohorts.isError) return <p role="alert">Could not load payment details.</p>;
@@ -122,6 +125,7 @@ function PaymentContent({ studentId }: { studentId: string | undefined }) {
     (c) => c.membershipStatus === 'PENDING_PAYMENT'
   );
   const due = pending.filter((c) => c.status === 'PENDING_PAYMENT' || c.status === 'ACTIVE');
+  const renewals = (nextDue.data?.items ?? []).filter((i) => i.status !== 'OK');
   const awaitingApproval = pending.some(
     (c) => c.status === 'PENDING_ADMIN_APPROVAL' || c.status === 'PENDING_APPROVAL'
   );
@@ -129,7 +133,8 @@ function PaymentContent({ studentId }: { studentId: string | undefined }) {
   return (
     <div className="flex flex-col gap-space-md">
       <LatestPayment studentId={studentId} />
-      {due.length === 0 ? (
+      <NextPaymentDue items={nextDue.data?.items ?? []} />
+      {due.length === 0 && renewals.length === 0 ? (
         <EmptyState
           icon={faCreditCard}
           message={
@@ -143,6 +148,13 @@ function PaymentContent({ studentId }: { studentId: string | undefined }) {
               key={c.cohortMembershipId}
               membershipId={c.cohortMembershipId}
               format={c.format}
+            />
+          ))}
+          {renewals.map((i) => (
+            <CheckoutCard
+              key={i.cohortMembershipId}
+              membershipId={i.cohortMembershipId}
+              format={i.format}
             />
           ))}
         </ul>
