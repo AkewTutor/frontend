@@ -627,6 +627,7 @@ export interface ComplaintSummary {
 export interface ComplaintDetail extends ComplaintSummary {
   description: string;
   resolutionAction: ResolutionAction | null;
+  reporterMessage?: string | null;
 }
 
 export interface AdminComplaintDetail extends ComplaintDetail {

@@ -45,6 +45,7 @@ export interface ResolveDisputeInput {
   status: 'UNDER_REVIEW' | 'RESOLVED' | 'DISMISSED';
   resolutionAction?: ResolutionAction;
   resolutionNotes: string;
+  reporterMessage?: string;
   // H4 fix: the refund amount is always server-computed, never sent by the client.
   affectedCohortMembershipId?: string;
 }

@@ -46,6 +46,7 @@ export default function DisputeCard({
   const [action, setAction] = useState<ResolutionAction | ''>('');
   const [membershipId, setMembershipId] = useState('');
   const [notes, setNotes] = useState('');
+  const [reporterMessage, setReporterMessage] = useState('');
 
   const isClosed = complaint.status === 'RESOLVED' || complaint.status === 'DISMISSED';
   const candidates = complaint.candidateMemberships ?? [];
@@ -81,6 +82,7 @@ export default function DisputeCard({
     const body: DisputeResolutionBody = {
       status,
       resolutionNotes: notes.trim(),
+      ...(reporterMessage.trim() ? { reporterMessage: reporterMessage.trim() } : {}),
       ...(status === 'RESOLVED' && action !== '' ? { resolutionAction: action } : {}),
       ...(action === 'REFUND_ISSUED' ? { affectedCohortMembershipId: membershipId } : {}),
     };
@@ -145,6 +147,14 @@ export default function DisputeCard({
             {complaint.resolutionAction ? complaint.resolutionAction.replace(/_/g, ' ') : 'None'}
           </p>
           {complaint.resolutionNotes && <p>Notes: {complaint.resolutionNotes}</p>}
+          {complaint.reporterMessage && <p>Message to reporter: {complaint.reporterMessage}</p>}
+          {complaint.resolutionAction === 'TUTOR_SUSPENDED' && (
+            <p>
+              <Link className="underline" to={ROUTES.ADMIN_PEOPLE}>
+                Open People to reactivate this tutor
+              </Link>
+            </p>
+          )}
         </section>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3" aria-label="Resolve dispute">
@@ -249,6 +259,21 @@ export default function DisputeCard({
             />
           </div>
 
+          <div className="space-y-1">
+            <Label htmlFor={`${uid}-message`}>Message to the reporter (optional)</Label>
+            <textarea
+              id={`${uid}-message`}
+              className={FIELD_CLASS}
+              rows={2}
+              maxLength={1000}
+              value={reporterMessage}
+              onChange={(e) => setReporterMessage(e.target.value)}
+            />
+            <p className="text-xs text-neutral-600">
+              The reporter will see this message. Resolution notes above stay internal.
+            </p>
+          </div>
+
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={!canSubmit} loading={isSubmitting}>
               Submit resolution
@@ -257,11 +282,20 @@ export default function DisputeCard({
               type="button"
               variant="secondary"
               disabled={isSubmitting || notes.trim() === ''}
-              onClick={() => onResolve({ status: 'DISMISSED', resolutionNotes: notes.trim() })}
+              onClick={() =>
+                onResolve({
+                  status: 'DISMISSED',
+                  resolutionNotes: notes.trim(),
+                  ...(reporterMessage.trim() ? { reporterMessage: reporterMessage.trim() } : {}),
+                })
+              }
             >
               Dismiss complaint
             </Button>
           </div>
+          <p className="text-xs text-neutral-600">
+            Resolution notes are required to submit or dismiss.
+          </p>
         </form>
       )}
     </article>
