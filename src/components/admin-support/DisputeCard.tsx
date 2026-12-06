@@ -148,6 +148,9 @@ export default function DisputeCard({
         </section>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3" aria-label="Resolve dispute">
+          {complaint.resolutionNotes && (
+            <p className="text-sm">Latest note: {complaint.resolutionNotes}</p>
+          )}
           <div className="space-y-1">
             <Label htmlFor={`${uid}-status`}>Status</Label>
             <select
@@ -246,9 +249,19 @@ export default function DisputeCard({
             />
           </div>
 
-          <Button type="submit" disabled={!canSubmit} loading={isSubmitting}>
-            Submit resolution
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={!canSubmit} loading={isSubmitting}>
+              Submit resolution
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={isSubmitting || notes.trim() === ''}
+              onClick={() => onResolve({ status: 'DISMISSED', resolutionNotes: notes.trim() })}
+            >
+              Dismiss complaint
+            </Button>
+          </div>
         </form>
       )}
     </article>

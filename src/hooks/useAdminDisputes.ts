@@ -49,6 +49,8 @@ export interface ResolveDisputeInput {
   affectedCohortMembershipId?: string;
 }
 
+export type ResolveDisputeResult = AdminComplaintDetail & { affectedCohortIds?: string[] };
+
 export function useDisputeQueue(
   status?: ComplaintStatus,
   category?: ComplaintCategory,
@@ -79,9 +81,9 @@ export function useReviewDispute(complaintId: string | null) {
 // tutor-profile are deliberately NOT invalidated here (8-8: no hidden cross-feature coupling).
 export function useResolveDispute() {
   const queryClient = useQueryClient();
-  return useMutation<AdminComplaintDetail, AxiosError, ResolveDisputeInput>({
+  return useMutation<ResolveDisputeResult, AxiosError, ResolveDisputeInput>({
     mutationFn: ({ complaintId, ...body }) =>
-      api.patch<AdminComplaintDetail>(`/admin/disputes/${complaintId}`, body).then((r) => r.data),
+      api.patch<ResolveDisputeResult>(`/admin/disputes/${complaintId}`, body).then((r) => r.data),
     onSuccess: (_data, { complaintId }) => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DISPUTE_QUEUE] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DISPUTE_DETAIL, complaintId] });

@@ -51,7 +51,16 @@ export default function DisputeQueuePage() {
     resolve.mutate(
       { complaintId: selectedComplaintId, ...body },
       {
-        onSuccess: () => toast.success('Dispute updated.'),
+        onSuccess: (result) => {
+          const n = result.affectedCohortIds?.length ?? 0;
+          if (n > 0) {
+            toast.warning(
+              `Tutor suspended. ${n} active class${n === 1 ? '' : 'es'} now need a new tutor (see Manual assignment).`
+            );
+          } else {
+            toast.success('Dispute updated.');
+          }
+        },
         onError: (error) => toast.error(disputeErrorMessage(error)),
       }
     );
