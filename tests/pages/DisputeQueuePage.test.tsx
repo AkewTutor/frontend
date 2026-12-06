@@ -152,11 +152,14 @@ describe('DisputeQueuePage', () => {
     mockDetail('c1');
     fireEvent.click(screen.getByTestId('dispute-row-c1'));
     fireEvent.click(screen.getByText('mock-resolve'));
-    expect(mutate).toHaveBeenCalledWith({
-      complaintId: 'c1',
-      status: 'RESOLVED',
-      resolutionNotes: 'done',
-    });
+    expect(mutate).toHaveBeenCalledWith(
+      {
+        complaintId: 'c1',
+        status: 'RESOLVED',
+        resolutionNotes: 'done',
+      },
+      expect.objectContaining({ onSuccess: expect.any(Function), onError: expect.any(Function) })
+    );
   });
 
   it('passes the mutation pending state to the card', () => {
