@@ -15,6 +15,9 @@ const SEVERITY_BY_STATUS: Record<string, Severity> = {
   REJECTED: 'danger',
   REVOKED: 'danger',
   ESCALATED: 'danger',
+  OPEN: 'warning',
+  UNDER_REVIEW: 'warning',
+  RESOLVED: 'success',
 };
 
 function humanize(status: string): string {

@@ -26,6 +26,7 @@ function ComplaintDetails({ complaintId, id }: { complaintId: string; id: string
       ) : (
         <>
           <p className="whitespace-pre-wrap break-words">{data.description}</p>
+          {data.reporterMessage && <p>Message from support: {data.reporterMessage}</p>}
           {data.resolutionAction && <p>Resolution: {humanize(data.resolutionAction)}</p>}
           {data.resolvedAt && <p>Closed {new Date(data.resolvedAt).toLocaleDateString()}</p>}
         </>

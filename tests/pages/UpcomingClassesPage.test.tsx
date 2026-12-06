@@ -7,6 +7,7 @@ import { useMyRelationships } from '@/hooks/useGuardianship';
 import { useAuthStore } from '@/store/auth.store';
 import { ROUTES } from '@/constants';
 
+vi.mock('@/components/payments/PaymentDueBanner', () => ({ default: () => null }));
 vi.mock('@/components/class-delivery/AttendancePrompts', () => ({ default: () => null }));
 vi.mock('@/hooks/useSessions', () => ({
   useUpcomingSessions: vi.fn(),

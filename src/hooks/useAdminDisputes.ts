@@ -12,6 +12,7 @@ import type {
 export interface DisputeQueueItem {
   id: string;
   reporterRole: 'STUDENT' | 'PARENT' | 'TUTOR';
+  reporterName?: string | null;
   category: ComplaintCategory;
   status: ComplaintStatus;
   relatedSessionId: string | null;
@@ -44,9 +45,12 @@ export interface ResolveDisputeInput {
   status: 'UNDER_REVIEW' | 'RESOLVED' | 'DISMISSED';
   resolutionAction?: ResolutionAction;
   resolutionNotes: string;
+  reporterMessage?: string;
   // H4 fix: the refund amount is always server-computed, never sent by the client.
   affectedCohortMembershipId?: string;
 }
+
+export type ResolveDisputeResult = AdminComplaintDetail & { affectedCohortIds?: string[] };
 
 export function useDisputeQueue(
   status?: ComplaintStatus,
@@ -78,9 +82,9 @@ export function useReviewDispute(complaintId: string | null) {
 // tutor-profile are deliberately NOT invalidated here (8-8: no hidden cross-feature coupling).
 export function useResolveDispute() {
   const queryClient = useQueryClient();
-  return useMutation<AdminComplaintDetail, AxiosError, ResolveDisputeInput>({
+  return useMutation<ResolveDisputeResult, AxiosError, ResolveDisputeInput>({
     mutationFn: ({ complaintId, ...body }) =>
-      api.patch<AdminComplaintDetail>(`/admin/disputes/${complaintId}`, body).then((r) => r.data),
+      api.patch<ResolveDisputeResult>(`/admin/disputes/${complaintId}`, body).then((r) => r.data),
     onSuccess: (_data, { complaintId }) => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DISPUTE_QUEUE] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DISPUTE_DETAIL, complaintId] });

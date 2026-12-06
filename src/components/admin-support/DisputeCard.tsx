@@ -12,6 +12,7 @@ export type DisputeResolutionBody = Omit<ResolveDisputeInput, 'complaintId'>;
 
 export interface DisputeCardProps {
   complaint: DisputeDetail;
+  reporterName?: string | null;
   onResolve: (body: DisputeResolutionBody) => void;
   isSubmitting?: boolean;
 }
@@ -36,6 +37,7 @@ const FIELD_CLASS =
 
 export default function DisputeCard({
   complaint,
+  reporterName,
   onResolve,
   isSubmitting = false,
 }: DisputeCardProps) {
@@ -44,6 +46,7 @@ export default function DisputeCard({
   const [action, setAction] = useState<ResolutionAction | ''>('');
   const [membershipId, setMembershipId] = useState('');
   const [notes, setNotes] = useState('');
+  const [reporterMessage, setReporterMessage] = useState('');
 
   const isClosed = complaint.status === 'RESOLVED' || complaint.status === 'DISMISSED';
   const candidates = complaint.candidateMemberships ?? [];
@@ -79,6 +82,7 @@ export default function DisputeCard({
     const body: DisputeResolutionBody = {
       status,
       resolutionNotes: notes.trim(),
+      ...(reporterMessage.trim() ? { reporterMessage: reporterMessage.trim() } : {}),
       ...(status === 'RESOLVED' && action !== '' ? { resolutionAction: action } : {}),
       ...(action === 'REFUND_ISSUED' ? { affectedCohortMembershipId: membershipId } : {}),
     };
@@ -91,8 +95,11 @@ export default function DisputeCard({
         <h3 className="font-semibold">{complaint.category.replace(/_/g, ' ')}</h3>
         <StatusBadge status={complaint.status} />
         <span className="text-sm text-neutral-600">
-          Reported by {complaint.reporterRole.toLowerCase()} on{' '}
-          {new Date(complaint.createdAt).toLocaleDateString()}
+          Reported by{' '}
+          {reporterName
+            ? `${reporterName} (${complaint.reporterRole.toLowerCase()})`
+            : complaint.reporterRole.toLowerCase()}{' '}
+          on {new Date(complaint.createdAt).toLocaleDateString()}
         </span>
       </header>
 
@@ -122,7 +129,15 @@ export default function DisputeCard({
           </li>
         )}
         {complaint.relatedCohortId && <li>Cohort: {complaint.relatedCohortId}</li>}
-        {complaint.relatedPaymentId && <li>Payment: {complaint.relatedPaymentId}</li>}
+        {complaint.relatedPaymentId && (
+          <li>
+            Payment: {complaint.relatedPaymentId} (
+            <Link className="underline" to={ROUTES.ADMIN_REFUNDS}>
+              view refunds
+            </Link>
+            )
+          </li>
+        )}
       </ul>
 
       {isClosed ? (
@@ -132,9 +147,20 @@ export default function DisputeCard({
             {complaint.resolutionAction ? complaint.resolutionAction.replace(/_/g, ' ') : 'None'}
           </p>
           {complaint.resolutionNotes && <p>Notes: {complaint.resolutionNotes}</p>}
+          {complaint.reporterMessage && <p>Message to reporter: {complaint.reporterMessage}</p>}
+          {complaint.resolutionAction === 'TUTOR_SUSPENDED' && (
+            <p>
+              <Link className="underline" to={ROUTES.ADMIN_PEOPLE}>
+                Open People to reactivate this tutor
+              </Link>
+            </p>
+          )}
         </section>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3" aria-label="Resolve dispute">
+          {complaint.resolutionNotes && (
+            <p className="text-sm">Latest note: {complaint.resolutionNotes}</p>
+          )}
           <div className="space-y-1">
             <Label htmlFor={`${uid}-status`}>Status</Label>
             <select
@@ -151,43 +177,45 @@ export default function DisputeCard({
             </select>
           </div>
 
-          <div className="space-y-1">
-            <Label htmlFor={`${uid}-action`}>Resolution action</Label>
-            <select
-              id={`${uid}-action`}
-              className={FIELD_CLASS}
-              value={action}
-              onChange={onActionChange}
-              disabled={status !== 'RESOLVED'}
-            >
-              <option value="">Select an action</option>
-              {ACTION_OPTIONS.map((o) => (
-                <option
-                  key={o.value}
-                  value={o.value}
-                  disabled={
-                    (o.value === 'REFUND_ISSUED' && !canRefund) ||
-                    (o.value === 'TUTOR_SUSPENDED' && !canSuspend)
-                  }
-                >
-                  {o.label}
-                </option>
-              ))}
-            </select>
-            {!canRefund && (
-              <p className="text-xs text-neutral-600">
-                {candidates.length === 0
-                  ? 'Refund unavailable: no student membership could be identified for this complaint.'
-                  : 'Refund unavailable: no linked student has a paid billing cycle with sessions left to refund.'}
-              </p>
-            )}
-            {!canSuspend && (
-              <p className="text-xs text-neutral-600">
-                Suspension unavailable: this complaint is not linked to a cohort or session with an
-                identifiable tutor.
-              </p>
-            )}
-          </div>
+          {status === 'RESOLVED' && (
+            <div className="space-y-1">
+              <Label htmlFor={`${uid}-action`}>Resolution action</Label>
+              <select
+                id={`${uid}-action`}
+                className={FIELD_CLASS}
+                value={action}
+                onChange={onActionChange}
+                disabled={status !== 'RESOLVED'}
+              >
+                <option value="">Select an action</option>
+                {ACTION_OPTIONS.filter(
+                  (o) =>
+                    canSuspend || (o.value !== 'TUTOR_SUSPENDED' && o.value !== 'WARNING_ISSUED')
+                ).map((o) => (
+                  <option
+                    key={o.value}
+                    value={o.value}
+                    disabled={o.value === 'REFUND_ISSUED' && !canRefund}
+                  >
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              {!canRefund && (
+                <p className="text-xs text-neutral-600">
+                  {candidates.length === 0
+                    ? 'Refund unavailable: no student membership could be identified for this complaint.'
+                    : 'Refund unavailable: no linked student has a paid billing cycle with sessions left to refund.'}
+                </p>
+              )}
+              {!canSuspend && (
+                <p className="text-xs text-neutral-600">
+                  Suspension unavailable: this complaint is not linked to a cohort or session with
+                  an identifiable tutor.
+                </p>
+              )}
+            </div>
+          )}
 
           {action === 'REFUND_ISSUED' && (
             <div className="space-y-1">
@@ -231,9 +259,43 @@ export default function DisputeCard({
             />
           </div>
 
-          <Button type="submit" disabled={!canSubmit} loading={isSubmitting}>
-            Submit resolution
-          </Button>
+          <div className="space-y-1">
+            <Label htmlFor={`${uid}-message`}>Message to the reporter (optional)</Label>
+            <textarea
+              id={`${uid}-message`}
+              className={FIELD_CLASS}
+              rows={2}
+              maxLength={1000}
+              value={reporterMessage}
+              onChange={(e) => setReporterMessage(e.target.value)}
+            />
+            <p className="text-xs text-neutral-600">
+              The reporter will see this message. Resolution notes above stay internal.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={!canSubmit} loading={isSubmitting}>
+              Submit resolution
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={isSubmitting || notes.trim() === ''}
+              onClick={() =>
+                onResolve({
+                  status: 'DISMISSED',
+                  resolutionNotes: notes.trim(),
+                  ...(reporterMessage.trim() ? { reporterMessage: reporterMessage.trim() } : {}),
+                })
+              }
+            >
+              Dismiss complaint
+            </Button>
+          </div>
+          <p className="text-xs text-neutral-600">
+            Resolution notes are required to submit or dismiss.
+          </p>
         </form>
       )}
     </article>

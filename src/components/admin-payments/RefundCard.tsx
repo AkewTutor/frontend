@@ -34,6 +34,10 @@ export default function RefundCard({
       setError('A rejection reason is required.');
       return;
     }
+    if (trimmed.length > 500) {
+      setError('The rejection reason must be 500 characters or fewer.');
+      return;
+    }
     setError(null);
     onReject(trimmed);
   };
@@ -113,17 +117,30 @@ export default function RefundCard({
               <div className="flex flex-col gap-2">
                 <Textarea
                   aria-label="Rejection reason"
-                  maxLength={500}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                 />
+                <p
+                  className={
+                    reason.trim().length > 500
+                      ? 'text-s text-danger'
+                      : 'text-s text-muted-foreground'
+                  }
+                >
+                  {reason.trim().length}/500
+                </p>
                 {error && (
                   <p role="alert" className="text-s text-danger">
                     {error}
                   </p>
                 )}
                 <div>
-                  <Button type="button" size="sm" disabled={isBusy} onClick={submitReject}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={isBusy || reason.trim().length > 500}
+                    onClick={submitReject}
+                  >
                     Confirm reject
                   </Button>
                 </div>

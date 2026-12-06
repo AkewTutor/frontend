@@ -190,6 +190,10 @@ export interface MatchingQueueItem {
   tutorId: string;
   tutorEmail?: string | null; // beyond Doc 06-api/03: shown in the admin queue
   studentIds: string[];
+  students?: { id: string; name: string; email: string | null; grade: number | null }[];
+  tutorName?: string | null;
+  subjectName?: string | null;
+  sessionsPerWeek?: number | null;
   createdAt: string;
   isOverdue: boolean;
   adminOverdueNotifiedAt: string | null;
@@ -485,6 +489,14 @@ export interface PaymentHistoryResponse {
   total: number;
 }
 
+export interface NextPaymentDueItem {
+  cohortMembershipId: string;
+  format: string;
+  nextPaymentDate: string;
+  daysLeft: number;
+  status: 'OK' | 'DUE_SOON' | 'DUE_TODAY' | 'OVERDUE' | 'PAUSED';
+}
+
 export interface PaymentPauseStatus {
   isPaused: boolean;
   startedAt?: string;
@@ -534,6 +546,7 @@ export interface TutorEarning {
   amount: string;
   rateType: 'FULL' | 'REDUCED_MAKEUP';
   createdAt: string;
+  session?: { scheduledStart: string; cohort?: { format: string } | null };
 }
 
 export interface UpcomingPayout {
@@ -558,6 +571,19 @@ export interface PayoutBatch {
   periodEnd: string;
   totalAmount: string;
   status: 'PENDING' | 'PAID';
+  tutorName?: string | null;
+  sessionCount?: number;
+}
+
+export interface DuePayout {
+  tutorId: string;
+  tutorName: string | null;
+  cycleStart: string;
+  dueDate: string;
+  daysLeft: number;
+  status: 'OVERDUE' | 'TODAY' | 'UPCOMING';
+  sessionCount: number;
+  totalAmount: string;
 }
 
 export interface PayoutsResponse {
@@ -601,6 +627,7 @@ export interface ComplaintSummary {
 export interface ComplaintDetail extends ComplaintSummary {
   description: string;
   resolutionAction: ResolutionAction | null;
+  reporterMessage?: string | null;
 }
 
 export interface AdminComplaintDetail extends ComplaintDetail {

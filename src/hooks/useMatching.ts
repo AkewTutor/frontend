@@ -19,12 +19,15 @@ export interface TutorSearchFiltersValue {
 
 // GET /matching/tutors/search. The API requires a subject, so this never fires without one;
 // every filter change re-keys. `budgetMax` is sent as the API's `budget` param.
-export function useSearchTutors(filters: TutorSearchFiltersValue) {
+export function useSearchTutors(filters: TutorSearchFiltersValue, studentId?: string) {
   return useQuery({
-    queryKey: [QUERY_KEYS.TUTOR_SEARCH, filters],
+    queryKey: [QUERY_KEYS.TUTOR_SEARCH, filters, studentId],
     queryFn: () => {
       const { budgetMax, ...rest } = filters;
-      const params = budgetMax ? { ...rest, budget: budgetMax } : rest;
+      const params = {
+        ...(budgetMax ? { ...rest, budget: budgetMax } : rest),
+        ...(studentId ? { studentId } : {}),
+      };
       return api
         .get<{ tutors: TutorSearchResult[] }>('/matching/tutors/search', { params })
         .then((r) => r.data);

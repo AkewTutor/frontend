@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner';
 
 import StatusBadge from '@/components/common/StatusBadge';
+import StudentScope from '@/components/gamification/StudentScope';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ROUTES } from '@/constants';
@@ -44,11 +45,20 @@ export default function TutorProfileViewPage() {
     );
   }
 
-  const handleSelect = () => {
+  const handleSelect = (studentId?: string) => {
     selectTutor.mutate(
-      subjectId ? { tutorId: data.tutorId, subjectId } : { tutorId: data.tutorId },
       {
-        onSuccess: () => navigate(ROUTES.STUDENT_GROUP_STATUS),
+        tutorId: data.tutorId,
+        ...(subjectId ? { subjectId } : {}),
+        ...(studentId ? { studentId } : {}),
+      },
+      {
+        onSuccess: () => {
+          toast.success(
+            'Tutor selected. Your booking is waiting for admin approval, then you can pay.'
+          );
+          navigate(ROUTES.STUDENT_GROUP_STATUS);
+        },
         onError: (err) => toast.error(selectTutorErrorMessage(err)),
       }
     );
@@ -122,11 +132,15 @@ export default function TutorProfileViewPage() {
         )}
       </section>
 
-      <div>
-        <Button onClick={handleSelect} disabled={selectTutor.isPending}>
-          Select this tutor
-        </Button>
-      </div>
+      <StudentScope>
+        {(studentId) => (
+          <div>
+            <Button onClick={() => handleSelect(studentId)} disabled={selectTutor.isPending}>
+              Select this tutor
+            </Button>
+          </div>
+        )}
+      </StudentScope>
     </div>
   );
 }

@@ -77,11 +77,11 @@ describe('DisputeCard', () => {
     });
   });
 
-  it('resolutionAction select disabled until status === RESOLVED', () => {
+  it('resolutionAction select is hidden until status === RESOLVED', () => {
     renderCard();
 
     expect(screen.getByLabelText('Status')).toHaveValue('UNDER_REVIEW');
-    expect(screen.getByLabelText('Resolution action')).toBeDisabled();
+    expect(screen.queryByLabelText('Resolution action')).toBeNull();
 
     choose('Status', 'RESOLVED');
     expect(screen.getByLabelText('Resolution action')).toBeEnabled();
@@ -108,7 +108,7 @@ describe('DisputeCard', () => {
     });
   });
 
-  it('TUTOR_SUSPENDED / REFUND_ISSUED options are disabled without resolvable context', () => {
+  it('warning and suspension are hidden and refund disabled without resolvable context', () => {
     renderCard({
       category: 'MESSAGE_ISSUE',
       relatedSessionId: null,
@@ -117,7 +117,8 @@ describe('DisputeCard', () => {
     });
     choose('Status', 'RESOLVED');
 
-    expect(screen.getByRole('option', { name: 'Tutor suspended' })).toBeDisabled();
+    expect(screen.queryByRole('option', { name: 'Tutor suspended' })).toBeNull();
+    expect(screen.queryByRole('option', { name: 'Warning issued' })).toBeNull();
     expect(screen.getByRole('option', { name: 'Refund issued' })).toBeDisabled();
     expect(screen.getByText(/Suspension unavailable/)).toBeInTheDocument();
     expect(screen.getByText(/Refund unavailable/)).toBeInTheDocument();

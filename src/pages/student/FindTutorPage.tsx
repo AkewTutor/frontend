@@ -1,3 +1,4 @@
+import StudentScope from '@/components/gamification/StudentScope';
 import { generatePath, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 
@@ -29,14 +30,14 @@ function readFilters(params: URLSearchParams): TutorSearchFiltersValue {
   return filters as TutorSearchFiltersValue;
 }
 
-export default function FindTutorPage() {
+function FindTutorContent({ studentId }: { studentId?: string }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = readFilters(searchParams);
   // The API needs a subject; without one there is nothing to search yet.
   const isIdle = !filters.subjectId;
 
   const subjects = useSubjects();
-  const search = useSearchTutors(filters);
+  const search = useSearchTutors(filters, studentId);
   const noExactMatch = useNoExactMatch();
   const navigate = useNavigate();
 
@@ -52,7 +53,7 @@ export default function FindTutorPage() {
   // (searching is read-only and opens no request of its own).
   const handleNoExactMatch = () => {
     noExactMatch.mutate(
-      { subjectId: filters.subjectId },
+      { subjectId: filters.subjectId, studentId },
       {
         onSuccess: () => {
           toast.success('We will look wider and assign a tutor for you.');
@@ -110,5 +111,13 @@ export default function FindTutorPage() {
         </ul>
       )}
     </div>
+  );
+}
+
+export default function FindTutorPage() {
+  return (
+    <StudentScope>
+      {(studentId) => <FindTutorContent key={studentId ?? 'self'} studentId={studentId} />}
+    </StudentScope>
   );
 }

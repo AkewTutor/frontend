@@ -13,6 +13,8 @@ vi.mock('@/hooks/usePayouts', () => ({
   usePayoutBatches: (page: number) => mocks.list(page),
   useMarkPaid: () => mocks.markPaid,
 }));
+vi.mock('@/components/admin-payments/GeneratePayoutsForm', () => ({ default: () => null }));
+vi.mock('@/components/admin-payments/DuePayoutsSection', () => ({ default: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const payout: PayoutBatch = {
