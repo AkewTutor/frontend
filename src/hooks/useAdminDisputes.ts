@@ -12,6 +12,7 @@ import type {
 export interface DisputeQueueItem {
   id: string;
   reporterRole: 'STUDENT' | 'PARENT' | 'TUTOR';
+  reporterName?: string | null;
   category: ComplaintCategory;
   status: ComplaintStatus;
   relatedSessionId: string | null;

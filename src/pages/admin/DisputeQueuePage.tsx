@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
 import type { ChangeEvent } from 'react';
 import { useDisputeQueue, useReviewDispute, useResolveDispute } from '@/hooks/useAdminDisputes';
 import type { ComplaintCategory, ComplaintStatus } from '@/types';
@@ -8,6 +9,7 @@ import EmptyState from '@/components/common/EmptyState';
 import StatusBadge from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { disputeErrorMessage } from '@/utils/disputeError';
 
 const STATUS_OPTIONS: ComplaintStatus[] = ['OPEN', 'UNDER_REVIEW', 'RESOLVED', 'DISMISSED'];
 const CATEGORY_OPTIONS: ComplaintCategory[] = [
@@ -46,7 +48,13 @@ export default function DisputeQueuePage() {
 
   const handleResolve = (body: DisputeResolutionBody) => {
     if (!selectedComplaintId) return;
-    resolve.mutate({ complaintId: selectedComplaintId, ...body });
+    resolve.mutate(
+      { complaintId: selectedComplaintId, ...body },
+      {
+        onSuccess: () => toast.success('Dispute updated.'),
+        onError: (error) => toast.error(disputeErrorMessage(error)),
+      }
+    );
   };
 
   const complaints = queue.data?.complaints ?? [];
@@ -115,8 +123,10 @@ export default function DisputeQueuePage() {
                         <span>
                           <span className="block font-medium">{humanize(c.category)}</span>
                           <span className="block text-muted-foreground">
-                            {humanize(c.reporterRole)} ·{' '}
-                            {new Date(c.createdAt).toLocaleDateString()}
+                            {c.reporterName
+                              ? `${c.reporterName} (${humanize(c.reporterRole)})`
+                              : humanize(c.reporterRole)}{' '}
+                            · {new Date(c.createdAt).toLocaleDateString()}
                           </span>
                         </span>
                         <StatusBadge status={c.status} />
@@ -159,6 +169,7 @@ export default function DisputeQueuePage() {
             <DisputeCard
               key={detail.data.id}
               complaint={detail.data}
+              reporterName={complaints.find((c) => c.id === selectedComplaintId)?.reporterName}
               onResolve={handleResolve}
               isSubmitting={resolve.isPending}
             />
