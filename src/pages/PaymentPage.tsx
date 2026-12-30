@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 
 import EmptyState from '@/components/common/EmptyState';
 import StatusBadge from '@/components/common/StatusBadge';
-import StudentScope from '@/components/gamification/StudentScope';
+import { studentPath } from '@/lib/studentPath';
+import { StudentRouteScope } from '@/components/gamification/StudentScope';
 import ChapaCheckoutButton from '@/components/payments/ChapaCheckoutButton';
 import NextPaymentDue from '@/components/payments/NextPaymentDue';
 import { Button } from '@/components/ui/button';
@@ -167,16 +168,21 @@ function PaymentContent({ studentId }: { studentId: string | undefined }) {
 
 export default function PaymentPage() {
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-space-md p-6">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-l font-bold">Payment</h1>
-        <Link to={ROUTES.PAYMENT_HISTORY} className="text-s font-medium underline">
-          Payment history
-        </Link>
-      </div>
-      <StudentScope>
-        {(studentId) => <PaymentContent key={studentId ?? 'self'} studentId={studentId} />}
-      </StudentScope>
-    </div>
+    <StudentRouteScope>
+      {(studentId) => (
+        <div className="mx-auto flex max-w-4xl flex-col gap-space-md p-6">
+          <div className="flex items-center justify-between gap-4">
+            <h1 className="text-l font-bold">Payment</h1>
+            <Link
+              to={studentPath(ROUTES.PAYMENT_HISTORY, studentId)}
+              className="text-s font-medium underline"
+            >
+              Payment history
+            </Link>
+          </div>
+          <PaymentContent key={studentId ?? 'self'} studentId={studentId} />
+        </div>
+      )}
+    </StudentRouteScope>
   );
 }

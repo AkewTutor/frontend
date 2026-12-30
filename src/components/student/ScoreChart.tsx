@@ -3,10 +3,12 @@ import { ChartSpline } from 'lucide-react';
 
 import { byMonth, type Score } from './scores';
 export default function ScoreChart({
+  emptyMessage = 'Your progress chart will appear after your first graded quiz.',
   scores,
   loading,
   error,
 }: {
+  emptyMessage?: string;
   scores: Score[];
   loading: boolean;
   error: boolean;
@@ -46,7 +48,7 @@ export default function ScoreChart({
             ? 'Loading scores...'
             : error
               ? 'Scores are unavailable right now.'
-              : 'Your progress chart will appear after your first graded quiz.'}
+              : emptyMessage}
         </div>
       ) : (
         <>

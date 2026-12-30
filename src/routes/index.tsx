@@ -77,6 +77,11 @@ const RecordingComplianceQueuePage = lazy(
 const AdminLibraryPage = lazy(() => import('@/pages/admin/AdminLibraryHubPage'));
 const AdminSessionMissesPage = lazy(() => import('@/pages/admin/AdminSessionMissesPage'));
 const RescheduleReviewPage = lazy(() => import('@/pages/admin/RescheduleReviewPage'));
+const ParentAssessmentHistoryPage = lazy(() =>
+  import('@/pages/AssessmentHistoryPage').then((module) => ({
+    default: module.ParentAssessmentHistoryPage,
+  }))
+);
 const AssessmentHistoryPage = lazy(() => import('@/pages/AssessmentHistoryPage'));
 const MessageThreadReviewPage = lazy(() => import('@/pages/admin/MessageThreadReviewPage'));
 const ConversationsPage = lazy(() => import('@/pages/admin/ConversationsPage'));
@@ -170,7 +175,7 @@ const router = createBrowserRouter([
       leaf(ROUTES.PARENT_HOME, RoleHomePage),
       leaf(ROUTES.PARENT_ADD_STUDENT, AddStudentPage),
       leaf(ROUTES.PARENT_GUARDIAN_SETTINGS, GuardianSettingsPage),
-      leaf(ROUTES.PARENT_ASSESSMENT_HISTORY, AssessmentHistoryPage),
+      leaf(ROUTES.PARENT_ASSESSMENT_HISTORY, ParentAssessmentHistoryPage),
     ]
   ),
 

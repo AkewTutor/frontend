@@ -1,3 +1,4 @@
+import { studentPath } from '@/lib/studentPath';
 import { Fragment, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -18,7 +19,13 @@ interface LearningSession {
   scheduledStart: string;
 }
 
-function LearningWelcome({ nextSession }: { nextSession?: LearningSession }) {
+function LearningWelcome({
+  nextSession,
+  studentId,
+}: {
+  nextSession?: LearningSession;
+  studentId?: string;
+}) {
   return (
     <section className="relative overflow-hidden rounded-m bg-[#003B46] px-5 py-6 text-white shadow-card sm:px-8 sm:py-8">
       <div
@@ -53,7 +60,7 @@ function LearningWelcome({ nextSession }: { nextSession?: LearningSession }) {
         )}
         {nextSession && (
           <Link
-            to={`${ROUTES.STUDENT_UPCOMING_CLASSES}#class-${encodeURIComponent(nextSession.id)}`}
+            to={`${studentPath(ROUTES.STUDENT_UPCOMING_CLASSES, studentId)}#class-${encodeURIComponent(nextSession.id)}`}
             className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-pill bg-[#FF8875] px-5 text-sm font-semibold text-[#003B46] transition hover:bg-[#ff9b8b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             View next class <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
@@ -64,7 +71,7 @@ function LearningWelcome({ nextSession }: { nextSession?: LearningSession }) {
   );
 }
 
-function LearningLinks() {
+function LearningLinks({ studentId }: { studentId?: string }) {
   const links = [
     {
       label: 'Learning library',
@@ -75,7 +82,9 @@ function LearningLinks() {
     {
       label: 'Assessments & progress',
       detail: 'Review feedback and learning history',
-      to: ROUTES.STUDENT_PROGRESS,
+      to: studentId
+        ? studentPath(ROUTES.PARENT_ASSESSMENT_HISTORY, studentId)
+        : ROUTES.STUDENT_PROGRESS,
       icon: faClipboardCheck,
     },
   ];
@@ -122,6 +131,8 @@ function UpcomingList({ studentId, classId }: { studentId?: string; classId?: st
     upcoming: true,
     limit: 50,
   });
+  const linkedStudentId =
+    useAuthStore((state) => state.user?.role) === 'PARENT' ? studentId : undefined;
   const [now] = useState(() => Date.now());
 
   if (isLoading) {
@@ -153,7 +164,7 @@ function UpcomingList({ studentId, classId }: { studentId?: string; classId?: st
   if (!data?.sessions.length) {
     return (
       <div className="space-y-6">
-        <LearningWelcome />
+        <LearningWelcome studentId={linkedStudentId} />
         <section className="rounded-m border border-border bg-card px-5 py-8 text-center sm:px-8">
           <EmptyState message="No classes scheduled yet" />
           <p className="mx-auto mt-1 max-w-lg text-s text-muted-foreground">
@@ -167,21 +178,21 @@ function UpcomingList({ studentId, classId }: { studentId?: string; classId?: st
               Find a tutor <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
             </Link>
             <Link
-              to={ROUTES.PAYMENTS}
+              to={studentPath(ROUTES.PAYMENTS, linkedStudentId)}
               className="inline-flex min-h-11 items-center rounded-pill border border-border px-5 text-sm font-semibold transition hover:bg-muted"
             >
               View payments
             </Link>
           </div>
         </section>
-        <LearningLinks />
+        <LearningLinks studentId={linkedStudentId} />
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <LearningWelcome nextSession={data.sessions[0]} />
+      <LearningWelcome studentId={linkedStudentId} nextSession={data.sessions[0]} />
       <section aria-labelledby="upcoming-heading" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
@@ -222,7 +233,7 @@ function UpcomingList({ studentId, classId }: { studentId?: string; classId?: st
           })}
         </div>
       </section>
-      <LearningLinks />
+      <LearningLinks studentId={linkedStudentId} />
     </div>
   );
 }

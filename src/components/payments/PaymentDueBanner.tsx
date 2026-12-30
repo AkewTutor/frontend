@@ -1,3 +1,4 @@
+import { studentPath } from '@/lib/studentPath';
 import { Link } from 'react-router-dom';
 
 import { dueMessage } from '@/components/payments/NextPaymentDue';
@@ -22,7 +23,7 @@ export default function PaymentDueBanner({ studentId }: { studentId?: string }) 
           }
         >
           {dueMessage(i)}{' '}
-          <Link to={ROUTES.PAYMENTS} className="font-semibold underline">
+          <Link to={studentPath(ROUTES.PAYMENTS, studentId)} className="font-semibold underline">
             Go to payments
           </Link>
         </p>

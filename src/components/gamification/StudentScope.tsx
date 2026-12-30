@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useState, type ReactNode } from 'react';
 import { faUserGroup } from '@fortawesome/free-solid-svg-icons';
 
@@ -57,5 +58,37 @@ function ParentScope({ children, studentId, onStudentChange }: StudentScopeProps
       )}
       {children(selected)}
     </div>
+  );
+}
+
+/** Keep explicit child links scoped even if a stale bookmark names a revoked relationship. */
+export function StudentRouteScope({ children }: { children: Render }) {
+  const [params, setParams] = useSearchParams();
+  const parent = useAuthStore((state) => state.user?.role === 'PARENT');
+  const requested = parent ? params.get('studentId') || undefined : undefined;
+  return (
+    <StudentScope
+      studentId={requested}
+      onStudentChange={(id) =>
+        setParams((previous) => {
+          const next = new URLSearchParams(previous);
+          next.set('studentId', id);
+          return next;
+        })
+      }
+    >
+      {(id) =>
+        requested && id !== requested ? (
+          <p role="alert">
+            This student is unavailable.{' '}
+            <button className="underline" onClick={() => setParams({})}>
+              Choose an active student
+            </button>
+          </p>
+        ) : (
+          children(id)
+        )
+      }
+    </StudentScope>
   );
 }

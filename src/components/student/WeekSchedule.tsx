@@ -11,9 +11,11 @@ function shift(date: Date, days: number) {
 const longDate = (date: Date) =>
   date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
 export default function WeekSchedule({
+  scheduleUrl = ROUTES.STUDENT_UPCOMING_CLASSES,
   sessions,
   total,
 }: {
+  scheduleUrl?: string;
   sessions: SessionListItem[];
   total: number;
 }) {
@@ -32,7 +34,7 @@ export default function WeekSchedule({
     <section className="overview-panel">
       <div className="panel-heading">
         <h2>Schedule</h2>
-        <Link aria-label="View schedule" to={ROUTES.STUDENT_UPCOMING_CLASSES}>
+        <Link aria-label="View schedule" to={scheduleUrl}>
           View all <ArrowRight size={15} />
         </Link>
       </div>
@@ -94,7 +96,7 @@ export default function WeekSchedule({
       {classes.map((session) => (
         <Link
           key={session.id}
-          to={ROUTES.STUDENT_UPCOMING_CLASSES}
+          to={scheduleUrl}
           className="mt-2 block rounded-lg border-l-[3px] border-[#087F83] bg-[#e7f4f3] p-3 text-sm text-[#15383e] hover:bg-[#d6edec]"
         >
           <strong>{session.subjectName || 'Class'}</strong>

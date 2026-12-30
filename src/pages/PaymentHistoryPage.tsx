@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import StudentScope from '@/components/gamification/StudentScope';
+import { StudentRouteScope } from '@/components/gamification/StudentScope';
 import PaymentHistoryTable from '@/components/payments/PaymentHistoryTable';
 import { Button } from '@/components/ui/button';
 import { useMyPayments } from '@/hooks/usePayments';
@@ -52,9 +52,9 @@ export default function PaymentHistoryPage() {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-space-md p-6">
       <h1 className="text-l font-bold">Payment history</h1>
-      <StudentScope>
+      <StudentRouteScope>
         {(studentId) => <HistoryContent key={studentId ?? 'self'} studentId={studentId} />}
-      </StudentScope>
+      </StudentRouteScope>
     </div>
   );
 }

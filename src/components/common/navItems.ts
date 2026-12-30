@@ -1,5 +1,8 @@
 import {
   type LucideIcon,
+  ClipboardCheck,
+  CirclePause,
+  ShieldCheck,
   House,
   BookOpen,
   ChartNoAxesCombined,
@@ -29,17 +32,14 @@ import {
   faClockRotateLeft,
   faClipboardList,
   faComments,
-  faCreditCard,
   faFileLines,
   faFlag,
   faGavel,
   faHouse,
   faLifeRing,
   faListCheck,
-  faMagnifyingGlass,
   faMedal,
   faMoneyBill,
-  faPause,
   faPercent,
   faReceipt,
   faTag,
@@ -199,20 +199,80 @@ export const STUDENT_GROUPS: {
 ];
 export const STUDENT_NAV = STUDENT_GROUPS.flatMap((group) => group.items);
 
-export const PARENT_NAV: NavItem[] = [
-  { label: 'Home', to: ROUTES.PARENT_HOME, icon: faHouse, end: true },
-  { label: 'Add student', to: ROUTES.PARENT_ADD_STUDENT, icon: faUserPlus },
-  { label: 'Find a tutor', to: ROUTES.STUDENT_FIND_TUTOR, icon: faMagnifyingGlass },
-  { label: 'Guardian settings', to: ROUTES.PARENT_GUARDIAN_SETTINGS, icon: faUserCheck },
-  { label: 'My learning', to: ROUTES.STUDENT_UPCOMING_CLASSES, icon: faBook },
-  { label: 'Assessments', to: ROUTES.PARENT_ASSESSMENT_HISTORY, icon: faClipboardList },
-  { label: 'Challenges', to: ROUTES.STUDENT_CHALLENGES, icon: faBolt },
-  { label: 'Achievements', to: ROUTES.STUDENT_ACHIEVEMENTS, icon: faMedal },
-  { label: 'Payments', to: ROUTES.PAYMENTS, icon: faCreditCard, end: true },
-  { label: 'Payment history', to: ROUTES.PAYMENT_HISTORY, icon: faReceipt },
-  { label: 'Paused payments', to: ROUTES.PAYMENT_PAUSED, icon: faPause },
-  ...shared,
+export const PARENT_GROUPS: typeof STUDENT_GROUPS = [
+  {
+    label: 'Family',
+    items: [
+      { label: 'Home', to: ROUTES.PARENT_HOME, icon: House, color: 'text-teal-600', end: true },
+      {
+        label: 'My learning',
+        to: ROUTES.STUDENT_UPCOMING_CLASSES,
+        icon: BookOpen,
+        color: 'text-blue-600',
+      },
+      {
+        label: 'Assessments',
+        to: ROUTES.PARENT_ASSESSMENT_HISTORY,
+        icon: ClipboardCheck,
+        color: 'text-violet-600',
+      },
+      { label: 'Messages', to: ROUTES.MESSAGING, icon: MessagesSquare, color: 'text-pink-600' },
+      { label: 'Find a tutor', to: ROUTES.STUDENT_FIND_TUTOR, icon: Search, color: 'text-sky-600' },
+      { label: 'Library', to: ROUTES.LIBRARY, icon: Library, color: 'text-amber-600' },
+      { label: 'Challenges', to: ROUTES.STUDENT_CHALLENGES, icon: Zap, color: 'text-violet-600' },
+      {
+        label: 'Achievements',
+        to: ROUTES.STUDENT_ACHIEVEMENTS,
+        icon: Award,
+        color: 'text-orange-600',
+      },
+    ],
+  },
+  {
+    label: 'Billing',
+    items: [
+      {
+        label: 'Payments',
+        to: ROUTES.PAYMENTS,
+        icon: Wallet,
+        color: 'text-emerald-600',
+        end: true,
+      },
+      {
+        label: 'Payment history',
+        to: ROUTES.PAYMENT_HISTORY,
+        icon: ReceiptText,
+        color: 'text-indigo-600',
+      },
+      {
+        label: 'Paused payments',
+        to: ROUTES.PAYMENT_PAUSED,
+        icon: CirclePause,
+        color: 'text-amber-600',
+      },
+    ],
+  },
+  {
+    label: 'Account',
+    items: [
+      {
+        label: 'Add student',
+        to: ROUTES.PARENT_ADD_STUDENT,
+        icon: UserRoundPlus,
+        color: 'text-teal-600',
+      },
+      {
+        label: 'Guardian settings',
+        to: ROUTES.PARENT_GUARDIAN_SETTINGS,
+        icon: ShieldCheck,
+        color: 'text-blue-600',
+      },
+      { label: 'Support', to: ROUTES.SUPPORT, icon: LifeBuoy, color: 'text-teal-600' },
+      { label: 'Complaints', to: ROUTES.COMPLAINTS, icon: Flag, color: 'text-rose-600' },
+    ],
+  },
 ];
+export const PARENT_NAV = PARENT_GROUPS.flatMap((group) => group.items);
 
 export const TUTOR_NAV: NavItem[] = [
   { label: 'Home', to: ROUTES.TUTOR_HOME, icon: faHouse, end: true },

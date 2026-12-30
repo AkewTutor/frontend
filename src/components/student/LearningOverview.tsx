@@ -1,3 +1,4 @@
+import LearningMetrics from '@/components/common/LearningMetrics';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Award, ChartLine, ClipboardCheck, Flame, Video } from 'lucide-react';
 import { ROUTES } from '@/constants';
@@ -101,22 +102,7 @@ export default function LearningOverview({ cohortId, sessions, total, hero, link
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(286px,27%)]">
       <div className="contents lg:block lg:space-y-5">
         {hero}
-        <div className="grid grid-cols-3 gap-2 sm:gap-4">
-          {metrics.map(({ label, value, detail, icon: Icon, color }) => (
-            <div key={label} className="rounded-2xl border bg-card p-2.5 sm:p-4">
-              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center text-xs font-semibold text-muted-foreground">
-                <span className={'grid size-8 place-items-center rounded-xl ' + color}>
-                  <Icon size={17} />
-                </span>
-                {label}
-              </div>
-              <strong className="mt-2 block text-2xl tracking-tight sm:text-3xl">
-                {value ?? '\u2014'}
-              </strong>
-              <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">{detail}</p>
-            </div>
-          ))}
-        </div>
+        <LearningMetrics metrics={metrics} />
         <div className="order-2">
           <ScoreChart scores={scores} loading={assessments.isLoading} error={assessments.isError} />
         </div>

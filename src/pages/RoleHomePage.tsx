@@ -1,3 +1,4 @@
+import FamilyDashboard from './parent/FamilyDashboard';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -278,6 +279,6 @@ export default function RoleHomePage() {
   const role = useAuthStore((state) => state.user?.role);
   if (role === 'STUDENT') return <StudentHome />;
 
-  // Parent and tutor home work has not started yet; keep their existing landing state unchanged.
+  if (role === 'PARENT') return <FamilyDashboard />;
   return <div className="p-6">RoleHomePage (placeholder)</div>;
 }

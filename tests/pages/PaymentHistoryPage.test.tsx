@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -40,7 +41,11 @@ function setup(
   useAuthStore.setState({ user: { id: 'u1', email: 'a@b.co', phone: null, role } });
   mocks.payments.mockReturnValue(ok({ payments, page: 1, limit: 20, total: payments.length }));
   mocks.rels.mockReturnValue(ok({ relationships }));
-  render(<PaymentHistoryPage />);
+  render(
+    <MemoryRouter>
+      <PaymentHistoryPage />
+    </MemoryRouter>
+  );
 }
 
 describe('PaymentHistoryPage', () => {
@@ -57,6 +62,29 @@ describe('PaymentHistoryPage', () => {
     expect(mocks.payments).toHaveBeenLastCalledWith(1, 's1');
   });
 
+  it.each(['s2', 'revoked'])('resolves explicit child %s before reading history', (id) => {
+    useAuthStore.setState({ user: { id: 'p', role: 'PARENT', email: null, phone: null } });
+    mocks.rels.mockReturnValue(
+      ok({
+        relationships: [
+          rel('r1', 's1'),
+          rel('r2', 's2'),
+          { ...rel('r3', 'revoked'), status: 'REVOKED' },
+        ],
+      })
+    );
+    mocks.payments.mockReturnValue(ok({ payments: [], page: 1, limit: 20, total: 0 }));
+    render(
+      <MemoryRouter initialEntries={['/payments/history?studentId=' + id]}>
+        <PaymentHistoryPage />
+      </MemoryRouter>
+    );
+    if (id === 's2') expect(mocks.payments).toHaveBeenCalledWith(1, 's2');
+    else {
+      expect(mocks.payments).not.toHaveBeenCalled();
+      expect(screen.getByRole('alert')).toHaveTextContent('unavailable');
+    }
+  });
   it('shows the empty state when there is no history', () => {
     setup('STUDENT', []);
     expect(screen.getByText('No payments yet.')).toBeInTheDocument();
@@ -65,7 +93,11 @@ describe('PaymentHistoryPage', () => {
   it('shows an error when payments cannot load', () => {
     useAuthStore.setState({ user: { id: 'u1', email: 'a@b.co', phone: null, role: 'STUDENT' } });
     mocks.payments.mockReturnValue({ data: undefined, isLoading: false, isError: true });
-    render(<PaymentHistoryPage />);
+    render(
+      <MemoryRouter>
+        <PaymentHistoryPage />
+      </MemoryRouter>
+    );
     expect(screen.getByRole('alert')).toHaveTextContent('Could not load payments.');
   });
 });
