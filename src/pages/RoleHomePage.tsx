@@ -8,17 +8,21 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 
 import AttendancePrompts from '@/components/class-delivery/AttendancePrompts';
-import SessionCard from '@/components/class-delivery/SessionCard';
-import { ChevronRight, CalendarDays, Clock3 } from 'lucide-react';
+import LessonArt from '@/components/student/LessonArt';
+import LearningOverview from '@/components/student/LearningOverview';
+import { useNextPaymentDue } from '@/hooks/useNextPaymentDue';
+import { formatLabel, formatSessionWindow } from '@/utils/sessionTime';
+import { Video, BookOpen } from 'lucide-react';
 import PaymentDueBanner from '@/components/payments/PaymentDueBanner';
 import { ROUTES } from '@/constants';
 import { useMyCohorts } from '@/hooks/useCohort';
 import { useMyMatchRequests } from '@/hooks/useMatching';
-import { useUpcomingSessions } from '@/hooks/useSessions';
+import { useUpcomingSessions, type SessionListItem } from '@/hooks/useSessions';
 import { useAuthStore } from '@/store/auth.store';
 import type { Cohort } from '@/types';
 
 interface Priority {
+  alert?: boolean;
   eyebrow: string;
   title: string;
   body: string;
@@ -29,14 +33,20 @@ interface Priority {
 function getPriority(
   cohorts: Cohort[],
   requestStatus?: string,
-  nextSession?: { subjectName?: string | null }
+  nextSession?: SessionListItem
 ): Priority {
   if (nextSession) {
     const subject = nextSession.subjectName?.trim();
     return {
       eyebrow: 'Next class',
       title: subject ? `${subject} is next on your schedule` : 'Your next class is coming up',
-      body: 'Review the class time and joining details in your learning hub.',
+      body: [
+        nextSession.tutorName,
+        formatLabel(nextSession.format),
+        formatSessionWindow(nextSession.scheduledStart, nextSession.scheduledEnd),
+      ]
+        .filter(Boolean)
+        .join(' \u00b7 '),
       action: 'Review next class',
       to: ROUTES.STUDENT_UPCOMING_CLASSES,
     };
@@ -61,8 +71,8 @@ function getPriority(
   if (active) {
     return {
       eyebrow: 'Your learning',
-      title: 'Your learning arrangement is ready',
-      body: 'Open your learning hub to see your confirmed schedule and class materials.',
+      title: 'Your learning space',
+      body: 'Explore your schedule and class materials in My learning.',
       action: 'Go to My learning',
       to: ROUTES.STUDENT_UPCOMING_CLASSES,
     };
@@ -102,26 +112,26 @@ function getPriority(
 
 function PriorityCard({ priority }: { priority: Priority }) {
   return (
-    <section className="relative overflow-hidden rounded-m bg-[#003B46] px-5 py-6 text-white shadow-card sm:px-8 sm:py-7">
-      <div
-        aria-hidden="true"
-        className="absolute -top-16 -right-8 size-48 rounded-full border border-white/10 sm:size-60"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute -top-7 right-1 size-32 rounded-full border border-white/10 sm:size-44"
-      />
-      <div className="relative max-w-2xl">
-        <p className="text-xs font-semibold tracking-[0.16em] text-white/70 uppercase">
+    <section
+      role={priority.alert ? 'alert' : undefined}
+      className="lesson-feature overflow-hidden rounded-2xl text-white"
+    >
+      <LessonArt />
+      <div className="lesson-copy px-5 py-6 sm:px-6">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold tracking-[.12em] text-teal-50 uppercase">
+          {priority.eyebrow === 'Next class' ? <Video size={15} /> : <BookOpen size={15} />}
           {priority.eyebrow}
-        </p>
-        <h1 className="mt-2 text-2xl leading-tight font-bold sm:text-3xl">{priority.title}</h1>
-        <p className="mt-2 max-w-xl text-sm text-white/80">{priority.body}</p>
+        </span>
+        <h2 className="mt-3 text-2xl leading-tight font-extrabold [overflow-wrap:anywhere] sm:text-[1.75rem]">
+          {priority.title}
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-white/90">{priority.body}</p>
         <Link
           to={priority.to}
-          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-pill bg-[#FF8875] px-5 text-sm font-semibold text-[#003B46] transition hover:bg-[#ff9b8b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#FF8875] px-4 text-sm font-bold text-[#003B46] hover:bg-[#ffa393] focus-visible:outline-white"
         >
-          {priority.action} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+          {priority.action}
+          <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
         </Link>
       </div>
     </section>
@@ -155,12 +165,12 @@ function QuickLinks() {
       <h2 id="quick-links-heading" className="text-lg font-bold">
         Quick links
       </h2>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+      <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
         {items.map((item) => (
           <Link
             key={item.label}
             to={item.to}
-            className="group flex min-h-16 items-center gap-3 rounded-m border border-border bg-card p-3 transition hover:-translate-y-0.5 hover:border-[#087F83]/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087F83]"
+            className="group flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-card p-3 transition hover:-translate-y-0.5 hover:border-[#087F83]/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087F83]"
           >
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#E7F3F2] text-[#087F83]">
               <FontAwesomeIcon icon={item.icon} aria-hidden="true" />
@@ -182,18 +192,32 @@ function QuickLinks() {
 }
 
 function StudentHome() {
-  const sessions = useUpcomingSessions({ upcoming: true, limit: 3 });
+  const sessions = useUpcomingSessions({ upcoming: true, limit: 100 });
   const cohorts = useMyCohorts();
   const requests = useMyMatchRequests();
   const matchRequest = requests.data?.requests[0];
   const requestError = requests.isError && requests.error?.response?.status !== 404;
   const isLoading = sessions.isLoading || cohorts.isLoading || requests.isLoading;
   const isError = sessions.isError || cohorts.isError || requestError;
-  const priority = getPriority(
-    cohorts.data?.cohorts ?? [],
-    matchRequest?.status,
-    sessions.data?.sessions[0]
+  const payment = useNextPaymentDue();
+  const paused = payment.data?.items.some((item) => item.status === 'PAUSED');
+  const otherNotice = payment.data?.items.some(
+    (item) => item.status !== 'PAUSED' && item.status !== 'OK'
   );
+  const activeCohort = cohorts.data?.cohorts.find((item) => item.membershipStatus === 'ACTIVE');
+  const now = new Date();
+  const greeting =
+    now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening';
+  const priority: Priority = paused
+    ? {
+        alert: true,
+        eyebrow: 'Payment needed',
+        title: 'Your classes are paused',
+        body: 'Review your outstanding payment to resume learning.',
+        action: 'Go to payments',
+        to: ROUTES.PAYMENTS,
+      }
+    : getPriority(cohorts.data?.cohorts ?? [], matchRequest?.status, sessions.data?.sessions[0]);
 
   if (isError) {
     return (
@@ -223,7 +247,14 @@ function StudentHome() {
 
   return (
     <div className="space-y-6">
-      <PaymentDueBanner />
+      <div>
+        <h1 className="text-[1.7rem] leading-tight font-extrabold sm:text-3xl">{greeting}!</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}{' '}
+          &middot; Your learning space
+        </p>
+      </div>
+      {(!paused || isLoading || otherNotice) && <PaymentDueBanner />}
       <AttendancePrompts />
       {isLoading ? (
         <div className="space-y-4" aria-label="Loading your overview">
@@ -231,56 +262,13 @@ function StudentHome() {
           <div className="h-28 animate-pulse rounded-m bg-muted" />
         </div>
       ) : (
-        <>
-          <PriorityCard priority={priority} />
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <section aria-labelledby="home-schedule-heading" className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="home-schedule-heading" className="text-lg font-bold">
-                  Upcoming classes
-                </h2>
-                <Link
-                  to={ROUTES.STUDENT_UPCOMING_CLASSES}
-                  className="inline-flex min-h-10 items-center gap-1 lg:min-h-7 text-sm font-semibold text-[#087F83] hover:underline dark:text-teal-300"
-                >
-                  View schedule <ChevronRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
-              {sessions.data?.sessions.length ? (
-                <div className="space-y-3">
-                  {sessions.data.sessions.map((session, index) => (
-                    <SessionCard key={session.id} session={session} overview isNext={index === 0} />
-                  ))}
-                </div>
-              ) : (
-                <div className="flex min-h-[212px] flex-col items-center justify-center gap-5 rounded-m border border-border bg-card px-5 py-7 text-center sm:flex-row sm:gap-8 sm:text-left">
-                  <div
-                    aria-hidden="true"
-                    className="relative grid size-24 shrink-0 place-items-center rounded-full bg-[#e6f5f3] dark:bg-teal-950"
-                  >
-                    <CalendarDays
-                      size={58}
-                      strokeWidth={1.6}
-                      className="-rotate-6 fill-white text-[#087F83]"
-                    />
-                    <Clock3
-                      size={34}
-                      strokeWidth={2}
-                      className="absolute bottom-3 right-2 rounded-full bg-[#ff8875] p-1 text-[#003B46] ring-4 ring-[#e6f5f3] dark:ring-teal-950"
-                    />
-                  </div>
-                  <div>
-                    <h3 className="font-bold">No upcoming classes yet</h3>
-                    <p className="mt-1 max-w-xs text-sm leading-relaxed text-muted-foreground">
-                      When a class is confirmed, you&apos;ll see the time and tutor here.
-                    </p>
-                  </div>
-                </div>
-              )}
-            </section>
-            <QuickLinks />
-          </div>
-        </>
+        <LearningOverview
+          hero={<PriorityCard priority={priority} />}
+          links={<QuickLinks />}
+          cohortId={activeCohort?.cohortId}
+          sessions={sessions.data?.sessions ?? []}
+          total={sessions.data?.total ?? 0}
+        />
       )}
     </div>
   );

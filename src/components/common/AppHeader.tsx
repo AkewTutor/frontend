@@ -4,14 +4,17 @@ import { Link } from 'react-router-dom';
 
 import { ROUTES } from '@/constants';
 import { useAuth } from '@/hooks/useAuth';
+import StudentTools from './StudentTools';
 import NotificationBell from '@/components/common/NotificationBell';
 
 interface AppHeaderProps {
+  night?: boolean;
+  toggleTheme?: () => void;
   menuOpen: boolean;
   onMenuClick: () => void;
 }
 
-export default function AppHeader({ menuOpen, onMenuClick }: AppHeaderProps) {
+export default function AppHeader({ menuOpen, onMenuClick, night, toggleTheme }: AppHeaderProps) {
   const { user, logout } = useAuth();
 
   const student = user?.role === 'STUDENT';
@@ -24,8 +27,20 @@ export default function AppHeader({ menuOpen, onMenuClick }: AppHeaderProps) {
           : 'bg-primary text-white shadow-header')
       }
     >
-      <div className="flex h-full items-center justify-between px-4 md:px-6">
-        <div className="flex items-center gap-3">
+      <div
+        className={
+          student
+            ? 'flex h-full items-center px-1 sm:gap-2 sm:px-4 md:pl-0 md:pr-6'
+            : 'flex h-full items-center justify-between px-4 md:px-6'
+        }
+      >
+        <div
+          className={
+            student
+              ? 'flex items-center gap-1 md:mr-5 md:h-full md:w-56 md:border-r md:pl-7'
+              : 'flex items-center gap-3'
+          }
+        >
           <button
             type="button"
             aria-label="Open menu"
@@ -37,7 +52,7 @@ export default function AppHeader({ menuOpen, onMenuClick }: AppHeaderProps) {
           </button>
           <Link to={ROUTES.LANDING} className="flex items-center gap-2">
             {student ? (
-              <span className="text-3xl font-extrabold tracking-tight text-[#003B46] dark:text-white">
+              <span className="student-logo text-2xl sm:text-3xl font-extrabold tracking-tight text-[#003B46] dark:text-white">
                 akew<span className="text-[#ff8875]">.</span>
               </span>
             ) : (
@@ -53,12 +68,25 @@ export default function AppHeader({ menuOpen, onMenuClick }: AppHeaderProps) {
           </Link>
         </div>
 
-        <div className="flex items-center gap-4">
+        {student && <StudentTools night={night} toggleTheme={toggleTheme} />}
+        <div className={student ? 'flex items-center sm:gap-3' : 'flex items-center gap-4'}>
           <NotificationBell student={student} />
-          {user && (
-            <span className="hidden max-w-[35vw] truncate text-sm opacity-85 sm:inline">
-              {user.email}
-            </span>
+          {student && user ? (
+            <Link to={ROUTES.STUDENT_PROFILE} className="hidden items-center gap-2 sm:flex">
+              <span className="grid size-9 place-items-center rounded-full bg-[#d8eeea] font-bold text-[#065f63]">
+                {user.email?.[0]?.toUpperCase() || 'S'}
+              </span>
+              <span className="hidden max-w-40 truncate text-xs font-semibold md:block">
+                {user.email}
+                <span className="block text-xs font-normal text-muted-foreground">Student</span>
+              </span>
+            </Link>
+          ) : (
+            user && (
+              <span className="hidden max-w-[35vw] truncate text-sm opacity-85 sm:inline">
+                {user.email}
+              </span>
+            )
           )}{' '}
           <button
             type="button"
@@ -72,7 +100,7 @@ export default function AppHeader({ menuOpen, onMenuClick }: AppHeaderProps) {
             }
           >
             <FontAwesomeIcon icon={faRightFromBracket} aria-hidden="true" />
-            <span className="max-[360px]:sr-only">Log out</span>
+            <span className={student ? 'sr-only' : 'max-[360px]:sr-only'}>Log out</span>
           </button>
         </div>
       </div>

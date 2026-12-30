@@ -1,0 +1,113 @@
+.lesson-feature {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 94% 36%, #0b7779 0%, transparent 66%),
+    linear-gradient(115deg, #003b46, #03545c);
+  container-type: inline-size;
+}
+.lesson-feature::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(#ffffff0d 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff0d 1px, transparent 1px);
+  background-size: 35px 35px;
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+.lesson-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 32%;
+  display: grid;
+  place-items: center;
+}
+.lesson-art > svg {
+  width: 100%;
+  max-height: 240px;
+}
+.lesson-feature .lesson-copy {
+  width: 70%;
+}
+@container (max-width:490px) {
+  .lesson-art {
+    width: 110px;
+    height: 108px;
+    top: auto;
+  }
+  .lesson-feature .lesson-copy {
+    width: 100%;
+    padding-bottom: 20px;
+  }
+  .lesson-feature .lesson-copy p {
+    padding-right: 70px;
+  }
+  .lesson-feature .lesson-copy a {
+    max-width: calc(100% - 85px);
+    padding-inline: 12px;
+  }
+  .lesson-control {
+    top: 10px;
+    bottom: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-art .orbit {
+    transform-origin: 131px 111px;
+    animation: lesson-orbit 20s linear infinite;
+  }
+  .lesson-art .slate {
+    transform-origin: 128px 108px;
+    animation: lesson-float 5s ease-in-out infinite;
+  }
+  .lesson-art .sigma {
+    transform-origin: 189px 166px;
+    animation: lesson-float 4s ease-in-out -1.5s infinite reverse;
+  }
+  .lesson-art .glint {
+    animation: lesson-glow 3s ease-in-out infinite alternate;
+  }
+  @supports (offset-path: path('M0 0L1 1')) {
+    .lesson-art .tracer {
+      offset-path: path('M86 77Q128 178 170 77');
+      cx: 0;
+      cy: 0;
+      animation: lesson-trace 4s ease-in-out infinite alternate;
+    }
+  }
+  .lesson-art[data-paused='true'] * {
+    animation-play-state: paused;
+  }
+}
+@keyframes lesson-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes lesson-float {
+  0%,
+  100% {
+    transform: translateY(4px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
+}
+@keyframes lesson-glow {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lesson-trace {
+  from {
+    offset-distance: 6%;
+  }
+  to {
+    offset-distance: 94%;
+  }
+}

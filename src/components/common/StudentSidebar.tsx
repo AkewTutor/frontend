@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+
 import type { SidebarProps } from '@/components/common/SidebarNav';
 import { STUDENT_GROUPS } from '@/components/common/navItems';
 
@@ -7,7 +7,7 @@ export default function StudentSidebar({ onNavigate }: SidebarProps) {
   return (
     <nav
       aria-label="Student navigation"
-      className="h-full w-64 max-w-[90vw] space-y-5 overflow-y-auto overscroll-contain border-r border-border bg-card px-4 py-5"
+      className="h-full w-60 max-w-[90vw] space-y-4 md:w-56 overflow-y-auto overscroll-contain border-r border-border bg-card px-3 py-4"
     >
       {STUDENT_GROUPS.map((group) => (
         <div key={group.label}>
@@ -21,13 +21,18 @@ export default function StudentSidebar({ onNavigate }: SidebarProps) {
               end={item.end}
               onClick={onNavigate}
               className={({ isActive }) =>
-                'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors motion-reduce:transition-none md:min-h-9 ' +
+                'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors motion-reduce:transition-none md:min-h-10 ' +
                 (isActive
                   ? 'bg-[#e5f4f3] font-bold text-[#00676b] dark:bg-teal-900 dark:text-teal-100'
                   : 'font-medium text-muted-foreground hover:bg-muted hover:text-foreground')
               }
             >
-              <FontAwesomeIcon icon={item.icon} className="w-4" aria-hidden="true" />
+              <item.icon
+                size={19}
+                strokeWidth={2.1}
+                className={item.color + ' dark:brightness-150'}
+                aria-hidden="true"
+              />
               {item.label}
             </NavLink>
           ))}

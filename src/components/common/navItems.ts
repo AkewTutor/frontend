@@ -1,3 +1,23 @@
+import {
+  type LucideIcon,
+  House,
+  BookOpen,
+  ChartNoAxesCombined,
+  Library,
+  MessagesSquare,
+  Search,
+  Sparkles,
+  Users,
+  Award,
+  Zap,
+  Trophy,
+  UserRound,
+  UserRoundPlus,
+  Wallet,
+  ReceiptText,
+  LifeBuoy,
+  Flag,
+} from 'lucide-react';
 import type { IconDefinition } from '@fortawesome/free-solid-svg-icons';
 import {
   faBell,
@@ -22,9 +42,7 @@ import {
   faPause,
   faPercent,
   faReceipt,
-  faStar,
   faTag,
-  faTrophy,
   faUser,
   faUserCheck,
   faUserPlus,
@@ -50,42 +68,132 @@ const shared: NavItem[] = [
   { label: 'Support', to: ROUTES.SUPPORT, icon: faLifeRing },
 ];
 
-export const STUDENT_GROUPS: { label: string; items: NavItem[] }[] = [
+export const STUDENT_GROUPS: {
+  label: string;
+  items: (Omit<NavItem, 'icon'> & { icon: LucideIcon; color: string })[];
+}[] = [
   {
-    label: 'Learning',
+    label: 'Workspace',
     items: [
-      { label: 'Home', to: ROUTES.STUDENT_HOME, icon: faHouse, end: true },
-      { label: 'My learning', to: ROUTES.STUDENT_UPCOMING_CLASSES, icon: faBook },
-      { label: 'Progress', to: ROUTES.STUDENT_PROGRESS, icon: faChartLine },
-      { label: 'Library', to: ROUTES.LIBRARY, icon: faBook },
-      { label: 'Messages', to: ROUTES.MESSAGING, icon: faComments },
+      {
+        label: 'Home',
+        to: ROUTES.STUDENT_HOME,
+        icon: House,
+        color: 'text-teal-600',
+        end: true,
+      },
+      {
+        label: 'My learning',
+        to: ROUTES.STUDENT_UPCOMING_CLASSES,
+        icon: BookOpen,
+        color: 'text-blue-600',
+      },
+      {
+        label: 'Progress',
+        to: ROUTES.STUDENT_PROGRESS,
+        icon: ChartNoAxesCombined,
+        color: 'text-violet-600',
+      },
+      {
+        label: 'Library',
+        to: ROUTES.LIBRARY,
+        icon: Library,
+        color: 'text-amber-600',
+      },
+      {
+        label: 'Messages',
+        to: ROUTES.MESSAGING,
+        icon: MessagesSquare,
+        color: 'text-pink-600',
+      },
     ],
   },
   {
     label: 'Tutoring',
     items: [
-      { label: 'Find a tutor', to: ROUTES.STUDENT_FIND_TUTOR, icon: faMagnifyingGlass },
-      { label: 'Recommendations', to: ROUTES.STUDENT_RECOMMENDATIONS, icon: faStar },
-      { label: 'Group status', to: ROUTES.STUDENT_GROUP_STATUS, icon: faUsers },
+      {
+        label: 'Find a tutor',
+        to: ROUTES.STUDENT_FIND_TUTOR,
+        icon: Search,
+        color: 'text-sky-600',
+      },
+      {
+        label: 'Recommendations',
+        to: ROUTES.STUDENT_RECOMMENDATIONS,
+        icon: Sparkles,
+        color: 'text-amber-600',
+      },
+      {
+        label: 'Group status',
+        to: ROUTES.STUDENT_GROUP_STATUS,
+        icon: Users,
+        color: 'text-indigo-600',
+      },
     ],
   },
   {
     label: 'Milestones',
     items: [
-      { label: 'Achievements', to: ROUTES.STUDENT_ACHIEVEMENTS, icon: faMedal },
-      { label: 'Challenges', to: ROUTES.STUDENT_CHALLENGES, icon: faBolt },
-      { label: 'Leaderboard', to: ROUTES.STUDENT_LEADERBOARD, icon: faTrophy },
+      {
+        label: 'Achievements',
+        to: ROUTES.STUDENT_ACHIEVEMENTS,
+        icon: Award,
+        color: 'text-orange-600',
+      },
+      {
+        label: 'Challenges',
+        to: ROUTES.STUDENT_CHALLENGES,
+        icon: Zap,
+        color: 'text-violet-600',
+      },
+      {
+        label: 'Leaderboard',
+        to: ROUTES.STUDENT_LEADERBOARD,
+        icon: Trophy,
+        color: 'text-amber-600',
+      },
     ],
   },
   {
     label: 'Account',
     items: [
-      { label: 'Profile', to: ROUTES.STUDENT_PROFILE, icon: faUser },
-      { label: 'Guardian invite', to: ROUTES.STUDENT_GUARDIAN_INVITE, icon: faUserPlus },
-      { label: 'Payments', to: ROUTES.PAYMENTS, icon: faCreditCard, end: true },
-      { label: 'Payment history', to: ROUTES.PAYMENT_HISTORY, icon: faReceipt },
-      { label: 'Support', to: ROUTES.SUPPORT, icon: faLifeRing },
-      { label: 'Complaints', to: ROUTES.COMPLAINTS, icon: faFlag },
+      {
+        label: 'Profile',
+        to: ROUTES.STUDENT_PROFILE,
+        icon: UserRound,
+        color: 'text-blue-600',
+      },
+      {
+        label: 'Guardian invite',
+        to: ROUTES.STUDENT_GUARDIAN_INVITE,
+        icon: UserRoundPlus,
+        color: 'text-teal-600',
+      },
+      {
+        label: 'Payments',
+        to: ROUTES.PAYMENTS,
+        icon: Wallet,
+        color: 'text-emerald-600',
+        end: true,
+      },
+      {
+        label: 'Payment history',
+        to: ROUTES.PAYMENT_HISTORY,
+        icon: ReceiptText,
+        color: 'text-indigo-600',
+      },
+      {
+        label: 'Support',
+        to: ROUTES.SUPPORT,
+        icon: LifeBuoy,
+        color: 'text-teal-600',
+      },
+      {
+        label: 'Complaints',
+        to: ROUTES.COMPLAINTS,
+        icon: Flag,
+        color: 'text-rose-600',
+      },
     ],
   },
 ];

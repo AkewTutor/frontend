@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import RoleHomePage from '@/pages/RoleHomePage';
+import { useNextPaymentDue } from '@/hooks/useNextPaymentDue';
+import { useQuizzesForCohort } from '@/hooks/useAssessmentQuiz';
 import { useMyCohorts } from '@/hooks/useCohort';
 import { useMyMatchRequests } from '@/hooks/useMatching';
 import { useUpcomingSessions } from '@/hooks/useSessions';
@@ -13,6 +15,16 @@ vi.mock('@/hooks/useCohort', () => ({ useMyCohorts: vi.fn() }));
 vi.mock('@/hooks/useMatching', () => ({ useMyMatchRequests: vi.fn() }));
 vi.mock('@/hooks/useSessions', () => ({ useUpcomingSessions: vi.fn() }));
 
+vi.mock('@/hooks/useNextPaymentDue', () => ({
+  useNextPaymentDue: vi.fn(() => ({ data: { items: [] } })),
+}));
+vi.mock('@/hooks/useGamification', () => ({
+  useMyProgress: () => ({ data: { streak: { currentStreakDays: 4 } } }),
+  useMyBadges: () => ({ data: { badges: [] } }),
+}));
+vi.mock('@/hooks/useAssessmentQuiz', () => ({
+  useQuizzesForCohort: vi.fn(() => ({ data: { quizzes: [] } })),
+}));
 const cohorts = vi.mocked(useMyCohorts);
 const requests = vi.mocked(useMyMatchRequests);
 const sessions = vi.mocked(useUpcomingSessions);
@@ -103,7 +115,7 @@ describe('RoleHomePage', () => {
     expect(
       screen.getByRole('heading', { name: 'Mathematics is next on your schedule' })
     ).toBeInTheDocument();
-    expect(screen.getByText('Mathematics')).toBeInTheDocument();
+    expect(screen.getAllByText('Mathematics').length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: 'View schedule' })).toHaveAttribute(
       'href',
       '/student/upcoming-classes'
@@ -112,7 +124,7 @@ describe('RoleHomePage', () => {
       'href',
       '/student/find-tutor'
     );
-    expect(sessions).toHaveBeenCalledWith({ upcoming: true, limit: 3 });
+    expect(sessions).toHaveBeenCalledWith({ upcoming: true, limit: 100 });
   });
 
   it('directs an arrangement awaiting payment to the existing payments route', () => {
@@ -139,6 +151,48 @@ describe('RoleHomePage', () => {
     );
   });
 
+  it('shows the payment action instead of a ready message during a pause', () => {
+    setStudentData({ cohortData: { cohorts: [{ status: 'ACTIVE', membershipStatus: 'ACTIVE' }] } });
+    vi.mocked(useNextPaymentDue).mockReturnValueOnce({
+      data: { items: [{ status: 'PAUSED' }] },
+    } as never);
+    renderPage();
+    expect(screen.getByRole('alert')).toHaveTextContent('Your classes are paused');
+    expect(screen.getByRole('link', { name: 'Go to payments' })).toHaveAttribute(
+      'href',
+      '/payments'
+    );
+  });
+  it('uses only current graded attempts for the average and trend', () => {
+    setStudentData({ cohortData: { cohorts: [{ cohortId: 'math', membershipStatus: 'ACTIVE' }] } });
+    vi.mocked(useQuizzesForCohort).mockReturnValueOnce({
+      data: {
+        quizzes: [
+          {
+            id: 'a',
+            title: 'Fractions',
+            myAttempt: { score: 3, total: 4, submittedAt: '2026-12-12' },
+          },
+          {
+            id: 'b',
+            title: 'Algebra',
+            myAttempt: { score: 1, total: 2, submittedAt: '2026-12-11' },
+          },
+          {
+            id: 'c',
+            title: 'Pending',
+            myAttempt: null,
+            previousAttempts: [{ score: 0, total: 2 }],
+          },
+        ],
+      },
+    } as never);
+    renderPage();
+    expect(useQuizzesForCohort).toHaveBeenCalledWith('math');
+    expect(screen.getByText('63%')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Fractions 75%' })).toBeInTheDocument();
+    expect(screen.getByText('Not submitted')).toBeInTheDocument();
+  });
   it('keeps the existing non-student role home placeholder unchanged', () => {
     useAuthStore.setState({ user: { role: 'PARENT', id: 'parent-1', email: null, phone: null } });
     renderPage();
