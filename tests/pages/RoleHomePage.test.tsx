@@ -104,7 +104,7 @@ describe('RoleHomePage', () => {
       screen.getByRole('heading', { name: 'Mathematics is next on your schedule' })
     ).toBeInTheDocument();
     expect(screen.getByText('Mathematics')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'View all' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'View schedule' })).toHaveAttribute(
       'href',
       '/student/upcoming-classes'
     );

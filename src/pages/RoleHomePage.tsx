@@ -9,7 +9,7 @@ import {
 
 import AttendancePrompts from '@/components/class-delivery/AttendancePrompts';
 import SessionCard from '@/components/class-delivery/SessionCard';
-import EmptyState from '@/components/common/EmptyState';
+import { ChevronRight, CalendarDays, Clock3 } from 'lucide-react';
 import PaymentDueBanner from '@/components/payments/PaymentDueBanner';
 import { ROUTES } from '@/constants';
 import { useMyCohorts } from '@/hooks/useCohort';
@@ -235,34 +235,46 @@ function StudentHome() {
           <PriorityCard priority={priority} />
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
             <section aria-labelledby="home-schedule-heading" className="space-y-3">
-              <div className="flex flex-wrap items-end justify-between gap-2">
-                <div>
-                  <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-                    What&apos;s coming up
-                  </p>
-                  <h2 id="home-schedule-heading" className="mt-1 text-xl font-bold">
-                    Your next classes
-                  </h2>
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="home-schedule-heading" className="text-lg font-bold">
+                  Upcoming classes
+                </h2>
                 <Link
                   to={ROUTES.STUDENT_UPCOMING_CLASSES}
-                  className="text-sm font-semibold text-[#087F83] hover:underline"
+                  className="inline-flex min-h-10 items-center gap-1 lg:min-h-7 text-sm font-semibold text-[#087F83] hover:underline dark:text-teal-300"
                 >
-                  View all
+                  View schedule <ChevronRight size={16} aria-hidden="true" />
                 </Link>
               </div>
               {sessions.data?.sessions.length ? (
                 <div className="space-y-3">
                   {sessions.data.sessions.map((session, index) => (
-                    <SessionCard key={session.id} session={session} isNext={index === 0} />
+                    <SessionCard key={session.id} session={session} overview isNext={index === 0} />
                   ))}
                 </div>
               ) : (
-                <div className="rounded-m border border-border bg-card p-4 sm:p-5">
-                  <EmptyState message="No upcoming classes yet" />
-                  <p className="-mt-2 text-center text-sm text-muted-foreground">
-                    Your confirmed schedule will appear here.
-                  </p>
+                <div className="flex min-h-[212px] flex-col items-center justify-center gap-5 rounded-m border border-border bg-card px-5 py-7 text-center sm:flex-row sm:gap-8 sm:text-left">
+                  <div
+                    aria-hidden="true"
+                    className="relative grid size-24 shrink-0 place-items-center rounded-full bg-[#e6f5f3] dark:bg-teal-950"
+                  >
+                    <CalendarDays
+                      size={58}
+                      strokeWidth={1.6}
+                      className="-rotate-6 fill-white text-[#087F83]"
+                    />
+                    <Clock3
+                      size={34}
+                      strokeWidth={2}
+                      className="absolute bottom-3 right-2 rounded-full bg-[#ff8875] p-1 text-[#003B46] ring-4 ring-[#e6f5f3] dark:ring-teal-950"
+                    />
+                  </div>
+                  <div>
+                    <h3 className="font-bold">No upcoming classes yet</h3>
+                    <p className="mt-1 max-w-xs text-sm leading-relaxed text-muted-foreground">
+                      When a class is confirmed, you&apos;ll see the time and tutor here.
+                    </p>
+                  </div>
                 </div>
               )}
             </section>
