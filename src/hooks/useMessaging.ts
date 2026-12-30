@@ -16,6 +16,10 @@ export function useThread(cohortId: string) {
     queryFn: () =>
       api.get<MessageThread>(`/messaging/cohorts/${cohortId}/thread`).then((r) => r.data),
     enabled: !!cohortId,
+    // Refresh moderator closure while the conversation is open.
+    refetchInterval: (query) => (query.state.error?.response?.status === 403 ? false : 30_000),
+    staleTime: 0,
+    refetchOnMount: 'always',
     retry: retryUnlessForbidden,
   });
 }
@@ -33,6 +37,8 @@ export function useMessages(cohortId: string, page = 1) {
         })
         .then((r) => r.data),
     enabled: !!cohortId,
+    staleTime: 0,
+    refetchOnMount: 'always',
     refetchInterval: (query) => (query.state.error?.response?.status === 403 ? false : 8_000),
     retry: retryUnlessForbidden,
   });
@@ -46,5 +52,9 @@ export function useSendMessage(cohortId: string) {
     mutationFn: (body) =>
       api.post<Message>(`/messaging/cohorts/${cohortId}/messages`, { body }).then((r) => r.data),
     onSuccess: () => qc.invalidateQueries({ queryKey: [QUERY_KEYS.MESSAGES, cohortId] }),
+    onError: (error) => {
+      if (error.response?.status === 403)
+        void qc.invalidateQueries({ queryKey: [QUERY_KEYS.THREAD, cohortId] });
+    },
   });
 }

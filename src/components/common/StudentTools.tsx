@@ -1,3 +1,4 @@
+import { ROUTES } from '@/constants';
 import { studentPath } from '@/lib/studentPath';
 import { useEffect, useRef, useState } from 'react';
 import { Search, Moon, Sun, X } from 'lucide-react';
@@ -35,7 +36,11 @@ export default function StudentTools({
     <>
       <p className="hidden flex-1 text-sm font-semibold lg:block">
         {role} workspace <span className="mx-1 text-muted-foreground">/</span>{' '}
-        {toggleTheme ? 'Overview' : (items.find((item) => item.to === pathname)?.label ?? role)}
+        {pathname === ROUTES.MESSAGING
+          ? 'Messages'
+          : toggleTheme
+            ? 'Overview'
+            : (items.find((item) => item.to === pathname)?.label ?? role)}
       </p>
       <button
         onClick={() => dialog.current?.showModal()}
@@ -92,7 +97,15 @@ export default function StudentTools({
       {toggleTheme && (
         <button
           type="button"
-          aria-label={night ? 'Use light overview' : 'Use dark overview'}
+          aria-label={
+            pathname === ROUTES.MESSAGING
+              ? night
+                ? 'Use light mode'
+                : 'Use dark mode'
+              : night
+                ? 'Use light overview'
+                : 'Use dark overview'
+          }
           onClick={toggleTheme}
           className="grid size-10 place-items-center rounded-xl hover:bg-muted sm:border"
         >
