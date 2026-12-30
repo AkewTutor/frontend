@@ -30,12 +30,12 @@ function Milestones() {
           All <ArrowRight size={15} />
         </Link>
       </div>
-      <div className="mt-4 flex items-center gap-3 rounded-xl bg-[#fff0eb] p-3 text-[#473430]">
-        <Award className="shrink-0 text-[#be583c]" size={24} />
+      <div className="mt-4 flex items-center gap-3 rounded-xl bg-[#fff0eb] p-3 text-[#473430] dark:bg-transparent dark:px-0 dark:py-1 dark:text-muted-foreground">
+        <Award className="shrink-0 text-[#be583c] dark:text-[#ff987f]" size={24} />
         <div className="text-xs">
           {badge ? (
             <>
-              <strong className="block text-sm">{badge.name}</strong>
+              <strong className="block text-sm dark:text-foreground">{badge.name}</strong>
               {badge.description}
             </>
           ) : badges.isLoading ? (
@@ -77,14 +77,14 @@ export default function LearningOverview({ cohortId, sessions, total, hero, link
       value: completed.data?.total,
       detail: completed.isError ? 'Unavailable' : 'Completed',
       icon: Video,
-      color: 'bg-[#e6f4f3] text-[#087F83]',
+      color: 'bg-[#e6f4f3] text-[#087F83] dark:text-teal-300',
     },
     {
       label: 'Streak',
       value: progress.data?.streak?.currentStreakDays,
       detail: progress.isError ? 'Unavailable' : 'Days in a row',
       icon: Flame,
-      color: 'bg-[#fff0eb] text-[#c75638]',
+      color: 'bg-[#fff0eb] text-[#c75638] dark:text-[#ff987f]',
     },
     {
       label: 'Avg. score',
@@ -95,7 +95,7 @@ export default function LearningOverview({ cohortId, sessions, total, hero, link
           ? 'Loading...'
           : scores.length + ' graded ' + (scores.length === 1 ? 'quiz' : 'quizzes'),
       icon: ChartLine,
-      color: 'bg-[#efeafa] text-[#7153be]',
+      color: 'bg-[#efeafa] text-[#7153be] dark:text-violet-300',
     },
   ];
   return (
@@ -136,15 +136,15 @@ export default function LearningOverview({ cohortId, sessions, total, hero, link
               to={ROUTES.STUDENT_PROGRESS}
               className="mt-3 flex items-center gap-2 border-b pb-3 last:border-0 last:pb-0 hover:underline"
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#efeafa] text-[#705ab4]">
-                <ClipboardCheck size={17} />
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#efeafa] text-[#705ab4] dark:bg-transparent dark:text-violet-300 dark:size-6">
+                <ClipboardCheck size={17} className="dark:size-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1 text-xs text-muted-foreground">
                 <strong className="block text-sm text-foreground">{title || 'Weekly quiz'}</strong>
                 {myAttempt ? 'Graded' : 'Not submitted'}
               </div>
               {myAttempt && myAttempt.total > 0 && (
-                <strong className="rounded-lg bg-[#e6f4f3] px-2 py-1 text-xs text-[#00696b]">
+                <strong className="rounded-lg bg-[#e6f4f3] px-2 py-1 text-xs text-[#00696b] dark:bg-transparent dark:text-teal-300 dark:pr-0">
                   {Math.round((100 * myAttempt.score) / myAttempt.total)}%
                 </strong>
               )}

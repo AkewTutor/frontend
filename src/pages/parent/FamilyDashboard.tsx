@@ -72,14 +72,14 @@ function StudentOverview({ studentId, name }: { studentId: string; name: string 
       value: completed.isError ? null : completed.data?.total,
       detail: completed.isError ? 'Unavailable' : 'Completed',
       icon: Video,
-      color: 'bg-[#e7f4f3] text-[#087F83]',
+      color: 'bg-[#e7f4f3] text-[#087F83] dark:text-teal-300',
     },
     {
       label: 'Streak',
       value: progress.isError ? null : progress.data?.streak?.currentStreakDays,
       detail: progress.isError ? 'Unavailable' : 'Days in a row',
       icon: Flame,
-      color: 'bg-[#fff0eb] text-[#b5462e]',
+      color: 'bg-[#fff0eb] text-[#b5462e] dark:text-[#ff987f]',
     },
     {
       label: 'Last quiz',
@@ -90,7 +90,7 @@ function StudentOverview({ studentId, name }: { studentId: string; name: string 
           ? 'Loading...'
           : (latest?.title ?? 'No scores yet'),
       icon: ClipboardCheck,
-      color: 'bg-[#efeafa] text-[#7153be]',
+      color: 'bg-[#efeafa] text-[#7153be] dark:text-violet-300',
     },
   ];
 
@@ -200,16 +200,16 @@ function StudentOverview({ studentId, name }: { studentId: string; name: string 
                 <div
                   key={item.cohortMembershipId}
                   className={
-                    'flex items-start gap-3 rounded-xl p-3 text-sm ' +
+                    'flex items-start gap-3 rounded-xl p-3 text-sm dark:bg-transparent dark:px-0 dark:py-1 dark:text-foreground ' +
                     (item.status === 'OK'
                       ? 'bg-[#e7f4f3] text-[#12535b]'
                       : 'bg-[#fff0eb] text-[#823624]')
                   }
                 >
                   {item.status === 'OK' ? (
-                    <CheckCircle2 className="shrink-0" size={19} />
+                    <CheckCircle2 className="shrink-0 dark:text-teal-300" size={19} />
                   ) : (
-                    <Wallet className="shrink-0" size={19} />
+                    <Wallet className="shrink-0 dark:text-[#ff987f]" size={19} />
                   )}
                   <div>
                     <strong>{dueMessage(item)}</strong>

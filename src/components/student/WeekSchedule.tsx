@@ -97,7 +97,7 @@ export default function WeekSchedule({
         <Link
           key={session.id}
           to={scheduleUrl}
-          className="mt-2 block rounded-lg border-l-[3px] border-[#087F83] bg-[#e7f4f3] p-3 text-sm text-[#15383e] hover:bg-[#d6edec]"
+          className="mt-2 block rounded-lg border-l-[3px] border-[#087F83] bg-[#e7f4f3] p-3 text-sm text-[#15383e] hover:bg-[#d6edec] dark:bg-muted dark:text-foreground dark:hover:bg-teal-900"
         >
           <strong>{session.subjectName || 'Class'}</strong>
           <span className="mt-1 block text-xs">
