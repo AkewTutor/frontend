@@ -77,9 +77,6 @@
       animation: lesson-trace 4s ease-in-out infinite alternate;
     }
   }
-  .lesson-art[data-paused='true'] * {
-    animation-play-state: paused;
-  }
 }
 @keyframes lesson-orbit {
   to {
@@ -109,5 +106,135 @@
   }
   to {
     offset-distance: 94%;
+  }
+}
+
+.lesson-art .board-pencil {
+  transform: translate(170px, 132px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-art .family-book {
+    transform-origin: 130px 145px;
+    animation: lesson-float 6s ease-in-out infinite;
+  }
+  .lesson-art .family-sprout {
+    transform-origin: 130px 135px;
+    animation: family-grow 5s ease-in-out infinite;
+  }
+  .lesson-art .family-leaves {
+    transform-origin: 130px 105px;
+    animation: family-unfold 5s ease-in-out infinite;
+  }
+  .lesson-art .family-heart {
+    transform-origin: 132px 56px;
+    animation: family-beat 5s ease-in-out infinite;
+  }
+  .lesson-art .board-pencil,
+  .lesson-art .board-line,
+  .lesson-art .board-angle {
+    animation: 6s ease-in-out infinite;
+  }
+  .lesson-art .board-pencil {
+    animation-name: board-write;
+  }
+  .lesson-art .board-line {
+    stroke-dasharray: 1;
+    animation-name: board-trace;
+  }
+  .lesson-art .board-angle {
+    animation-name: board-mark;
+  }
+  .lesson-art[data-paused='true'] * {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes family-grow {
+  0%,
+  100% {
+    transform: scale(0.84) rotate(-5deg);
+  }
+  45%,
+  62% {
+    transform: scale(1) rotate(4deg);
+  }
+}
+@keyframes family-unfold {
+  0%,
+  100% {
+    transform: scale(0.75, 0.92);
+  }
+  36%,
+  68% {
+    transform: scale(1.04, 1);
+  }
+}
+@keyframes family-beat {
+  0%,
+  100% {
+    transform: scale(0.85);
+  }
+  41%,
+  60% {
+    transform: scale(1.1);
+  }
+  50%,
+  74% {
+    transform: scale(1);
+  }
+}
+
+/* Match each pencil corner to its fraction of the triangle's perimeter. */
+@keyframes board-write {
+  0%,
+  60%,
+  100% {
+    transform: translate(86px, 73px);
+  }
+  15% {
+    transform: translate(86px, 132px);
+  }
+  35% {
+    transform: translate(170px, 132px);
+  }
+  72%,
+  85% {
+    transform: translate(145px, 93px) rotate(9deg);
+  }
+}
+@keyframes board-trace {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  15% {
+    stroke-dashoffset: 0.76;
+  }
+  35% {
+    stroke-dashoffset: 0.418;
+  }
+  60%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+  0%,
+  85% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes board-mark {
+  0%,
+  60%,
+  97%,
+  100% {
+    opacity: 0;
+  }
+  67%,
+  85% {
+    opacity: 1;
   }
 }
