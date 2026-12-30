@@ -38,11 +38,12 @@ export default function AppHeader({ menuOpen, onMenuClick }: AppHeaderProps) {
           {user && <span className="hidden text-s text-white/85 sm:inline">{user.email}</span>}{' '}
           <button
             type="button"
+            aria-label="Log out"
             onClick={logout}
-            className="inline-flex items-center gap-2 rounded-pill bg-dark px-4 py-2 text-s font-semibold text-white transition-colors hover:bg-black"
+            className="inline-flex shrink-0 items-center gap-2 rounded-pill bg-dark px-3 py-2 text-s font-semibold whitespace-nowrap text-white transition-colors hover:bg-black sm:px-4"
           >
             <FontAwesomeIcon icon={faRightFromBracket} aria-hidden="true" />
-            Log out
+            <span className="max-[360px]:sr-only">Log out</span>
           </button>
         </div>
       </div>
