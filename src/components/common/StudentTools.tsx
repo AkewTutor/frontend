@@ -2,21 +2,20 @@ import { studentPath } from '@/lib/studentPath';
 import { useEffect, useRef, useState } from 'react';
 import { Search, Moon, Sun, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { STUDENT_NAV, PARENT_NAV } from './navItems';
+import { STUDENT_NAV, PARENT_NAV, TUTOR_NAV } from './navItems';
 
 export default function StudentTools({
-  parent,
+  role,
   night,
   toggleTheme,
 }: {
-  parent: boolean;
+  role: 'Parent' | 'Student' | 'Tutor';
   night?: boolean;
   toggleTheme?: () => void;
 }) {
-  const items = parent ? PARENT_NAV : STUDENT_NAV;
-  const role = parent ? 'Parent' : 'Student';
+  const items = { Parent: PARENT_NAV, Student: STUDENT_NAV, Tutor: TUTOR_NAV }[role];
   const { pathname, search } = useLocation();
-  const id = parent ? new URLSearchParams(search).get('studentId') : null;
+  const id = role === 'Parent' ? new URLSearchParams(search).get('studentId') : null;
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const results = items.filter((item) =>

@@ -193,10 +193,10 @@ describe('RoleHomePage', () => {
     expect(screen.getByRole('button', { name: 'Fractions 75%' })).toBeInTheDocument();
     expect(screen.getByText('Not submitted')).toBeInTheDocument();
   });
-  it('keeps the tutor home unchanged', () => {
-    useAuthStore.setState({ user: { role: 'TUTOR', id: 'parent-1', email: null, phone: null } });
+  it('does not load student data without a signed-in user', () => {
+    useAuthStore.setState({ user: null });
     renderPage();
-    expect(screen.getByText('RoleHomePage (placeholder)')).toBeInTheDocument();
+    expect(screen.queryByText('Quick links')).not.toBeInTheDocument();
     expect(sessions).not.toHaveBeenCalled();
   });
 });

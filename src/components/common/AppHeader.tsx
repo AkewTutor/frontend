@@ -18,7 +18,9 @@ export default function AppHeader({ menuOpen, onMenuClick, night, toggleTheme }:
   const { user, logout } = useAuth();
 
   const parent = user?.role === 'PARENT';
-  const workspace = parent || user?.role === 'STUDENT';
+  const tutor = user?.role === 'TUTOR';
+  const workspace = parent || tutor || user?.role === 'STUDENT';
+  const role = parent ? 'Parent' : tutor ? 'Tutor' : 'Student';
   return (
     <header
       className={
@@ -69,22 +71,26 @@ export default function AppHeader({ menuOpen, onMenuClick, night, toggleTheme }:
           </Link>
         </div>
 
-        {workspace && <StudentTools parent={parent} night={night} toggleTheme={toggleTheme} />}
+        {workspace && <StudentTools role={role} night={night} toggleTheme={toggleTheme} />}
         <div className={workspace ? 'flex items-center sm:gap-3' : 'flex items-center gap-4'}>
           <NotificationBell student={workspace} />
           {workspace && user ? (
             <Link
-              to={parent ? ROUTES.PARENT_GUARDIAN_SETTINGS : ROUTES.STUDENT_PROFILE}
+              to={
+                parent
+                  ? ROUTES.PARENT_GUARDIAN_SETTINGS
+                  : tutor
+                    ? ROUTES.TUTOR_PROFILE
+                    : ROUTES.STUDENT_PROFILE
+              }
               className="hidden items-center gap-2 sm:flex"
             >
               <span className="grid size-9 place-items-center rounded-full bg-[#d8eeea] font-bold text-[#065f63]">
-                {user.email?.[0]?.toUpperCase() || (parent ? 'P' : 'S')}
+                {user.email?.[0]?.toUpperCase() || role[0]}
               </span>
               <span className="hidden max-w-40 truncate text-xs font-semibold md:block">
                 {user.email}
-                <span className="block text-xs font-normal text-muted-foreground">
-                  {parent ? 'Parent' : 'Student'}
-                </span>
+                <span className="block text-xs font-normal text-muted-foreground">{role}</span>
               </span>
             </Link>
           ) : (

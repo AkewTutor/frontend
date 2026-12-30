@@ -1,6 +1,6 @@
-import SidebarNav, { type SidebarProps } from '@/components/common/SidebarNav';
-import { TUTOR_NAV } from '@/components/common/navItems';
-
+import type { SidebarProps } from './SidebarNav';
+import { WorkspaceSidebar } from './StudentSidebar';
+import { TUTOR_GROUPS } from './navItems';
 export default function TutorSidebar(props: SidebarProps) {
-  return <SidebarNav items={TUTOR_NAV} label="Tutor navigation" {...props} />;
+  return <WorkspaceSidebar groups={TUTOR_GROUPS} label="Tutor navigation" {...props} />;
 }

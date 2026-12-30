@@ -1,5 +1,8 @@
 import {
   type LucideIcon,
+  Video,
+  CalendarDays,
+  ClockAlert,
   ClipboardCheck,
   CirclePause,
   ShieldCheck,
@@ -29,21 +32,17 @@ import {
   faCalendarDays,
   faChartLine,
   faChartPie,
-  faClockRotateLeft,
   faClipboardList,
   faComments,
   faFileLines,
-  faFlag,
   faGavel,
   faHouse,
-  faLifeRing,
   faListCheck,
   faMedal,
   faMoneyBill,
   faPercent,
   faReceipt,
   faTag,
-  faUser,
   faUserCheck,
   faUserPlus,
   faUsers,
@@ -60,13 +59,6 @@ export interface NavItem {
   /** Exact match only (role home links). */
   end?: boolean;
 }
-
-const shared: NavItem[] = [
-  { label: 'Messages', to: ROUTES.MESSAGING, icon: faComments },
-  { label: 'Library', to: ROUTES.LIBRARY, icon: faBook },
-  { label: 'Complaints', to: ROUTES.COMPLAINTS, icon: faFlag },
-  { label: 'Support', to: ROUTES.SUPPORT, icon: faLifeRing },
-];
 
 export const STUDENT_GROUPS: {
   label: string;
@@ -274,17 +266,46 @@ export const PARENT_GROUPS: typeof STUDENT_GROUPS = [
 ];
 export const PARENT_NAV = PARENT_GROUPS.flatMap((group) => group.items);
 
-export const TUTOR_NAV: NavItem[] = [
-  { label: 'Home', to: ROUTES.TUTOR_HOME, icon: faHouse, end: true },
-  { label: 'Profile', to: ROUTES.TUTOR_PROFILE, icon: faUser },
-  { label: 'Subjects', to: ROUTES.TUTOR_SUBJECTS, icon: faListCheck },
-  { label: 'Availability', to: ROUTES.TUTOR_AVAILABILITY, icon: faClockRotateLeft },
-  { label: 'Classes', to: ROUTES.TUTOR_CLASSES, icon: faCalendarDays },
-  { label: 'Session misses', to: ROUTES.TUTOR_SESSION_MISSES, icon: faClipboardList },
-  { label: 'Earnings', to: ROUTES.TUTOR_EARNINGS, icon: faMoneyBill },
-  { label: 'Achievements', to: ROUTES.TUTOR_ACHIEVEMENTS, icon: faMedal },
-  ...shared,
+export const TUTOR_GROUPS: typeof STUDENT_GROUPS = [
+  {
+    label: 'Teaching',
+    items: [
+      { label: 'Home', to: ROUTES.TUTOR_HOME, icon: House, color: 'text-teal-600', end: true },
+      { label: 'Classes', to: ROUTES.TUTOR_CLASSES, icon: Video, color: 'text-blue-600' },
+      {
+        label: 'Availability',
+        to: ROUTES.TUTOR_AVAILABILITY,
+        icon: CalendarDays,
+        color: 'text-violet-600',
+      },
+      {
+        label: 'Session misses',
+        to: ROUTES.TUTOR_SESSION_MISSES,
+        icon: ClockAlert,
+        color: 'text-orange-600',
+      },
+      { label: 'Messages', to: ROUTES.MESSAGING, icon: MessagesSquare, color: 'text-pink-600' },
+      { label: 'Library', to: ROUTES.LIBRARY, icon: Library, color: 'text-amber-600' },
+    ],
+  },
+  {
+    label: 'Account',
+    items: [
+      { label: 'Profile', to: ROUTES.TUTOR_PROFILE, icon: UserRound, color: 'text-blue-600' },
+      { label: 'Subjects', to: ROUTES.TUTOR_SUBJECTS, icon: BookOpen, color: 'text-violet-600' },
+      { label: 'Earnings', to: ROUTES.TUTOR_EARNINGS, icon: Wallet, color: 'text-emerald-600' },
+      {
+        label: 'Achievements',
+        to: ROUTES.TUTOR_ACHIEVEMENTS,
+        icon: Award,
+        color: 'text-orange-600',
+      },
+      { label: 'Support', to: ROUTES.SUPPORT, icon: LifeBuoy, color: 'text-teal-600' },
+      { label: 'Complaints', to: ROUTES.COMPLAINTS, icon: Flag, color: 'text-rose-600' },
+    ],
+  },
 ];
+export const TUTOR_NAV = TUTOR_GROUPS.flatMap((group) => group.items);
 
 export const ADMIN_NAV: NavItem[] = [
   { label: 'Home', to: ROUTES.ADMIN_HOME, icon: faHouse, end: true },

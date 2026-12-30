@@ -23,9 +23,12 @@ const SIDEBARS: Record<string, ComponentType<SidebarProps>> = {
 export default function DashboardLayout() {
   const { user } = useAuth();
   const parent = user?.role === 'PARENT';
-  const workspace = parent || user?.role === 'STUDENT';
+  const tutor = user?.role === 'TUTOR';
+  const workspace = parent || tutor || user?.role === 'STUDENT';
   const { pathname } = useLocation();
-  const overview = workspace && pathname === (parent ? ROUTES.PARENT_HOME : ROUTES.STUDENT_HOME);
+  const overview =
+    workspace &&
+    pathname === (parent ? ROUTES.PARENT_HOME : tutor ? ROUTES.TUTOR_HOME : ROUTES.STUDENT_HOME);
   const [night, setNight] = useState(() => localStorage.getItem('akew-overview-theme') === 'dark');
   const [drawerOpen, setDrawerOpen] = useState(false);
 

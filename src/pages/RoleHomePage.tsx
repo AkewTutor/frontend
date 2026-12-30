@@ -1,3 +1,4 @@
+import TutorDashboard from './tutor/TutorDashboard';
 import FamilyDashboard from './parent/FamilyDashboard';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -283,5 +284,6 @@ export default function RoleHomePage() {
   if (role === 'STUDENT') return <StudentHome />;
 
   if (role === 'PARENT') return <FamilyDashboard />;
-  return <div className="p-6">RoleHomePage (placeholder)</div>;
+  if (role === 'TUTOR') return <TutorDashboard />;
+  return null;
 }
