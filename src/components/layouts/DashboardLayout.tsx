@@ -51,7 +51,12 @@ export default function DashboardLayout() {
             onClick={() => setDrawerOpen(false)}
             aria-hidden="true"
           />
-          <div className="absolute top-0 left-0 h-full pt-12">
+          <div
+            className={
+              'absolute top-0 left-0 h-full pt-12 ' +
+              (user?.role === 'STUDENT' ? 'bg-card text-foreground' : 'bg-sidebar text-white')
+            }
+          >
             <div className="h-full bg-sidebar">
               <Sidebar onNavigate={() => setDrawerOpen(false)} />
             </div>
@@ -59,7 +64,7 @@ export default function DashboardLayout() {
               type="button"
               aria-label="Close menu"
               onClick={() => setDrawerOpen(false)}
-              className="absolute top-1 right-2 grid size-10 place-items-center text-white"
+              className="absolute top-1 right-2 grid size-10 place-items-center"
             >
               <FontAwesomeIcon icon={faXmark} />
             </button>

@@ -50,22 +50,46 @@ const shared: NavItem[] = [
   { label: 'Support', to: ROUTES.SUPPORT, icon: faLifeRing },
 ];
 
-export const STUDENT_NAV: NavItem[] = [
-  { label: 'Home', to: ROUTES.STUDENT_HOME, icon: faHouse, end: true },
-  { label: 'Profile', to: ROUTES.STUDENT_PROFILE, icon: faUser },
-  { label: 'Find a tutor', to: ROUTES.STUDENT_FIND_TUTOR, icon: faMagnifyingGlass },
-  { label: 'Recommendations', to: ROUTES.STUDENT_RECOMMENDATIONS, icon: faStar },
-  { label: 'Group status', to: ROUTES.STUDENT_GROUP_STATUS, icon: faUsers },
-  { label: 'My learning', to: ROUTES.STUDENT_UPCOMING_CLASSES, icon: faBook },
-  { label: 'Progress', to: ROUTES.STUDENT_PROGRESS, icon: faChartLine },
-  { label: 'Achievements', to: ROUTES.STUDENT_ACHIEVEMENTS, icon: faMedal },
-  { label: 'Leaderboard', to: ROUTES.STUDENT_LEADERBOARD, icon: faTrophy },
-  { label: 'Challenges', to: ROUTES.STUDENT_CHALLENGES, icon: faBolt },
-  { label: 'Guardian invite', to: ROUTES.STUDENT_GUARDIAN_INVITE, icon: faUserPlus },
-  { label: 'Payments', to: ROUTES.PAYMENTS, icon: faCreditCard, end: true },
-  { label: 'Payment history', to: ROUTES.PAYMENT_HISTORY, icon: faReceipt },
-  ...shared,
+export const STUDENT_GROUPS: { label: string; items: NavItem[] }[] = [
+  {
+    label: 'Learning',
+    items: [
+      { label: 'Home', to: ROUTES.STUDENT_HOME, icon: faHouse, end: true },
+      { label: 'My learning', to: ROUTES.STUDENT_UPCOMING_CLASSES, icon: faBook },
+      { label: 'Progress', to: ROUTES.STUDENT_PROGRESS, icon: faChartLine },
+      { label: 'Library', to: ROUTES.LIBRARY, icon: faBook },
+      { label: 'Messages', to: ROUTES.MESSAGING, icon: faComments },
+    ],
+  },
+  {
+    label: 'Tutoring',
+    items: [
+      { label: 'Find a tutor', to: ROUTES.STUDENT_FIND_TUTOR, icon: faMagnifyingGlass },
+      { label: 'Recommendations', to: ROUTES.STUDENT_RECOMMENDATIONS, icon: faStar },
+      { label: 'Group status', to: ROUTES.STUDENT_GROUP_STATUS, icon: faUsers },
+    ],
+  },
+  {
+    label: 'Milestones',
+    items: [
+      { label: 'Achievements', to: ROUTES.STUDENT_ACHIEVEMENTS, icon: faMedal },
+      { label: 'Challenges', to: ROUTES.STUDENT_CHALLENGES, icon: faBolt },
+      { label: 'Leaderboard', to: ROUTES.STUDENT_LEADERBOARD, icon: faTrophy },
+    ],
+  },
+  {
+    label: 'Account',
+    items: [
+      { label: 'Profile', to: ROUTES.STUDENT_PROFILE, icon: faUser },
+      { label: 'Guardian invite', to: ROUTES.STUDENT_GUARDIAN_INVITE, icon: faUserPlus },
+      { label: 'Payments', to: ROUTES.PAYMENTS, icon: faCreditCard, end: true },
+      { label: 'Payment history', to: ROUTES.PAYMENT_HISTORY, icon: faReceipt },
+      { label: 'Support', to: ROUTES.SUPPORT, icon: faLifeRing },
+      { label: 'Complaints', to: ROUTES.COMPLAINTS, icon: faFlag },
+    ],
+  },
 ];
+export const STUDENT_NAV = STUDENT_GROUPS.flatMap((group) => group.items);
 
 export const PARENT_NAV: NavItem[] = [
   { label: 'Home', to: ROUTES.PARENT_HOME, icon: faHouse, end: true },
