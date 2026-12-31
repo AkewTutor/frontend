@@ -1,4 +1,3 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ArrowRight, Activity, ChartNoAxesCombined, Search, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -96,9 +95,14 @@ export default function AdminHomePage() {
               <li key={key}>
                 <Link
                   to={to}
-                  className="flex h-full flex-col gap-2 rounded-2xl border bg-card p-4 shadow-sm hover:border-primary motion-safe:transition-colors"
+                  className="flex h-full flex-col gap-2 rounded-2xl border bg-card p-3 hover:border-primary motion-safe:transition-colors"
                 >
-                  <span className={'flex items-center justify-between text-3xl font-bold ' + color}>
+                  <span
+                    className={
+                      'flex items-center justify-between text-2xl font-bold dark:brightness-150 ' +
+                      color
+                    }
+                  >
                     {data[key]}
                     <ArrowRight size={17} />
                   </span>
@@ -120,7 +124,7 @@ export default function AdminHomePage() {
               placeholder="Search tools"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="min-w-0 flex-1 text-sm outline-none"
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none"
             />
           </label>
         </div>
@@ -132,16 +136,16 @@ export default function AdminHomePage() {
             </button>
           </p>
         )}
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {links.map(({ to, label, icon }) => (
+        <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {links.map(({ to, label, icon: Icon, color }) => (
             <li key={to}>
               <Link
                 to={to}
-                className="group flex h-full items-center gap-3 rounded-xl border bg-card px-4 py-4 text-sm font-semibold hover:border-primary hover:bg-muted motion-safe:transition-colors"
+                className="group flex h-full items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm font-semibold hover:border-primary hover:bg-muted motion-safe:transition-colors"
               >
-                <FontAwesomeIcon
-                  icon={icon}
-                  className="w-5 shrink-0 text-[#087578]"
+                <Icon
+                  size={18}
+                  className={color + ' shrink-0 dark:brightness-150'}
                   aria-hidden="true"
                 />
                 {label}

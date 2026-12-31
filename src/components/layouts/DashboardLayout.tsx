@@ -24,21 +24,24 @@ export default function DashboardLayout() {
   const { user } = useAuth();
   const parent = user?.role === 'PARENT';
   const tutor = user?.role === 'TUTOR';
-  const workspace = parent || tutor || user?.role === 'STUDENT';
+  const admin = user?.role === 'ADMIN';
+  const workspace = admin || parent || tutor || user?.role === 'STUDENT';
   const { pathname } = useLocation();
-  const themedPage =
-    workspace &&
-    (pathname === ROUTES.NOTIFICATIONS ||
-      pathname === ROUTES.SUPPORT ||
-      pathname === ROUTES.COMPLAINTS ||
-      pathname === ROUTES.STUDENT_ACHIEVEMENTS ||
-      pathname === ROUTES.STUDENT_GUARDIAN_INVITE ||
-      pathname === ROUTES.PARENT_GUARDIAN_SETTINGS ||
-      pathname === ROUTES.STUDENT_LEADERBOARD ||
-      pathname === ROUTES.STUDENT_CHALLENGES ||
-      pathname === ROUTES.TUTOR_ACHIEVEMENTS ||
-      pathname === ROUTES.MESSAGING ||
-      pathname === (parent ? ROUTES.PARENT_HOME : tutor ? ROUTES.TUTOR_HOME : ROUTES.STUDENT_HOME));
+  const themedPage = admin
+    ? pathname === ROUTES.ADMIN_HOME || pathname === ROUTES.ADMIN_REPORTS
+    : workspace &&
+      (pathname === ROUTES.NOTIFICATIONS ||
+        pathname === ROUTES.SUPPORT ||
+        pathname === ROUTES.COMPLAINTS ||
+        pathname === ROUTES.STUDENT_ACHIEVEMENTS ||
+        pathname === ROUTES.STUDENT_GUARDIAN_INVITE ||
+        pathname === ROUTES.PARENT_GUARDIAN_SETTINGS ||
+        pathname === ROUTES.STUDENT_LEADERBOARD ||
+        pathname === ROUTES.STUDENT_CHALLENGES ||
+        pathname === ROUTES.TUTOR_ACHIEVEMENTS ||
+        pathname === ROUTES.MESSAGING ||
+        pathname ===
+          (parent ? ROUTES.PARENT_HOME : tutor ? ROUTES.TUTOR_HOME : ROUTES.STUDENT_HOME));
   const [night, setNight] = useState(() => localStorage.getItem('akew-overview-theme') === 'dark');
   const [drawerOpen, setDrawerOpen] = useState(false);
 
