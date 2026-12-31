@@ -23,15 +23,29 @@ export default function StudentScope(props: StudentScopeProps) {
 }
 
 function ParentScope({ children, studentId, onStudentChange }: StudentScopeProps) {
-  const { data, isLoading, isError } = useMyRelationships();
+  const { data, isLoading, isError, refetch } = useMyRelationships();
   const [picked, setPicked] = useState<string>();
 
   if (isLoading) return <p role="status">Loading…</p>;
-  if (isError) return <p role="alert">Could not load your linked students.</p>;
+  if (isError)
+    return (
+      <p role="alert" className="overview-panel">
+        Could not load your linked students.{' '}
+        <button className="underline" onClick={() => refetch()}>
+          Try again
+        </button>
+      </p>
+    );
 
   const active = (data?.relationships ?? []).filter((r) => r.status === 'ACTIVE');
   if (active.length === 0) {
-    return <EmptyState icon={faUserGroup} message="No linked students yet." />;
+    return (
+      <EmptyState
+        className="overview-panel dark:[&>div]:bg-transparent dark:[&>div]:text-primary"
+        icon={faUserGroup}
+        message="No linked students yet."
+      />
+    );
   }
 
   const requested = studentId ?? picked;
@@ -44,10 +58,15 @@ function ParentScope({ children, studentId, onStudentChange }: StudentScopeProps
           <Label htmlFor="student-select">Student</Label>
           <select
             id="student-select"
-            value={selected}
+            value={studentId && studentId !== selected ? '' : selected}
             onChange={(e) => (onStudentChange ?? setPicked)(e.target.value)}
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            className="h-11 min-w-0 max-w-full rounded-xl border border-input bg-card px-3 text-sm text-foreground"
           >
+            {studentId && studentId !== selected && (
+              <option value="" disabled>
+                Choose a student
+              </option>
+            )}
             {active.map((r, i) => (
               <option key={r.id} value={r.studentId}>
                 {r.studentName || `Student ${i + 1}`}
@@ -79,7 +98,7 @@ export function StudentRouteScope({ children }: { children: Render }) {
     >
       {(id) =>
         requested && id !== requested ? (
-          <p role="alert">
+          <p role="alert" className="overview-panel">
             This student is unavailable.{' '}
             <button className="underline" onClick={() => setParams({})}>
               Choose an active student

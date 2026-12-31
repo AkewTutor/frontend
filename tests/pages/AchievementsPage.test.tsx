@@ -1,6 +1,9 @@
+import { MemoryRouter } from 'react-router-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import TutorAchievementsPage from '@/pages/tutor/TutorAchievementsPage';
+import { studentPath } from '@/lib/studentPath';
 import AchievementsPage from '@/pages/student/AchievementsPage';
 import { useAuthStore } from '@/store/auth.store';
 import type { ParentStudentRelationship, Role, XPProgress } from '@/types';
@@ -37,7 +40,8 @@ function setup(
   role: Role,
   relationships: ParentStudentRelationship[] = [],
   badges = true,
-  recentEntries: XPProgress['recentEntries'] = []
+  recentEntries: XPProgress['recentEntries'] = [],
+  path = '/student/achievements'
 ) {
   useAuthStore.setState({ user: { id: 'u1', email: 'a@b.co', phone: null, role } });
   mocks.progress.mockReturnValue(
@@ -55,7 +59,11 @@ function setup(
     })
   );
   mocks.rels.mockReturnValue(ok({ relationships }));
-  render(<AchievementsPage />);
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <AchievementsPage />
+    </MemoryRouter>
+  );
 }
 
 describe('AchievementsPage', () => {
@@ -167,7 +175,80 @@ describe('AchievementsPage', () => {
     useAuthStore.setState({ user: { id: 'u1', email: 'a@b.co', phone: null, role: 'STUDENT' } });
     mocks.progress.mockReturnValue({ data: undefined, isLoading: true, isError: false });
     mocks.badges.mockReturnValue({ data: undefined, isLoading: true, isError: false });
-    render(<AchievementsPage />);
+    render(
+      <MemoryRouter>
+        <AchievementsPage />
+      </MemoryRouter>
+    );
     expect(screen.getByRole('status')).toBeInTheDocument();
+  });
+  it('preserves a parent link to a specific active child', () => {
+    const path = studentPath('/student/achievements', 's2');
+    setup('PARENT', [rel('r1', 's1'), rel('r2', 's2')], true, [], path);
+    expect(screen.getByRole('combobox')).toHaveValue('s2');
+    expect(mocks.progress).toHaveBeenCalledWith('s2');
+    expect(mocks.catalog).toHaveBeenCalledWith('s2');
+    expect(mocks.progress).not.toHaveBeenCalledWith('s1');
+  });
+  it('blocks stale child links until an active student is chosen', () => {
+    setup(
+      'PARENT',
+      [rel('r1', 's1'), rel('r2', 's2'), rel('r3', 's3', 'REVOKED')],
+      true,
+      [],
+      '/student/achievements?studentId=s3'
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('unavailable');
+    expect(screen.getByRole('combobox')).toHaveValue('');
+    expect(mocks.badges).not.toHaveBeenCalled();
+    expect(mocks.progress).not.toHaveBeenCalled();
+    expect(mocks.catalog).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 's1' } });
+    expect(mocks.badges).toHaveBeenCalledWith('s1');
+  });
+  it('filters earned and locked badges and avoids duplicate cards on stale catalog data', () => {
+    mocks.catalog.mockReturnValue(
+      ok({
+        badges: [
+          { badgeId: 'b1', name: 'First Class', earned: false },
+          { badgeId: 'b2', name: 'Streak 7', criteria: 'Reach a 7-day streak.', earned: false },
+        ],
+      })
+    );
+    setup('STUDENT');
+    expect(screen.getAllByText('First Class')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Locked' }));
+    expect(screen.queryByText('First Class')).toBeNull();
+    expect(screen.getByText('Reach a 7-day streak.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Earned' }));
+    expect(screen.queryByText('Streak 7')).toBeNull();
+    expect(screen.getByText('First Class')).toBeInTheDocument();
+  });
+  it('keeps earned badges when the catalog fails and retries only that request', () => {
+    const retry = vi.fn();
+    mocks.catalog.mockReturnValue({ isError: true, refetch: retry });
+    setup('STUDENT');
+    expect(screen.getByText('First Class')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(retry).toHaveBeenCalledOnce();
+  });
+  it('keeps tutor achievements independent of student XP', () => {
+    mocks.badges.mockReturnValue(
+      ok({
+        badges: [
+          {
+            badgeId: 'b1',
+            name: 'First Class Taught',
+            description: 'Taught a class',
+            earnedAt: '2026-12-01',
+          },
+        ],
+      })
+    );
+    render(<TutorAchievementsPage />);
+    expect(screen.getByText('First Class Taught')).toBeInTheDocument();
+    expect(screen.getByText('1 badge earned')).toBeInTheDocument();
+    expect(mocks.progress).not.toHaveBeenCalled();
+    expect(mocks.catalog).toHaveBeenCalledWith(undefined);
   });
 });

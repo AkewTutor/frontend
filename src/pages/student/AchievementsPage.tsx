@@ -1,9 +1,13 @@
-import BadgeGrid from '@/components/gamification/BadgeGrid';
+import { ArrowDownLeft, ArrowUpRight, History } from 'lucide-react';
+import BadgeCollection, {
+  AchievementError,
+  AchievementLoading,
+} from '@/components/gamification/BadgeCollection';
 import StreakFlame from '@/components/gamification/StreakFlame';
-import StudentScope from '@/components/gamification/StudentScope';
+import { StudentRouteScope } from '@/components/gamification/StudentScope';
 import XPProgressBar from '@/components/gamification/XPProgressBar';
-import LockedBadges from '@/components/gamification/LockedBadges';
 import { useBadgeCatalog, useMyBadges, useMyProgress } from '@/hooks/useGamification';
+import type { XPProgress } from '@/types';
 
 const REASON_LABELS: Record<string, string> = {
   CLASS_ATTENDED: 'Class attended',
@@ -15,61 +19,92 @@ const REASON_LABELS: Record<string, string> = {
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 const xpFormat = new Intl.NumberFormat(undefined, { signDisplay: 'exceptZero' });
 
-function AchievementsContent({ studentId }: { studentId: string | undefined }) {
-  const progress = useMyProgress(studentId);
-  const badges = useMyBadges(studentId);
-  const catalog = useBadgeCatalog(studentId);
-
-  if (progress.isLoading || badges.isLoading) return <p role="status">Loading…</p>;
-  if (progress.isError || badges.isError || !progress.data || !badges.data) {
-    return <p role="alert">Could not load achievements.</p>;
-  }
-
+function RecentActivity({ entries }: { entries: XPProgress['recentEntries'] }) {
   return (
-    <div className="flex flex-col gap-space-lg">
-      <XPProgressBar totalXP={progress.data.totalXP} />
-      <StreakFlame streak={progress.data.streak} totalXP={progress.data.totalXP} />
-      <section className="space-y-2" aria-labelledby="xp-history-heading">
-        <h2 id="xp-history-heading" className="text-m font-semibold">
-          Recent XP activity
-        </h2>
-        {progress.data.recentEntries.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No XP activity yet.</p>
-        ) : (
-          <ul className="divide-y rounded-md border">
-            {progress.data.recentEntries.map((entry, index) => (
+    <section className="overview-panel min-w-0 self-start" aria-labelledby="xp-history-heading">
+      <h2
+        id="xp-history-heading"
+        tabIndex={-1}
+        className="scroll-mt-24 flex items-center gap-2 text-lg font-extrabold"
+      >
+        <History size={20} className="text-primary" />
+        Recent XP activity
+      </h2>
+      {entries.length === 0 ? (
+        <p className="mt-4 text-sm text-muted-foreground">No XP activity yet.</p>
+      ) : (
+        <ul className="mt-2 divide-y">
+          {entries.map((entry, index) => {
+            const Icon = entry.amount < 0 ? ArrowDownLeft : ArrowUpRight;
+            return (
               <li
-                key={`${entry.createdAt}-${index}`}
-                className="flex items-center justify-between gap-4 px-4 py-3"
+                key={entry.createdAt + index}
+                className="flex items-center justify-between gap-2 py-3.5 last:pb-0"
               >
-                <div>
-                  <p className="font-medium">{REASON_LABELS[entry.reason] ?? 'Other activity'}</p>
-                  <time className="text-sm text-muted-foreground" dateTime={entry.createdAt}>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold">
+                    {REASON_LABELS[entry.reason] ?? 'Other activity'}
+                  </p>
+                  <time className="text-xs text-muted-foreground" dateTime={entry.createdAt}>
                     {dateFormat.format(new Date(entry.createdAt))}
                   </time>
                 </div>
-                <span className="shrink-0 font-semibold tabular-nums">
+                <span
+                  className={
+                    'flex shrink-0 items-center text-[13px] font-semibold tabular-nums ' +
+                    (entry.amount < 0
+                      ? 'text-[#b84833] dark:text-[#ffab95]'
+                      : 'text-[#087578] dark:text-teal-300')
+                  }
+                >
+                  {!!entry.amount && <Icon size={15} />}
                   {xpFormat.format(entry.amount)} XP
                 </span>
               </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <section className="flex flex-col gap-space-md">
-        <h2 className="text-m font-semibold">Badges</h2>
-        <BadgeGrid badges={badges.data.badges} />
-        <LockedBadges badges={(catalog.data?.badges ?? []).filter((b) => !b.earned)} />
-      </section>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function AchievementsContent({ studentId }: { studentId?: string }) {
+  const progress = useMyProgress(studentId);
+  const badges = useMyBadges(studentId);
+  const catalog = useBadgeCatalog(studentId);
+  if (progress.isLoading || badges.isLoading) return <AchievementLoading />;
+  if (progress.isError || badges.isError || !progress.data || !badges.data)
+    return (
+      <AchievementError
+        retry={() => {
+          void progress.refetch();
+          void badges.refetch();
+          void catalog.refetch();
+        }}
+      />
+    );
+  return (
+    <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-5">
+      <XPProgressBar totalXP={progress.data.totalXP} />
+      <StreakFlame streak={progress.data.streak} />
+      <div className="min-w-0 self-start">
+        <BadgeCollection earned={badges.data.badges} catalog={catalog} />
+      </div>
+      <div className="min-w-0 self-start">
+        <RecentActivity entries={progress.data.recentEntries} />
+      </div>
     </div>
   );
 }
 
 export default function AchievementsPage() {
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-space-md p-6">
-      <h1 className="text-l font-bold">Achievements</h1>
-      <StudentScope>{(studentId) => <AchievementsContent studentId={studentId} />}</StudentScope>
+    <div className="mx-auto max-w-[1260px] space-y-5 text-foreground">
+      <h1 className="text-2xl font-extrabold sm:text-3xl">Achievements</h1>
+      <StudentRouteScope>
+        {(studentId) => <AchievementsContent key={studentId} studentId={studentId} />}
+      </StudentRouteScope>
     </div>
   );
 }
