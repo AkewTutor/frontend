@@ -115,4 +115,13 @@ describe('GuardianSettingsPage', () => {
     expect(screen.getByText('Revoked')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Revoke' })).toBeNull();
   });
+  it('filters student links while retaining the correct invitation action', () => {
+    setup('PARENT', [rel('r1', 'ACTIVE'), rel('r2', 'INVITED', 'OPTIONAL_GUARDIAN')]);
+    fireEvent.click(screen.getByRole('button', { name: 'Invited 1' }));
+    expect(screen.queryByText('Active')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+    expect(mocks.accept.mutate.mock.calls[0][0]).toBe('r2');
+    fireEvent.click(screen.getByRole('button', { name: 'All 2' }));
+    expect(screen.getByText('Active')).toBeInTheDocument();
+  });
 });
