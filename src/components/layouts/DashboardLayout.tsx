@@ -29,6 +29,8 @@ export default function DashboardLayout() {
   const themedPage =
     workspace &&
     (pathname === ROUTES.NOTIFICATIONS ||
+      pathname === ROUTES.SUPPORT ||
+      pathname === ROUTES.COMPLAINTS ||
       pathname === ROUTES.STUDENT_ACHIEVEMENTS ||
       pathname === ROUTES.STUDENT_GUARDIAN_INVITE ||
       pathname === ROUTES.PARENT_GUARDIAN_SETTINGS ||

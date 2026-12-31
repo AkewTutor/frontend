@@ -1,9 +1,11 @@
+import { ChevronDown, History, Inbox } from 'lucide-react';
+import SupportBanner from '@/components/support/SupportBanner';
 import { useState } from 'react';
-import type { ChangeEvent } from 'react';
+
 import { useMyComplaintDetail, useMyComplaints } from '@/hooks/useComplaints';
 import type { ComplaintStatus } from '@/types';
 import ComplaintForm from '@/components/support/ComplaintForm';
-import EmptyState from '@/components/common/EmptyState';
+
 import StatusBadge from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
 
@@ -15,20 +17,42 @@ const humanize = (v: string) => {
 };
 
 function ComplaintDetails({ complaintId, id }: { complaintId: string; id: string }) {
-  const { data, isLoading, isError } = useMyComplaintDetail(complaintId);
+  const { data, isLoading, isError, refetch } = useMyComplaintDetail(complaintId);
 
   return (
-    <div id={id} className="space-y-2 border-t border-neutral-200 pt-2">
+    <div
+      id={id}
+      className="mt-3 space-y-3 rounded-xl bg-muted/60 p-4 leading-relaxed [overflow-wrap:anywhere] motion-safe:animate-in motion-safe:fade-in"
+    >
       {isLoading ? (
         <p role="status">Loading complaint details…</p>
       ) : isError || !data ? (
-        <p role="alert">Could not load complaint details.</p>
+        <div>
+          <p role="alert">Could not load complaint details.</p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="min-h-11 font-semibold text-primary underline"
+          >
+            Try again
+          </button>
+        </div>
       ) : (
         <>
           <p className="whitespace-pre-wrap break-words">{data.description}</p>
-          {data.reporterMessage && <p>Message from support: {data.reporterMessage}</p>}
+          {data.reporterMessage && (
+            <div className="border-l-2 border-primary pl-3">
+              <h3 className="font-bold">Message from support</h3>
+              <p className="whitespace-pre-wrap">{data.reporterMessage}</p>
+            </div>
+          )}
           {data.resolutionAction && <p>Resolution: {humanize(data.resolutionAction)}</p>}
-          {data.resolvedAt && <p>Closed {new Date(data.resolvedAt).toLocaleDateString()}</p>}
+          {data.resolvedAt && (
+            <p>
+              Closed{' '}
+              {new Date(data.resolvedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+            </p>
+          )}
         </>
       )}
     </div>
@@ -39,112 +63,165 @@ export default function SubmitComplaintPage() {
   const [status, setStatus] = useState<ComplaintStatus | undefined>();
   const [page, setPage] = useState(1);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const { data, isLoading, error } = useMyComplaints(status, page);
+  const { data, isLoading, error, refetch } = useMyComplaints(status, page);
 
   const complaints = data?.complaints ?? [];
   const limit = data?.limit ?? 20;
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
-  const handleStatus = (e: ChangeEvent<HTMLSelectElement>) => {
-    setStatus(e.target.value ? (e.target.value as ComplaintStatus) : undefined);
+  const resetHistory = (nextStatus?: ComplaintStatus) => {
+    setStatus(nextStatus);
     setPage(1);
     setExpandedId(null);
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-space-lg p-6">
-      <section aria-label="File a complaint" className="space-y-space-md">
-        <h1 className="text-heading font-bold">File a complaint</h1>
-        <ComplaintForm />
-      </section>
+    <div className="mx-auto max-w-[1120px] space-y-5 text-foreground">
+      <h1 className="text-2xl font-extrabold sm:text-3xl">Complaints</h1>
+      <SupportBanner complaints />
+      <div className="grid items-start gap-5 xl:grid-cols-[1.15fr_1fr]">
+        <section
+          aria-label="File a complaint"
+          className="min-w-0 space-y-5 rounded-2xl border bg-card p-5 sm:p-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold">New complaint</h2>
+            <a
+              href="#complaint-history"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline xl:hidden"
+            >
+              <History size={16} />
+              View history
+            </a>
+          </div>
+          <ComplaintForm onSubmitted={() => resetHistory()} />
+        </section>
+        <section
+          aria-label="Your complaints"
+          id="complaint-history"
+          tabIndex={-1}
+          className="min-w-0 scroll-mt-20 rounded-2xl border bg-card px-5 sm:px-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 py-5">
+            <h2 className="text-lg font-bold">History</h2>
+            <select
+              aria-label="Filter by status"
+              className="min-h-11 rounded-xl border bg-card px-3 text-sm font-medium"
+              value={status ?? ''}
+              onChange={(e) =>
+                resetHistory((e.target.value || undefined) as ComplaintStatus | undefined)
+              }
+            >
+              <option value="">All statuses</option>
+              {STATUS_OPTIONS.map((s) => (
+                <option key={s} value={s}>
+                  {humanize(s)}
+                </option>
+              ))}
+            </select>
+          </div>
 
-      <section aria-label="Your complaints" className="space-y-space-sm">
-        <div className="flex items-center justify-between gap-space-sm">
-          <h2 className="text-l font-bold">Your complaints</h2>
-          <select
-            aria-label="Filter by status"
-            className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm"
-            value={status ?? ''}
-            onChange={handleStatus}
-          >
-            <option value="">All statuses</option>
-            {STATUS_OPTIONS.map((s) => (
-              <option key={s} value={s}>
-                {humanize(s)}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {isLoading ? (
-          <p>Loading your complaints...</p>
-        ) : error ? (
-          <EmptyState message="Could not load your complaints." />
-        ) : complaints.length === 0 ? (
-          <EmptyState message="You have not filed any complaints." />
-        ) : (
-          <>
-            <ul className="grid gap-space-sm">
-              {complaints.map((c) => {
-                const expanded = expandedId === c.id;
-                const detailsId = `complaint-details-${c.id}`;
-                return (
-                  <li
-                    key={c.id}
-                    data-testid={`complaint-${c.id}`}
-                    className="space-y-2 rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-space-sm">
-                      <span>
-                        <span className="block font-medium">{humanize(c.category)}</span>
-                        <span className="block text-muted-foreground">
-                          Filed {new Date(c.createdAt).toLocaleDateString()}
+          {isLoading ? (
+            <p
+              role="status"
+              className="border-t py-8 text-center text-sm text-muted-foreground motion-safe:animate-pulse"
+            >
+              Loading your complaints...
+            </p>
+          ) : error ? (
+            <div className="border-t py-6 text-center text-sm">
+              <p role="alert">Could not load your complaints.</p>
+              <button
+                type="button"
+                className="min-h-11 font-bold text-primary underline"
+                onClick={() => refetch()}
+              >
+                Try again
+              </button>
+            </div>
+          ) : complaints.length === 0 ? (
+            <div role="status" className="border-t py-10 text-center text-sm text-muted-foreground">
+              <Inbox className="mx-auto mb-3 text-primary" size={30} />
+              {status ? 'No complaints match this status.' : 'You have not filed any complaints.'}
+            </div>
+          ) : (
+            <>
+              <ul className="divide-y border-t">
+                {complaints.map((c) => {
+                  const expanded = expandedId === c.id;
+                  const detailsId = `complaint-details-${c.id}`;
+                  return (
+                    <li key={c.id} data-testid={`complaint-${c.id}`} className="py-4 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2 max-[480px]:flex-col max-[480px]:items-start">
+                        <span>
+                          <span className="block font-bold">{humanize(c.category)}</span>
+                          <span className="mt-1 block text-xs text-muted-foreground">
+                            Filed{' '}
+                            {new Date(c.createdAt).toLocaleDateString(undefined, {
+                              dateStyle: 'medium',
+                            })}
+                          </span>
                         </span>
-                      </span>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <StatusBadge status={c.status} />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          aria-expanded={expanded}
-                          aria-controls={expanded ? detailsId : undefined}
-                          onClick={() => setExpandedId(expanded ? null : c.id)}
-                        >
-                          {expanded ? 'Hide details' : 'View details'}
-                        </Button>
+                        <div className="flex flex-wrap items-center gap-2 max-[480px]:w-full max-[480px]:justify-between">
+                          <StatusBadge
+                            status={c.status}
+                            className="text-xs bg-muted text-foreground data-[status=RESOLVED]:bg-teal-50 data-[status=RESOLVED]:text-teal-900 data-[status=UNDER_REVIEW]:bg-amber-50 data-[status=UNDER_REVIEW]:text-amber-900 dark:data-[status=RESOLVED]:bg-teal-950 dark:data-[status=RESOLVED]:text-teal-200 dark:data-[status=UNDER_REVIEW]:bg-amber-950 dark:data-[status=UNDER_REVIEW]:text-amber-200"
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            className="min-h-11 rounded-xl px-1.5 text-sm font-semibold text-primary hover:bg-muted"
+                            size="sm"
+                            aria-expanded={expanded}
+                            aria-controls={expanded ? detailsId : undefined}
+                            onClick={() => setExpandedId(expanded ? null : c.id)}
+                          >
+                            {expanded ? 'Hide details' : 'View details'}
+                            <ChevronDown size={15} className={expanded ? 'rotate-180' : ''} />
+                          </Button>
+                        </div>
                       </div>
-                    </div>
-                    {expanded && <ComplaintDetails complaintId={c.id} id={detailsId} />}
-                  </li>
-                );
-              })}
-            </ul>
-            {totalPages > 1 && (
-              <div className="flex items-center gap-space-sm">
-                <Button
-                  variant="secondary"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => p - 1)}
-                >
-                  Previous
-                </Button>
-                <span>
-                  Page {page} of {totalPages}
-                </span>
-                <Button
-                  variant="secondary"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-            )}
-          </>
-        )}
-      </section>
+                      {expanded && <ComplaintDetails complaintId={c.id} id={detailsId} />}
+                    </li>
+                  );
+                })}
+              </ul>
+              {totalPages > 1 && (
+                <div className="flex flex-wrap items-center justify-between gap-1 border-t py-4 text-sm">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="min-h-11 rounded-xl border px-2 text-sm"
+                    disabled={page <= 1}
+                    onClick={() => {
+                      setPage((p) => p - 1);
+                      setExpandedId(null);
+                    }}
+                  >
+                    Previous
+                  </Button>
+                  <span>
+                    Page {page} of {totalPages}
+                  </span>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="min-h-11 rounded-xl border px-2 text-sm"
+                    disabled={page >= totalPages}
+                    onClick={() => {
+                      setPage((p) => p + 1);
+                      setExpandedId(null);
+                    }}
+                  >
+                    Next
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

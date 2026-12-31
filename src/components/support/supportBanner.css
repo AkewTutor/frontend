@@ -1,0 +1,33 @@
+@media (prefers-reduced-motion: no-preference) {
+  .support-bubble {
+    animation:
+      support-pop 700ms 200ms both,
+      support-nod 1.5s 900ms ease-in-out 2;
+  }
+  .support-ring {
+    animation: support-turn 4s ease-out;
+  }
+  @keyframes support-pop {
+    0% {
+      transform: translateY(10px) scale(0.55);
+      opacity: 0;
+    }
+    65% {
+      transform: translateY(-2px) scale(1.08);
+    }
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes support-turn {
+    from {
+      transform: rotate(-110deg);
+    }
+  }
+  @keyframes support-nod {
+    50% {
+      transform: translateY(-4px) rotate(-10deg);
+    }
+  }
+}

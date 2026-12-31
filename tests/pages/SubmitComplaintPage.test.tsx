@@ -6,7 +6,12 @@ import { useMyComplaintDetail, useMyComplaints } from '@/hooks/useComplaints';
 
 vi.mock('@/hooks/useComplaints');
 vi.mock('@/components/support/ComplaintForm', () => ({
-  default: () => createElement('div', { 'data-testid': 'complaint-form' }),
+  default: ({ onSubmitted }: { onSubmitted: () => void }) =>
+    createElement(
+      'button',
+      { 'data-testid': 'complaint-form', onClick: onSubmitted },
+      'Simulate success'
+    ),
 }));
 vi.mock('@/components/common/EmptyState', () => ({
   default: ({ message }: { message: string }) =>
@@ -40,6 +45,29 @@ describe('SubmitComplaintPage', () => {
     mockList([row('c1'), row('c2', 'RESOLVED', 'PAYMENT_ISSUE')]);
   });
 
+  it('distinguishes an empty filter from an empty history', () => {
+    mockList([]);
+    renderPage();
+    fireEvent.change(screen.getByLabelText('Filter by status'), { target: { value: 'OPEN' } });
+    expect(screen.getByRole('status')).toHaveTextContent('No complaints match this status.');
+  });
+  it('keeps the form available when retrying a history error', () => {
+    const refetch = vi.fn();
+    vi.mocked(useMyComplaints).mockReturnValue({ error: new Error('offline'), refetch } as never);
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(refetch).toHaveBeenCalledOnce();
+    expect(screen.getByTestId('complaint-form')).toBeInTheDocument();
+  });
+  it('returns to unfiltered history after a successful submission', () => {
+    mockList([row('c1')], 24);
+    renderPage();
+    fireEvent.change(screen.getByLabelText('Filter by status'), { target: { value: 'RESOLVED' } });
+    fireEvent.click(screen.getByText('Next'));
+    fireEvent.click(screen.getByText('Simulate success'));
+    expect(useMyComplaints).toHaveBeenLastCalledWith(undefined, 1);
+    expect(screen.getByLabelText('Filter by status')).toHaveValue('');
+  });
   it('hosts the form above the caller own complaint history', () => {
     renderPage();
     expect(screen.getByTestId('complaint-form')).toBeInTheDocument();

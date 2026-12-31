@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import SupportContactPage from '@/pages/SupportContactPage';
@@ -96,6 +96,20 @@ describe('SupportContactPage', () => {
     );
   });
 
+  it('supports handles without an @ and keeps external links isolated', () => {
+    mockHook({ data: { ...contact, telegramHandle: 'team' } });
+    renderPage();
+    const telegram = screen.getByRole('link', { name: 'team' });
+    expect(telegram).toHaveAttribute('href', 'https://t.me/team');
+    expect(telegram).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+  it('retries a failed lookup without exposing a form', () => {
+    const refetch = vi.fn();
+    vi.mocked(useSupportContact).mockReturnValue({ error: new Error('offline'), refetch } as never);
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(refetch).toHaveBeenCalledOnce();
+  });
   it('shows a loading state', () => {
     mockHook({ isLoading: true });
     renderPage();

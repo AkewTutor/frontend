@@ -1,3 +1,4 @@
+import { Send } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -29,7 +30,7 @@ const MIN_DESCRIPTION = 10;
 const MAX_DESCRIPTION = 2000;
 
 const FIELD_CLASS =
-  'w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60';
+  'min-h-11 w-full min-w-0 rounded-xl border border-border bg-card dark:border-[#56737b] dark:bg-[#10252d] px-3 py-2.5 text-sm text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 aria-invalid:border-rose-500 disabled:cursor-not-allowed disabled:opacity-60';
 
 const humanize = (v: string) => {
   const s = v.replace(/_/g, ' ').toLowerCase();
@@ -45,18 +46,19 @@ interface PickerProps {
 // Each picker owns its hook, so a role that cannot call the endpoint never renders it.
 // Options come only from the caller's own lists: there is no free-text id entry.
 function SessionPicker({ id, value, onChange }: PickerProps) {
-  const { data } = useUpcomingSessions();
+  const { data, isLoading, isError } = useUpcomingSessions();
   const sessions = data?.sessions ?? [];
   return (
-    <div className="space-y-1">
+    <div className="min-w-0 space-y-2">
       <Label htmlFor={id}>Related session</Label>
       <select
         id={id}
         className={FIELD_CLASS}
         value={value}
+        disabled={isLoading || isError}
         onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
       >
-        <option value="">None</option>
+        <option value="">{isLoading ? 'Loading...' : 'None'}</option>
         {sessions.map((session) => {
           const subject = session.subjectName || 'Class';
           const title = session.tutorName ? `${subject} with ${session.tutorName}` : subject;
@@ -80,6 +82,11 @@ function SessionPicker({ id, value, onChange }: PickerProps) {
           );
         })}
       </select>
+      {isError && (
+        <p role="alert" className="text-sm">
+          Could not load sessions.
+        </p>
+      )}
     </div>
   );
 }
@@ -88,7 +95,7 @@ function PaymentPicker({ id, value, onChange, studentId }: PickerProps & { stude
   const { data, isLoading, isError } = useMyPayments(1, studentId);
   const payments = data?.payments ?? [];
   return (
-    <div className="space-y-1">
+    <div className="min-w-0 space-y-2">
       <Label htmlFor={id}>Related payment</Label>
       <select
         id={id}
@@ -116,29 +123,35 @@ function PaymentPicker({ id, value, onChange, studentId }: PickerProps & { stude
 }
 
 function CohortPicker({ id, value, onChange }: PickerProps) {
-  const { data } = useMyCohorts();
+  const { data, isLoading, isError } = useMyCohorts();
   const cohorts = data?.cohorts ?? [];
   return (
-    <div className="space-y-1">
+    <div className="min-w-0 space-y-2">
       <Label htmlFor={id}>Related class</Label>
       <select
         id={id}
         className={FIELD_CLASS}
         value={value}
+        disabled={isLoading || isError}
         onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
       >
-        <option value="">None</option>
+        <option value="">{isLoading ? 'Loading...' : 'None'}</option>
         {cohorts.map((c) => (
           <option key={c.cohortId} value={c.cohortId}>
             {humanize(c.format)} · {humanize(c.status)}
           </option>
         ))}
       </select>
+      {isError && (
+        <p role="alert" className="text-sm">
+          Could not load classes.
+        </p>
+      )}
     </div>
   );
 }
 
-export default function ComplaintForm() {
+export default function ComplaintForm({ onSubmitted }: { onSubmitted?: () => void }) {
   const uid = useId();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -190,14 +203,15 @@ export default function ComplaintForm() {
         setSessionId('');
         setPaymentId('');
         setCohortId('');
+        onSubmitted?.();
         navigate(ROUTES.COMPLAINTS);
       },
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-space-md" noValidate>
-      <div className="space-y-1">
+    <form onSubmit={handleSubmit} className="space-y-5 [&_label]:font-semibold" noValidate>
+      <div className="min-w-0 space-y-2">
         <Label htmlFor={`${uid}-category`}>Category</Label>
         <select
           id={`${uid}-category`}
@@ -219,13 +233,12 @@ export default function ComplaintForm() {
           ))}
         </select>
         {categoryMissing && (
-          <p id={`${uid}-category-error`} className="text-sm text-destructive">
+          <p id={`${uid}-category-error`} className="text-sm text-rose-700 dark:text-rose-300">
             Select a category to submit your complaint.
           </p>
         )}
       </div>
-
-      <div className="space-y-1">
+      <div className="min-w-0 space-y-2">
         <Label htmlFor={`${uid}-description`}>Description</Label>
         <textarea
           id={`${uid}-description`}
@@ -238,33 +251,38 @@ export default function ComplaintForm() {
             .join(' ')}
           aria-invalid={Boolean(descriptionError) || undefined}
           className={FIELD_CLASS}
-          rows={5}
+          rows={4}
+          placeholder="What happened, and how did it affect you?"
           value={description}
           onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setDescription(e.target.value)}
         />
         <p id={`${uid}-description-help`} className="text-sm text-muted-foreground">
-          Describe what happened and how it affected you. For a session issue, mention when the
-          problem started if you remember.
+          Include the date and time if you remember them.
         </p>
         <p id={`${uid}-description-length`} className="text-sm text-muted-foreground">
           {length.toLocaleString()} / {MAX_DESCRIPTION.toLocaleString()} characters
         </p>
         {descriptionError && (
-          <p id={`${uid}-description-error`} role="alert" className="text-sm text-destructive">
+          <p
+            id={`${uid}-description-error`}
+            role="alert"
+            className="text-sm text-rose-700 dark:text-rose-300"
+          >
             {descriptionError}
           </p>
         )}
       </div>
-
-      {showSessions && (
-        <SessionPicker id={`${uid}-session`} value={relatedSessionId} onChange={setSessionId} />
-      )}
-      {showStudentOnly && (
-        <>
-          <PaymentPicker id={`${uid}-payment`} value={relatedPaymentId} onChange={setPaymentId} />
-          <CohortPicker id={`${uid}-cohort`} value={relatedCohortId} onChange={setCohortId} />
-        </>
-      )}
+      <div className="grid gap-4 sm:grid-cols-2 [&>:last-child:nth-child(odd)]:col-span-full empty:hidden">
+        {showSessions && (
+          <SessionPicker id={`${uid}-session`} value={relatedSessionId} onChange={setSessionId} />
+        )}
+        {showStudentOnly && (
+          <>
+            <PaymentPicker id={`${uid}-payment`} value={relatedPaymentId} onChange={setPaymentId} />
+            <CohortPicker id={`${uid}-cohort`} value={relatedCohortId} onChange={setCohortId} />
+          </>
+        )}
+      </div>
       {showParentPayment && (
         <StudentScope
           studentId={paymentStudentId}
@@ -291,21 +309,23 @@ export default function ComplaintForm() {
           Choose “Payment issue” to link a child’s payment, or “Other” to file a general complaint.
         </p>
       )}
-
       {category !== '' && !ruleSatisfied && (
         <p className="text-sm text-muted-foreground">
           Select the related item above, or choose the "Other" category.
         </p>
       )}
-
       {error && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
           {apiMessage ?? 'Could not submit your complaint. Please try again.'}
         </p>
       )}
-
-      <Button type="submit" disabled={!canSubmit} loading={isPending}>
-        Submit complaint
+      <Button
+        className="min-h-12 w-full rounded-xl border-none bg-[#087578] px-5 py-3 text-sm font-bold text-white hover:bg-[#00575b] disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 dark:bg-[#66dcd8] dark:text-[#003b46] dark:disabled:bg-muted dark:disabled:text-muted-foreground"
+        type="submit"
+        disabled={!canSubmit}
+        loading={isPending}
+      >
+        {!isPending && <Send size={16} aria-hidden="true" />} Submit complaint
       </Button>
     </form>
   );
