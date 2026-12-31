@@ -436,6 +436,7 @@ export interface XPAdjustment {
 
 export interface Challenge {
   id: string;
+  description?: string;
   title: string;
   period: 'WEEKLY' | 'MONTHLY';
   startsAt: string;

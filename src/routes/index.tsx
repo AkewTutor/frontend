@@ -198,6 +198,7 @@ const router = createBrowserRouter([
         ),
       },
       leaf(ROUTES.STUDENT_PROGRESS, StudentQuizProgressPage),
+      leaf(ROUTES.STUDENT_CHALLENGES, ChallengesPage),
       leaf(ROUTES.STUDENT_LEADERBOARD, LeaderboardPage),
       leaf(ROUTES.PAYMENTS, PaymentPage),
       leaf(ROUTES.PAYMENT_HISTORY, PaymentHistoryPage),
@@ -260,7 +261,6 @@ const router = createBrowserRouter([
     leaf(ROUTES.RECORDING_CONSENT, RecordingConsentPage),
     leaf(ROUTES.RESCHEDULE, RequestReschedulePage),
     leaf(ROUTES.STUDENT_ACHIEVEMENTS, AchievementsPage),
-    leaf(ROUTES.STUDENT_CHALLENGES, ChallengesPage),
     leaf(ROUTES.COMPLAINTS, SubmitComplaintPage),
   ]),
 

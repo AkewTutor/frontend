@@ -1,0 +1,58 @@
+.challenge-summary {
+  background: linear-gradient(105deg, #003b46, #076e72);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.challenge-summit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  max-width: 49%;
+  z-index: -1;
+}
+@media (max-width: 639px) {
+  .challenge-summit {
+    height: auto;
+    max-width: 58%;
+    right: -3%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .challenge-flag {
+    transform-origin: 273px 64px;
+    animation: raise-flag 720ms ease-out both;
+  }
+  .challenge-trail {
+    animation: mark-trail 850ms ease-out both;
+  }
+  .challenge-fill {
+    transform-origin: left;
+    animation: show-progress 450ms ease-out both;
+    transition: width 350ms ease-out;
+  }
+  @keyframes show-progress {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes raise-flag {
+    0% {
+      transform: translateY(12px) scale(0.65);
+      opacity: 0;
+    }
+    65% {
+      transform: scale(1.06);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes mark-trail {
+    from {
+      stroke-dashoffset: 48;
+      opacity: 0;
+    }
+  }
+}
