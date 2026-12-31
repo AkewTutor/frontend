@@ -1,44 +1,65 @@
-﻿import { faMedal } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-
-import EmptyState from '@/components/common/EmptyState';
-import { badgeIcon } from '@/components/gamification/badgeIcons';
-import { Card, CardContent } from '@/components/ui/card';
+import { LockKeyhole } from 'lucide-react';
+import { badgeIcon } from './badgeIcons';
 import type { Badge } from '@/types';
+import type { CatalogBadge } from '@/hooks/useGamification';
 
-export default function BadgeGrid({ badges }: { badges: Badge[] }) {
-  if (badges.length === 0) {
-    return (
-      <EmptyState
-        icon={faMedal}
-        message="No badges earned yet. Badges recognize milestones such as completing your first class, building a streak, and finishing challenges."
-      />
-    );
-  }
+const earnedColors = [
+  'bg-[#e2f5f2] text-[#00797a] dark:text-[#72ded8]',
+  'bg-[#fff0e9] text-[#c44b30] dark:text-[#ff9a86]',
+  'bg-[#f0ecff] text-[#7250ce] dark:text-[#baa5ff]',
+  'bg-[#fff3d5] text-[#a46405] dark:text-[#ffd170]',
+];
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
+export default function BadgeGrid({ badges }: { badges: (Badge | CatalogBadge)[] }) {
   return (
-    <ul className="grid gap-space-md sm:grid-cols-2 lg:grid-cols-3">
-      {badges.map((badge) => (
-        <li key={badge.badgeId}>
-          <Card className="h-full">
-            <CardContent className="flex flex-col gap-1 p-4">
-              <div className="flex items-center gap-3">
-                <span
-                  aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#dcfce7] text-[#16a34a]"
-                >
-                  <FontAwesomeIcon icon={badgeIcon(badge.name)} />
+    <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))] gap-3">
+      {badges.map((badge, index) => {
+        const locked = 'criteria' in badge && !badge.earned;
+        return (
+          <li
+            key={badge.badgeId}
+            className={
+              'flex min-w-0 flex-col items-start gap-2 rounded-xl border p-4 [overflow-wrap:anywhere] motion-safe:transition-colors ' +
+              (locked ? 'bg-muted/35' : 'bg-card hover:border-[#50aaa8]')
+            }
+          >
+            <div className="flex w-full items-center justify-between gap-2">
+              <span
+                aria-hidden="true"
+                className={
+                  'grid size-10 shrink-0 place-items-center rounded-xl text-xl dark:size-8 dark:bg-transparent ' +
+                  (locked ? 'text-muted-foreground' : earnedColors[index % earnedColors.length])
+                }
+              >
+                <FontAwesomeIcon icon={badgeIcon(badge.name)} />
+              </span>
+              {locked ? (
+                <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                  <LockKeyhole size={14} />
+                  Locked
                 </span>
-                <p className="font-semibold">{badge.name}</p>
-              </div>
-              <p className="text-s text-muted-foreground">{badge.description}</p>
-              <p className="text-s text-muted-foreground">
-                Earned {new Date(badge.earnedAt).toLocaleDateString()}
+              ) : (
+                badge.earnedAt && (
+                  <time
+                    className="text-right text-xs font-medium text-[#087578] dark:text-teal-300"
+                    dateTime={badge.earnedAt}
+                  >
+                    Earned {dateFormat.format(new Date(badge.earnedAt))}
+                  </time>
+                )
+              )}
+            </div>
+            <div>
+              <h3 className="text-base font-bold">{badge.name}</h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+                {locked ? badge.criteria : badge.description}
               </p>
-            </CardContent>
-          </Card>
-        </li>
-      ))}
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }
