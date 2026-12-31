@@ -220,6 +220,12 @@ export const PARENT_GROUPS: typeof STUDENT_GROUPS = [
       { label: 'Messages', to: ROUTES.MESSAGING, icon: MessagesSquare, color: 'text-pink-600' },
       { label: 'Find a tutor', to: ROUTES.STUDENT_FIND_TUTOR, icon: Search, color: 'text-sky-600' },
       { label: 'Library', to: ROUTES.LIBRARY, icon: Library, color: 'text-amber-600' },
+      {
+        label: 'Leaderboard',
+        to: ROUTES.STUDENT_LEADERBOARD,
+        icon: Trophy,
+        color: 'text-amber-600',
+      },
       { label: 'Challenges', to: ROUTES.STUDENT_CHALLENGES, icon: Zap, color: 'text-violet-600' },
       {
         label: 'Achievements',
