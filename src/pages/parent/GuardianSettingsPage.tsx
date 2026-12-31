@@ -1,3 +1,4 @@
+import '@/components/common/workspacePicker.css';
 import CardArtMotion from '@/components/common/CardArtMotion';
 import {
   HeartHandshake,
@@ -193,7 +194,7 @@ function ParentMode({ relationships }: { relationships: ParentStudentRelationshi
               </span>
               <select
                 aria-label="Filter student links"
-                className="absolute inset-0 size-full cursor-pointer opacity-0"
+                className="workspace-picker absolute inset-0 size-full cursor-pointer opacity-0"
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
               >

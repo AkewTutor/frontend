@@ -1,0 +1,94 @@
+/* Retain the platform keyboard and touch behavior, including on older browsers. */
+.workspace-picker {
+  cursor: pointer;
+  font-size: 0.875rem;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
+}
+.workspace-picker:not(:disabled):is(:hover, :focus-visible, :open) {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent);
+  outline: none;
+}
+.dark .workspace-picker {
+  color-scheme: dark;
+}
+@supports (appearance: base-select) {
+  .workspace-picker,
+  .workspace-picker::picker(select) {
+    appearance: base-select;
+  }
+  .workspace-picker {
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .workspace-picker::picker-icon {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin: 0 4px 4px 0;
+    border: solid var(--color-primary);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .workspace-picker:open::picker-icon {
+    transform: translateY(3px) rotate(225deg);
+  }
+  .workspace-picker::picker(select) {
+    margin-block: 6px;
+    width: anchor-size(width);
+    min-width: min(185px, 90vw);
+    max-height: min(320px, 45vh);
+    padding: 5px;
+    border: 1px solid var(--color-border);
+    border-radius: 15px;
+    background: var(--color-card);
+    color: var(--color-foreground);
+    box-shadow:
+      0 12px 34px #001f2926,
+      0 3px 6px #001f290d;
+    font: inherit;
+  }
+  .workspace-picker option {
+    padding: 10px 12px;
+    min-height: 44px;
+    border-radius: 10px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    gap: 8px;
+    line-height: 1.45;
+  }
+  .workspace-picker option:checked {
+    background: color-mix(in srgb, var(--color-primary) 12%, var(--color-card));
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+  .workspace-picker option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+  .workspace-picker option:is(:hover, :focus-visible) {
+    background: var(--color-muted);
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .workspace-picker:open::picker(select) {
+      animation: picker-show 0.16s ease-out;
+    }
+    @keyframes picker-show {
+      from {
+        opacity: 0;
+        transform: translateY(-3px);
+      }
+    }
+  }
+}

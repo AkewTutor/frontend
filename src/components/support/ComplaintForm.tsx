@@ -1,3 +1,4 @@
+import '@/components/common/workspacePicker.css';
 import { Send } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
@@ -53,7 +54,7 @@ function SessionPicker({ id, value, onChange }: PickerProps) {
       <Label htmlFor={id}>Related session</Label>
       <select
         id={id}
-        className={FIELD_CLASS}
+        className={'workspace-picker ' + FIELD_CLASS}
         value={value}
         disabled={isLoading || isError}
         onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
@@ -99,7 +100,7 @@ function PaymentPicker({ id, value, onChange, studentId }: PickerProps & { stude
       <Label htmlFor={id}>Related payment</Label>
       <select
         id={id}
-        className={FIELD_CLASS}
+        className={'workspace-picker ' + FIELD_CLASS}
         value={value}
         disabled={isLoading || isError || payments.length === 0}
         onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
@@ -130,7 +131,7 @@ function CohortPicker({ id, value, onChange }: PickerProps) {
       <Label htmlFor={id}>Related class</Label>
       <select
         id={id}
-        className={FIELD_CLASS}
+        className={'workspace-picker ' + FIELD_CLASS}
         value={value}
         disabled={isLoading || isError}
         onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
@@ -218,7 +219,7 @@ export default function ComplaintForm({ onSubmitted }: { onSubmitted?: () => voi
           required
           aria-invalid={categoryMissing || undefined}
           aria-describedby={categoryMissing ? `${uid}-category-error` : undefined}
-          className={FIELD_CLASS}
+          className={'workspace-picker ' + FIELD_CLASS}
           value={category}
           onChange={(e: ChangeEvent<HTMLSelectElement>) => {
             setCategory(e.target.value as ComplaintCategory | '');

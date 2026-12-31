@@ -1,3 +1,4 @@
+import '@/components/common/workspacePicker.css';
 import { ChevronDown, History, Inbox } from 'lucide-react';
 import SupportBanner from '@/components/support/SupportBanner';
 import { useState } from 'react';
@@ -107,7 +108,7 @@ export default function SubmitComplaintPage() {
             <h2 className="text-lg font-bold">History</h2>
             <select
               aria-label="Filter by status"
-              className="min-h-11 rounded-xl border bg-card px-3 text-sm font-medium"
+              className="workspace-picker min-h-11 rounded-xl border bg-card px-3 text-sm font-medium"
               value={status ?? ''}
               onChange={(e) =>
                 resetHistory((e.target.value || undefined) as ComplaintStatus | undefined)
