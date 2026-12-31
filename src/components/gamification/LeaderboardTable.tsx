@@ -1,54 +1,87 @@
-import { faRankingStar } from '@fortawesome/free-solid-svg-icons';
-
-import EmptyState from '@/components/common/EmptyState';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Medal, Users } from 'lucide-react';
 import type { LeaderboardEntry } from '@/types';
 
-// Privacy: renders displayName exactly as returned (first name + last initial). The props carry no
-// lastName field, so a full name can never be spliced in, even for a Parent viewing their own child.
+const medalColors = [
+  'text-amber-600 dark:text-amber-300',
+  'text-slate-500 dark:text-slate-300',
+  'text-orange-700 dark:text-orange-300',
+];
+
 export default function LeaderboardTable({
   rankings,
   callerRank,
+  parent = false,
 }: {
   rankings: LeaderboardEntry[];
   callerRank: number;
+  parent?: boolean;
 }) {
-  if (rankings.length === 0) {
-    return <EmptyState icon={faRankingStar} message="No rankings yet." />;
-  }
-
+  if (!rankings.length)
+    return (
+      <div role="status" className="flex flex-col items-center gap-3 pt-8 text-center">
+        <Users size={34} className="text-primary" />
+        <p className="text-lg font-bold">No rankings yet.</p>
+        <p className="text-sm text-muted-foreground">
+          Students appear here when they earn XP during this period.
+        </p>
+      </div>
+    );
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Rank</TableHead>
-          <TableHead>Name</TableHead>
-          <TableHead className="text-right">XP</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
+    <table
+      aria-label="Grade rankings"
+      className="w-full table-fixed text-left text-sm tabular-nums"
+    >
+      <thead className="bg-muted/70 text-xs text-muted-foreground">
+        <tr>
+          <th scope="col" className="w-16 py-4 text-center sm:w-24">
+            Rank
+          </th>
+          <th scope="col" className="px-2">
+            Name
+          </th>
+          <th scope="col" className="w-20 pr-4 text-right sm:w-32 sm:pr-7">
+            XP
+          </th>
+        </tr>
+      </thead>
+      <tbody className="divide-y">
         {rankings.map((entry) => {
-          const isCaller = entry.rank === callerRank;
+          const current = callerRank > 0 && entry.rank === callerRank;
+          const color = medalColors[entry.rank - 1];
           return (
-            <TableRow
+            <tr
               key={entry.rank}
-              aria-current={isCaller ? 'true' : undefined}
-              className={isCaller ? 'bg-accent font-semibold' : undefined}
+              aria-current={current ? 'true' : undefined}
+              className={
+                current
+                  ? 'bg-[#e2f5f2] shadow-[inset_4px_0_#087f83] dark:bg-[#194447]'
+                  : 'hover:bg-muted/40'
+              }
             >
-              <TableCell>{entry.rank}</TableCell>
-              <TableCell>{entry.displayName}</TableCell>
-              <TableCell className="text-right">{entry.xp}</TableCell>
-            </TableRow>
+              <td className="py-5">
+                <div className="flex items-center justify-center gap-1 font-semibold">
+                  {color && <Medal size={18} className={color} />} {entry.rank}
+                </div>
+              </td>
+              <td className="px-2 py-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold [overflow-wrap:anywhere]">
+                    {entry.displayName}
+                  </span>
+                  {current && (
+                    <span className="rounded-full bg-[#076d70] px-2 py-1 text-xs font-semibold text-white">
+                      {parent ? 'Selected student' : 'You'}
+                    </span>
+                  )}
+                </div>
+              </td>
+              <td className="pr-4 text-right font-bold [overflow-wrap:anywhere] sm:pr-7">
+                {entry.xp}
+              </td>
+            </tr>
           );
         })}
-      </TableBody>
-    </Table>
+      </tbody>
+    </table>
   );
 }

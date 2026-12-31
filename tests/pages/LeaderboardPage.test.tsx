@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -20,7 +21,11 @@ const rel = (id: string, studentId: string): ParentStudentRelationship => ({
   createdAt: '2026-01-05T10:00:00.000Z',
 });
 
-function setup(role: Role, relationships: ParentStudentRelationship[] = []) {
+function setup(
+  role: Role,
+  relationships: ParentStudentRelationship[] = [],
+  path = '/student/leaderboard'
+) {
   useAuthStore.setState({ user: { id: 'u1', email: 'a@b.co', phone: null, role } });
   mocks.board.mockImplementation((period: string) => ({
     data: {
@@ -36,7 +41,11 @@ function setup(role: Role, relationships: ParentStudentRelationship[] = []) {
     isError: false,
   }));
   mocks.rels.mockReturnValue({ data: { relationships }, isLoading: false, isError: false });
-  render(<LeaderboardPage />);
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <LeaderboardPage />
+    </MemoryRouter>
+  );
 }
 
 describe('LeaderboardPage', () => {
@@ -76,5 +85,55 @@ describe('LeaderboardPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Monthly' }));
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 's2' } });
     expect(mocks.board).toHaveBeenLastCalledWith('MONTHLY', 's2');
+  });
+  it('blocks revoked child links without requesting rankings', () => {
+    setup(
+      'PARENT',
+      [rel('r1', 's1'), { ...rel('r2', 's2'), status: 'REVOKED' }],
+      '/student/leaderboard?studentId=s2'
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('unavailable');
+    expect(mocks.board).not.toHaveBeenCalled();
+  });
+  it('keeps the linked child after a direct visit', () => {
+    setup('PARENT', [rel('r1', 's1'), rel('r2', 's2')], '/student/leaderboard?studentId=s2');
+    expect(mocks.board).toHaveBeenCalledWith('WEEKLY', 's2');
+    expect(screen.getByText('Selected student')).toBeInTheDocument();
+  });
+  it('offers the other period when no one is ranked', () => {
+    mocks.board.mockReturnValueOnce({ data: { grade: 5, rankings: [], callerRank: 0 } });
+    setup('STUDENT');
+    expect(screen.getByText('No rank yet')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('View monthly rankings'));
+    expect(mocks.board).toHaveBeenLastCalledWith('MONTHLY', undefined);
+  });
+  it('keeps server rank order for equal XP without highlighting an absent caller', () => {
+    mocks.board.mockReturnValueOnce({
+      data: {
+        grade: 5,
+        callerRank: 0,
+        rankings: [
+          { rank: 1, displayName: 'Zed T.', xp: 50 },
+          { rank: 2, displayName: 'Abe T.', xp: 50 },
+        ],
+      },
+    });
+    setup('STUDENT');
+    const rows = screen.getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('Zed T.');
+    expect(rows[2]).toHaveTextContent('Abe T.');
+    expect(screen.queryByText('You')).toBeNull();
+  });
+  it('hides stale data and offers retry on failure', () => {
+    const refetch = vi.fn();
+    mocks.board.mockReturnValueOnce({
+      isError: true,
+      data: { grade: 5, rankings: [], callerRank: 1 },
+      refetch,
+    });
+    setup('STUDENT');
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load');
+    fireEvent.click(screen.getByText('Try again'));
+    expect(refetch).toHaveBeenCalledOnce();
   });
 });
