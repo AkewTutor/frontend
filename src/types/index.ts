@@ -660,6 +660,7 @@ export type ActivityEventType =
   'BOOKING' | 'PAYMENT' | 'DISPUTE' | 'TUTOR_VERIFICATION' | 'REFUND' | 'PAYOUT';
 
 export interface ActivityEvent {
+  personName?: string;
   currentStatus?: string;
   subject?: string;
   category?: string;

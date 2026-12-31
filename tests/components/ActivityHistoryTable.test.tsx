@@ -146,6 +146,17 @@ describe('ActivityHistoryTable', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show all events' }));
     expect(screen.getByLabelText('Event type')).toHaveValue('');
   });
+  it('labels the reporter and lets an admin search by their displayed identity', () => {
+    const result = ok();
+    Object.assign(result.data.events[0], { personName: 'Hana M.' });
+    mocks.useActivityHistory.mockReturnValue(result);
+    render(
+      <MemoryRouter>
+        <ActivityHistoryTable search="hana" />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('Hana M.').parentElement).toHaveTextContent('Filed by Hana M.');
+  });
   it('shows the category and current status without exposing complaint text', () => {
     const result = ok();
     Object.assign(result.data.events[0], {

@@ -42,6 +42,12 @@ function readable(value: string) {
   return value[0] + value.slice(1).toLowerCase().replaceAll('_', ' ');
 }
 
+function personLabel(type: ActivityEventType) {
+  if (type === 'DISPUTE') return 'Filed by';
+  if (type === 'PAYMENT' || type === 'REFUND') return 'Student';
+  return 'Tutor';
+}
+
 function describeEvent(event: ActivityEvent) {
   if (event.category) return readable(event.category);
   if (event.subject) return event.subject;
@@ -87,6 +93,7 @@ export default function ActivityHistoryTable({
         category(row.eventType).label,
         describeEvent(row),
         row.summary,
+        row.personName,
         row.currentStatus?.replaceAll('_', ' '),
         row.relatedEntityId,
       ]
@@ -269,6 +276,12 @@ export default function ActivityHistoryTable({
                             ? 'Learning group created'
                             : ev.summary}
                       </span>
+                      {ev.personName && (
+                        <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                          {personLabel(ev.eventType)}{' '}
+                          <bdi className="font-semibold text-foreground">{ev.personName}</bdi>
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell data-label="Details">
                       {eventType ? (
