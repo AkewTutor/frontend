@@ -25,15 +25,15 @@ const SORT_OPTIONS = [
 export default function TutorPerformanceTable() {
   const [page, setPage] = useState(1);
   const [sortBy, setSortBy] = useState('uniqueStudentsTaught');
-  const { data, isLoading, isError } = useTutorPerformance({ page, limit: LIMIT, sortBy });
+  const { data, isLoading, isError, refetch } = useTutorPerformance({ page, limit: LIMIT, sortBy });
 
   const totalPages = data?.pagination?.totalPages ?? getTotalPages(data);
 
   return (
-    <section className="flex flex-col gap-space-sm">
+    <section className="report-panel space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-m font-semibold">Tutor performance</h2>
-        <label className="flex items-center gap-2 text-s">
+        <h2 className="text-lg font-bold">Tutor performance</h2>
+        <label className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-medium">
           Sort by
           <select
             value={sortBy}
@@ -41,7 +41,7 @@ export default function TutorPerformanceTable() {
               setSortBy(e.target.value);
               setPage(1);
             }}
-            className="rounded-m border border-input bg-white px-2 py-1"
+            className="workspace-picker min-h-11 rounded-xl border bg-card px-3"
           >
             {SORT_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
@@ -52,10 +52,17 @@ export default function TutorPerformanceTable() {
         </label>
       </div>
 
-      {isLoading && <p className="text-s text-muted-foreground">Loading tutors…</p>}
+      {isLoading && (
+        <p role="status" className="text-s text-muted-foreground">
+          Loading tutors…
+        </p>
+      )}
       {isError && (
         <p role="alert" className="text-s text-destructive">
-          Could not load tutor performance.
+          Could not load tutor performance.{' '}
+          <button className="min-h-11 px-2 text-primary underline" onClick={() => refetch()}>
+            Try again
+          </button>
         </p>
       )}
 
@@ -80,24 +87,32 @@ export default function TutorPerformanceTable() {
               <TableBody>
                 {data.tutors.map((t) => (
                   <TableRow key={t.tutorId}>
-                    <TableCell className="font-medium">{t.fullName}</TableCell>
-                    <TableCell>
+                    <TableCell data-label="Name" className="font-medium">
+                      {t.fullName}
+                    </TableCell>
+                    <TableCell data-label="Verification">
                       <StatusBadge status={t.verificationStatus} />
                     </TableCell>
-                    <TableCell>{t.uniqueStudentsTaught}</TableCell>
-                    <TableCell>{t.activeCohortCount}</TableCell>
-                    <TableCell>{t.completedSessionCount}</TableCell>
-                    <TableCell>{t.tutorCausedMissCount}</TableCell>
-                    <TableCell>{t.badgeCount}</TableCell>
-                    <TableCell>{t.complaintCount}</TableCell>
+                    <TableCell data-label="Students taught">{t.uniqueStudentsTaught}</TableCell>
+                    <TableCell data-label="Active cohorts">{t.activeCohortCount}</TableCell>
+                    <TableCell data-label="Completed sessions">{t.completedSessionCount}</TableCell>
+                    <TableCell data-label="Tutor-caused misses">{t.tutorCausedMissCount}</TableCell>
+                    <TableCell data-label="Badges">{t.badgeCount}</TableCell>
+                    <TableCell data-label="Complaints">{t.complaintCount}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </div>
 
-          <div className="flex items-center justify-between">
-            <Button variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <Button
+              variant="secondary"
+              size="sm"
+              className="min-h-11 rounded-xl border px-2 text-xs sm:px-4"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => p - 1)}
+            >
               Previous
             </Button>
             <span className="text-s">
@@ -105,6 +120,8 @@ export default function TutorPerformanceTable() {
             </span>
             <Button
               variant="secondary"
+              size="sm"
+              className="min-h-11 rounded-xl border px-2 text-xs sm:px-4"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
             >

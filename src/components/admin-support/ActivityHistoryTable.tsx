@@ -51,7 +51,7 @@ export default function ActivityHistoryTable() {
   const [dateRange, setDateRange] = useState<DateRange>('30d');
   const [eventType, setEventType] = useState<ActivityEventType | ''>('');
 
-  const { data, isLoading, isError } = useActivityHistory({
+  const { data, isLoading, isError, refetch } = useActivityHistory({
     page,
     limit: LIMIT,
     dateRange,
@@ -61,11 +61,11 @@ export default function ActivityHistoryTable() {
   const totalPages = getTotalPages(data);
 
   return (
-    <section className="flex flex-col gap-space-sm">
+    <section className="report-panel space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-m font-semibold">Activity history</h2>
+        <h2 className="text-lg font-bold">Activity history</h2>
         <div className="flex flex-wrap gap-3">
-          <label className="flex items-center gap-2 text-s">
+          <label className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-medium">
             Date range
             <select
               value={dateRange}
@@ -73,7 +73,7 @@ export default function ActivityHistoryTable() {
                 setDateRange(e.target.value as DateRange);
                 setPage(1);
               }}
-              className="rounded-m border border-input bg-white px-2 py-1"
+              className="workspace-picker min-h-11 rounded-xl border bg-card px-3"
             >
               {DATE_RANGES.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -82,7 +82,7 @@ export default function ActivityHistoryTable() {
               ))}
             </select>
           </label>
-          <label className="flex items-center gap-2 text-s">
+          <label className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-medium">
             Event type
             <select
               value={eventType}
@@ -90,7 +90,7 @@ export default function ActivityHistoryTable() {
                 setEventType(e.target.value as ActivityEventType | '');
                 setPage(1);
               }}
-              className="rounded-m border border-input bg-white px-2 py-1"
+              className="workspace-picker min-h-11 rounded-xl border bg-card px-3"
             >
               <option value="">All</option>
               {EVENT_TYPES.map((o) => (
@@ -103,10 +103,17 @@ export default function ActivityHistoryTable() {
         </div>
       </div>
 
-      {isLoading && <p className="text-s text-muted-foreground">Loading activity…</p>}
+      {isLoading && (
+        <p role="status" className="text-s text-muted-foreground">
+          Loading activity…
+        </p>
+      )}
       {isError && (
         <p role="alert" className="text-s text-destructive">
-          Could not load activity history.
+          Could not load activity history.{' '}
+          <button className="min-h-11 px-2 text-primary underline" onClick={() => refetch()}>
+            Try again
+          </button>
         </p>
       )}
 
@@ -129,12 +136,14 @@ export default function ActivityHistoryTable() {
                   const to = ENTITY_ROUTES[ev.relatedEntityType];
                   return (
                     <TableRow key={ev.id}>
-                      <TableCell>{new Date(ev.occurredAt).toLocaleString()}</TableCell>
-                      <TableCell>
+                      <TableCell data-label="Time">
+                        {new Date(ev.occurredAt).toLocaleString()}
+                      </TableCell>
+                      <TableCell data-label="Type">
                         <StatusBadge status={ev.eventType} />
                       </TableCell>
-                      <TableCell>{ev.summary}</TableCell>
-                      <TableCell>
+                      <TableCell data-label="Summary">{ev.summary}</TableCell>
+                      <TableCell data-label="Entity">
                         {to ? (
                           <Link to={to} className="text-primary underline">
                             View
@@ -148,8 +157,14 @@ export default function ActivityHistoryTable() {
             </Table>
           </div>
 
-          <div className="flex items-center justify-between">
-            <Button variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <Button
+              variant="secondary"
+              size="sm"
+              className="min-h-11 rounded-xl border px-2 text-xs sm:px-4"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => p - 1)}
+            >
               Previous
             </Button>
             <span className="text-s">
@@ -157,6 +172,8 @@ export default function ActivityHistoryTable() {
             </span>
             <Button
               variant="secondary"
+              size="sm"
+              className="min-h-11 rounded-xl border px-2 text-xs sm:px-4"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
             >
