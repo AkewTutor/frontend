@@ -1,4 +1,4 @@
-import { UserRound, ShieldCheck } from 'lucide-react';
+import { UserRound, ShieldCheck, Check, RotateCw } from 'lucide-react';
 import StatusBadge from '@/components/common/StatusBadge';
 import type { ParentStudentRelationship } from '@/types';
 
@@ -21,11 +21,12 @@ export default function GuardianInviteStatusCard({
   const title = parent
     ? r.studentName || 'Student'
     : r.relationshipType === 'OPTIONAL_GUARDIAN'
-      ? 'Optional guardian'
+      ? 'Guardian you invited'
       : 'Guardian';
+  const ActionIcon = onAccept ? Check : RotateCw;
   return (
     <div className="contents">
-      <div className="guardian-identity flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
         {parent && r.studentName ? (
           <span aria-hidden="true" className="guardian-avatar">
             {r.studentName
@@ -37,42 +38,43 @@ export default function GuardianInviteStatusCard({
               .toUpperCase()}
           </span>
         ) : (
-          <Icon className="shrink-0 text-primary" size={22} />
+          <Icon className="shrink-0 text-[var(--dashboard-link)] sm:mx-2" size={26} />
         )}
         <div className="min-w-0">
-          <p className="text-sm font-semibold [overflow-wrap:anywhere]">{title}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Link created{' '}
+          <p className="text-[15px] font-bold leading-snug [overflow-wrap:anywhere]">{title}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            <StatusBadge
+              status={r.status}
+              className={
+                'inline-flex gap-1.5 bg-transparent p-0 text-xs font-semibold before:size-1.5 before:rounded-full before:bg-current ' +
+                (r.status === 'ACTIVE'
+                  ? 'text-teal-700 dark:text-teal-300'
+                  : r.status === 'INVITED'
+                    ? 'text-amber-800 dark:text-amber-300'
+                    : 'text-muted-foreground')
+              }
+            />
+            <span aria-hidden="true">&middot;</span>
             <time dateTime={r.createdAt}>
+              <span className="sr-only">Created </span>
               {new Date(r.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}
             </time>
-          </p>
+          </div>
         </div>
       </div>
-      <StatusBadge
-        status={r.status}
-        className={
-          'guardian-state rounded-full px-3 py-1 text-xs ' +
-          (r.status === 'ACTIVE'
-            ? 'bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-200'
-            : r.status === 'INVITED'
-              ? 'bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
-              : 'bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200')
-        }
-      />
       {r.status === 'INVITED' && (onAccept || onResend) && (
         <button
           type="button"
           disabled={busy}
           className={
-            'min-h-11 rounded-xl px-4 text-sm font-semibold disabled:opacity-50 ' +
+            'guardian-response inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3.5 text-sm font-semibold disabled:opacity-50 motion-safe:transition-colors ' +
             (onAccept
               ? 'bg-[#087578] text-white hover:bg-[#00575b]'
-              : 'border text-primary hover:bg-muted')
+              : 'border text-[var(--dashboard-link)] hover:bg-muted')
           }
           onClick={onAccept ?? onResend}
         >
-          {onAccept ? 'Accept' : 'Resend'}
+          <ActionIcon size={16} aria-hidden="true" /> {onAccept ? 'Accept' : 'Resend'}
         </button>
       )}
     </div>

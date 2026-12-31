@@ -31,7 +31,7 @@ body:has(.student-workspace.dark)
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 20px 24px;
+  padding: 18px 0;
 }
 .guardian-avatar {
   display: grid;
@@ -56,35 +56,23 @@ body:has(.student-workspace.dark)
   background: #224850;
   color: #b9f7ec;
 }
-.guardian-identity {
-  flex: 1;
+
+.guardian-list {
+  container-type: inline-size;
 }
-.guardian-state {
-  margin-right: 12px;
-}
-@media (max-width: 639px) {
+@container (max-width: 450px) {
   .guardian-row {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 12px 6px;
-    padding: 16px;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 14px 0;
   }
-  .guardian-row .guardian-state {
-    margin: 0;
-    justify-self: end;
-  }
-  .guardian-row button {
-    grid-column: span 2;
-  }
-  .guardian-row:has(> button) .contents button {
-    grid-column: 1;
-  }
-  .guardian-row:has(.contents button) > button {
-    grid-column: 2;
+  .guardian-row .guardian-response {
+    order: 1;
+    flex-basis: 100%;
   }
   .guardian-avatar {
-    width: 34px;
-    height: 34px;
-    font-size: 13px;
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
   }
 }

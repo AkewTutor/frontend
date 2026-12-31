@@ -47,6 +47,11 @@ function setup(role: Role, relationships: ParentStudentRelationship[]) {
 
 beforeEach(() => vi.clearAllMocks());
 
+async function chooseRevoke() {
+  const trigger = screen.getByRole('button', { name: /More options for/ });
+  fireEvent.keyDown(trigger, { key: 'Enter' });
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Revoke link' }));
+}
 describe('GuardianSettingsPage', () => {
   it('parent mode lists a card per relationship and resends only INVITED', () => {
     setup('PARENT', [rel('r1', 'ACTIVE'), rel('r2', 'INVITED')]);
@@ -58,9 +63,9 @@ describe('GuardianSettingsPage', () => {
     expect(mocks.resend.mutate.mock.calls[0][0]).toBe('r2');
   });
 
-  it('revoke fires only after the dialog is confirmed', () => {
+  it('revoke fires only after the dialog is confirmed', async () => {
     setup('PARENT', [rel('r1', 'ACTIVE')]);
-    fireEvent.click(screen.getByRole('button', { name: 'Revoke' }));
+    await chooseRevoke();
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
     expect(mocks.revoke.mutate).not.toHaveBeenCalled();
 
@@ -71,12 +76,15 @@ describe('GuardianSettingsPage', () => {
   it('student mode shows the invite form, not revoke or resend', () => {
     setup('STUDENT', []);
     expect(screen.getByLabelText('Guardian email or phone')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Revoke' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /More options for/ })).toBeNull();
   });
 
   it('student mode shows an existing invite as status and warns before another', () => {
-    setup('STUDENT', [rel('r1', 'INVITED')]);
+    setup('STUDENT', [rel('r1', 'ACTIVE'), rel('r2', 'INVITED')]);
     expect(screen.getByText('Invited')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Guardian email or phone')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'New invite' }));
+    expect(screen.getByLabelText('Guardian email or phone')).toHaveFocus();
     expect(screen.getByText(/already have a guardian link/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Resend' })).toBeNull();
   });
@@ -102,10 +110,10 @@ describe('GuardianSettingsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Resend' }));
     expect(mocks.resend.mutate.mock.calls[0][0]).toBe('r1');
   });
-  it('identifies the selected student in confirmation and cancels without revoking', () => {
+  it('identifies the selected student in confirmation and cancels without revoking', async () => {
     setup('PARENT', [{ ...rel('r1', 'ACTIVE'), studentName: 'Sara T.' }]);
     expect(screen.getByText('Sara T.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Revoke' }));
+    await chooseRevoke();
     expect(screen.getByRole('alertdialog')).toHaveTextContent('Sara T.');
     fireEvent.click(screen.getByText('Cancel'));
     expect(mocks.revoke.mutate).not.toHaveBeenCalled();
@@ -113,7 +121,35 @@ describe('GuardianSettingsPage', () => {
   it('keeps revoked links read only', () => {
     setup('PARENT', [rel('r1', 'REVOKED')]);
     expect(screen.getByText('Revoked')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Revoke' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /More options for/ })).toBeNull();
+  });
+
+  it('hides unnecessary filters for matching statuses and selects the correct student', async () => {
+    setup('PARENT', [
+      { ...rel('r1', 'ACTIVE'), studentName: 'Alem' },
+      { ...rel('r2', 'ACTIVE'), studentName: 'Sara' },
+    ]);
+    expect(screen.queryByLabelText('Filter student links')).toBeNull();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'More options for Sara' }), {
+      key: 'Enter',
+    });
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Revoke link' }));
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Sara');
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm revoke' }));
+    expect(mocks.revoke.mutate.mock.calls[0][0]).toBe('r2');
+  });
+  it('lets students close a new invitation without sending and preserves the draft', () => {
+    setup('STUDENT', [rel('r1', 'INVITED', 'OPTIONAL_GUARDIAN')]);
+    fireEvent.click(screen.getByRole('button', { name: 'New invite' }));
+    expect(screen.getByText(/use resend below/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Guardian email or phone'), {
+      target: { value: 'guardian@example.test' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByLabelText('Guardian email or phone')).toBeNull();
+    expect(mocks.invite.mutate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'New invite' }));
+    expect(screen.getByLabelText('Guardian email or phone')).toHaveValue('guardian@example.test');
   });
   it('filters student links while retaining the correct invitation action', () => {
     setup('PARENT', [rel('r1', 'ACTIVE'), rel('r2', 'INVITED', 'OPTIONAL_GUARDIAN')]);
