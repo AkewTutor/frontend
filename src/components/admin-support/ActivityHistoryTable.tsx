@@ -46,7 +46,7 @@ const ENTITY_ROUTES: Record<string, string> = {
   Payout: ROUTES.ADMIN_PAYOUTS,
 };
 
-export default function ActivityHistoryTable() {
+export default function ActivityHistoryTable({ search = '' }: { search?: string }) {
   const [page, setPage] = useState(1);
   const [dateRange, setDateRange] = useState<DateRange>('30d');
   const [eventType, setEventType] = useState<ActivityEventType | ''>('');
@@ -60,8 +60,12 @@ export default function ActivityHistoryTable() {
 
   const totalPages = getTotalPages(data);
 
+  const rows =
+    data?.events.filter((row) =>
+      (row.summary + ' ' + row.eventType.replaceAll('_', ' ')).toLowerCase().includes(search)
+    ) ?? [];
   return (
-    <section className="report-panel space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
+    <section className="report-panel space-y-2 rounded-2xl border bg-card p-3 sm:px-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">Activity history</h2>
         <div className="flex flex-wrap gap-3">
@@ -73,7 +77,7 @@ export default function ActivityHistoryTable() {
                 setDateRange(e.target.value as DateRange);
                 setPage(1);
               }}
-              className="workspace-picker min-h-11 rounded-xl border bg-card px-3"
+              className="workspace-picker min-h-9 rounded-xl border bg-card px-3"
             >
               {DATE_RANGES.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -90,7 +94,7 @@ export default function ActivityHistoryTable() {
                 setEventType(e.target.value as ActivityEventType | '');
                 setPage(1);
               }}
-              className="workspace-picker min-h-11 rounded-xl border bg-card px-3"
+              className="workspace-picker min-h-9 rounded-xl border bg-card px-3"
             >
               <option value="">All</option>
               {EVENT_TYPES.map((o) => (
@@ -121,65 +125,76 @@ export default function ActivityHistoryTable() {
 
       {data && data.events.length > 0 && (
         <>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Time</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Summary</TableHead>
-                  <TableHead>Entity</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.events.map((ev) => {
-                  const to = ENTITY_ROUTES[ev.relatedEntityType];
-                  return (
-                    <TableRow key={ev.id}>
-                      <TableCell data-label="Time">
-                        {new Date(ev.occurredAt).toLocaleString()}
-                      </TableCell>
-                      <TableCell data-label="Type">
-                        <StatusBadge status={ev.eventType} />
-                      </TableCell>
-                      <TableCell data-label="Summary">{ev.summary}</TableCell>
-                      <TableCell data-label="Entity">
-                        {to ? (
-                          <Link to={to} className="text-primary underline">
-                            View
-                          </Link>
-                        ) : null}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
+          {rows.length === 0 ? (
+            <p role="status" className="py-4 text-sm text-muted-foreground">
+              No matching events on this page.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Time</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Summary</TableHead>
+                    <TableHead>Entity</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.map((ev) => {
+                    const to = ENTITY_ROUTES[ev.relatedEntityType];
+                    return (
+                      <TableRow key={ev.id}>
+                        <TableCell data-label="Time">
+                          {new Date(ev.occurredAt).toLocaleString()}
+                        </TableCell>
+                        <TableCell data-label="Type">
+                          <StatusBadge
+                            className="text-xs px-2 py-1 bg-muted text-primary"
+                            status={ev.eventType}
+                          />
+                        </TableCell>
+                        <TableCell data-label="Summary">{ev.summary}</TableCell>
+                        <TableCell data-label="Entity">
+                          {to ? (
+                            <Link to={to} className="text-primary underline">
+                              View
+                            </Link>
+                          ) : null}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          )}
 
-          <div className="flex flex-wrap items-center justify-between gap-1">
-            <Button
-              variant="secondary"
-              size="sm"
-              className="min-h-11 rounded-xl border px-2 text-xs sm:px-4"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
-            >
-              Previous
-            </Button>
-            <span className="text-s">
-              Page {page} of {totalPages}
-            </span>
-            <Button
-              variant="secondary"
-              size="sm"
-              className="min-h-11 rounded-xl border px-2 text-xs sm:px-4"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-            </Button>
-          </div>
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-1">
+              <Button
+                variant="secondary"
+                size="sm"
+                className="min-h-9 rounded-lg border px-2 text-xs sm:px-4"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => p - 1)}
+              >
+                Previous
+              </Button>
+              <span className="text-s">
+                Page {page} of {totalPages}
+              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="min-h-9 rounded-lg border px-2 text-xs sm:px-4"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          )}
         </>
       )}
     </section>

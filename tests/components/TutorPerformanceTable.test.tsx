@@ -79,12 +79,12 @@ describe('TutorPerformanceTable', () => {
     });
   });
 
-  it('disables Previous on the first page and Next on the last', () => {
+  it('hides pagination on a single page', () => {
     mocks.useTutorPerformance.mockReturnValue(ok(1));
     render(<TutorPerformanceTable />);
 
-    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Previous' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
   });
 
   it('shows an empty state when there are no tutors', () => {

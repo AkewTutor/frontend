@@ -1,24 +1,40 @@
+import { useState } from 'react';
 import '@/components/common/workspacePicker.css';
 import './reports.css';
 import CardArtMotion from '@/components/common/CardArtMotion';
-import { ChartColumn } from 'lucide-react';
+import { ChartColumn, Search } from 'lucide-react';
 import ActivityHistoryTable from '@/components/admin-support/ActivityHistoryTable';
 import PlatformStatsGrid from '@/components/admin-support/PlatformStatsGrid';
 import TutorPerformanceTable from '@/components/admin-support/TutorPerformanceTable';
 import { usePlatformHealth } from '@/hooks/useAdminReporting';
 
 export default function PlatformReportsPage() {
+  const [query, setQuery] = useState('');
+  const search = query.trim().toLowerCase();
   const { data: health, isLoading, isError, refetch } = usePlatformHealth();
 
   return (
-    <div className="reports mx-auto max-w-[1200px] space-y-5">
-      <h1 className="text-2xl font-extrabold sm:text-3xl">Platform reports</h1>
+    <div className="reports mx-auto max-w-[1200px] space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-extrabold sm:text-3xl">Platform reports</h1>
+        <label className="flex min-h-10 w-full items-center gap-2 rounded-xl border bg-card px-3 focus-within:ring-2 focus-within:ring-primary sm:w-80">
+          <Search size={17} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search tutors and activity on this page"
+            aria-label="Search tutors and activity on this page"
+            className="w-full min-w-0 bg-transparent text-sm outline-none"
+          />
+        </label>
+      </div>
 
       <section
         aria-label="Platform statistics"
-        className="relative isolate overflow-hidden rounded-2xl bg-linear-to-r from-[#003b46] to-[#087579] p-4 sm:p-6 text-white"
+        className="relative isolate overflow-hidden rounded-2xl bg-linear-to-r from-[#003b46] to-[#087579] p-3 sm:px-5 text-white"
       >
-        <div className="mb-5 flex min-h-16 items-center justify-between gap-3 pr-9">
+        <div className="mb-3 flex min-h-12 items-center justify-between gap-3 pr-9">
           <div>
             <h2 className="text-xl font-bold">Platform health</h2>
             <p className="mt-1 text-sm text-[#c0efeb]">Updates every minute</p>
@@ -26,7 +42,7 @@ export default function PlatformReportsPage() {
           <CardArtMotion top>
             <div
               aria-hidden="true"
-              className="relative mr-2 grid size-12 shrink-0 place-items-center rounded-full bg-white/10 sm:size-16"
+              className="relative mr-2 grid size-12 shrink-0 place-items-center rounded-full bg-white/10 sm:size-12"
             >
               <div className="card-orbit absolute -inset-2 rounded-full border border-dashed border-white/40">
                 <span className="absolute top-0 left-1/2 size-2 rounded-full bg-[#ff907c]" />
@@ -47,8 +63,8 @@ export default function PlatformReportsPage() {
         {health && <PlatformStatsGrid health={health} />}
       </section>
 
-      <TutorPerformanceTable />
-      <ActivityHistoryTable />
+      <TutorPerformanceTable search={search} />
+      <ActivityHistoryTable search={search} />
     </div>
   );
 }

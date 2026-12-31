@@ -2,17 +2,20 @@
   container-type: inline-size;
 }
 .report-panel th {
-  background: #edf6f5;
-  color: #21545b;
+  background: var(--color-muted);
+  color: var(--color-primary);
   font-size: 12px;
   white-space: normal;
   line-height: 1.4;
-  padding: 12px;
+  padding: 6px 9px;
+  height: 32px;
 }
 .report-panel td {
   white-space: normal;
   overflow-wrap: anywhere;
-  padding: 14px 12px;
+  padding: 7px 9px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 .report-panel td:first-child {
   font-weight: 600;
@@ -21,7 +24,7 @@
   font-weight: 600;
   text-underline-offset: 3px;
 }
-@container (max-width: 880px) {
+@container (max-width: 750px) {
   .report-panel thead {
     position: absolute;
     width: 1px;
@@ -36,8 +39,8 @@
   .report-panel tbody tr {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(124px, 100%), 1fr));
-    gap: 12px;
-    padding: 16px 0;
+    gap: 7px;
+    padding: 10px 0;
     border-top: 1px solid var(--color-border);
     border-bottom: 0;
   }
