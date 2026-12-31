@@ -1,3 +1,4 @@
+import CardArtMotion from '@/components/common/CardArtMotion';
 import { useState } from 'react';
 import { isAxiosError } from 'axios';
 import { ArrowRight, RefreshCw, Trophy, Zap } from 'lucide-react';
@@ -74,18 +75,24 @@ function Board({
             </p>
           )}
         </div>
-        <div
-          aria-hidden="true"
-          className="absolute right-[4%] grid aspect-square w-[28%] max-w-44 place-items-center rounded-full border border-white/15 bg-white/5 sm:right-[8%]"
-        >
-          <div className="absolute inset-[12%] rounded-full border border-dashed border-white/25" />
-          <Trophy
-            className="size-[56%] -rotate-6 fill-[#f8b545] text-[#ffdf8e] drop-shadow-[0_5px_0_#b9662f] motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-700"
-            strokeWidth={1.6}
-          />
-          <span className="absolute top-[6%] right-[10%] text-2xl text-[#ff9986]">✦</span>
-          <span className="absolute bottom-[18%] left-[8%] text-xl text-[#99efdc]">✦</span>
-        </div>
+        <CardArtMotion>
+          <div
+            aria-hidden="true"
+            className="absolute right-[4%] grid aspect-square w-[28%] max-w-44 place-items-center rounded-full border border-white/15 bg-white/5 sm:right-[8%]"
+          >
+            <div className="card-orbit absolute inset-[12%] rounded-full border border-dashed border-white/25" />
+            <Trophy
+              className="leaderboard-cup size-[56%] -rotate-6 fill-[#f8b545] text-[#ffdf8e] drop-shadow-[0_5px_0_#b9662f]"
+              strokeWidth={1.6}
+            />
+            <span className="card-spark absolute top-[6%] right-[10%] text-2xl text-[#ff9986]">
+              ✦
+            </span>
+            <span className="card-spark card-spark-late absolute bottom-[18%] left-[8%] text-xl text-[#99efdc]">
+              ✦
+            </span>
+          </div>
+        </CardArtMotion>
       </section>
       <section className="overflow-hidden rounded-2xl border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-5 sm:px-7">

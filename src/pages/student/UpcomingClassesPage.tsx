@@ -1,3 +1,4 @@
+import CardArtMotion from '@/components/common/CardArtMotion';
 import { studentPath } from '@/lib/studentPath';
 import { Fragment, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
@@ -27,16 +28,18 @@ function LearningWelcome({
   studentId?: string;
 }) {
   return (
-    <section className="relative overflow-hidden rounded-m bg-[#003B46] px-5 py-6 text-white shadow-card sm:px-8 sm:py-8">
-      <div
-        aria-hidden="true"
-        className="absolute -top-16 -right-10 size-48 rounded-full border border-white/10 sm:size-64"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute -top-8 -right-2 size-36 rounded-full border border-white/10 sm:size-48"
-      />
-      <div className="relative max-w-2xl">
+    <section className="relative overflow-hidden rounded-m [container-type:inline-size] bg-[#003B46] px-5 py-6 text-white shadow-card sm:px-8 sm:py-8">
+      <CardArtMotion top>
+        <div aria-hidden="true" className="learning-orbits pointer-events-none absolute inset-0">
+          <div className="card-orbit absolute -top-16 -right-10 size-48 rounded-full border border-white/10 sm:size-64">
+            <span className="absolute top-1/2 left-0 size-2 -translate-x-1/2 rounded-full bg-[#92e6db]/60" />
+          </div>
+          <div className="card-orbit-reverse absolute -top-8 -right-2 size-36 rounded-full border border-white/10 sm:size-48">
+            <span className="absolute bottom-0 left-1/2 size-1.5 translate-y-1/2 rounded-full bg-[#ff9b8b]/80" />
+          </div>
+        </div>
+      </CardArtMotion>
+      <div className="relative max-w-2xl pr-6 sm:pr-0">
         <p className="text-xs font-semibold tracking-[0.16em] text-white/70 uppercase">
           My learning
         </p>
@@ -116,7 +119,6 @@ function LearningLinks({ studentId }: { studentId?: string }) {
             <FontAwesomeIcon
               icon={faArrowRight}
               className="text-xs text-muted-foreground transition group-hover:translate-x-1 group-hover:text-[#087F83]"
-              aria-hidden="true"
             />
           </Link>
         ))}

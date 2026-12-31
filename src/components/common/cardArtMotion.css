@@ -1,0 +1,114 @@
+/* Keep orbit markers behind the copy faint when the learning card narrows. */
+@container (max-width: 740px) {
+  .learning-orbits {
+    mask-image: linear-gradient(to left, black 24px, rgb(0 0 0 / 0.2) 90px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-glints {
+    animation: card-glints 3.8s ease-in-out infinite alternate;
+  }
+  @keyframes card-glints {
+    from {
+      opacity: 0.4;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .card-art-motion[data-paused='true'] * {
+    animation-play-state: paused;
+  }
+
+  .card-orbit {
+    animation: card-orbit 26s linear infinite;
+  }
+  .card-orbit-reverse {
+    animation: card-orbit 38s linear reverse infinite;
+  }
+  .card-spark {
+    animation: card-spark 3.8s ease-in-out infinite;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .card-spark-late {
+    animation-delay: -1.6s;
+  }
+  .guardian-heart {
+    animation: guardian-beat 3.6s ease-in-out infinite;
+  }
+  .guardian-halo {
+    animation: guardian-ripple 3.6s ease-out infinite;
+  }
+  .leaderboard-cup {
+    animation: trophy-lift 5.2s ease-in-out infinite;
+    transform-origin: 50% 80%;
+  }
+
+  @keyframes card-orbit {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes card-spark {
+    0%,
+    100% {
+      transform: scale(0.78);
+      opacity: 0.64;
+    }
+    44% {
+      transform: scale(1.16);
+      opacity: 1;
+    }
+    68% {
+      transform: scale(0.91);
+      opacity: 0.85;
+    }
+  }
+  @keyframes guardian-beat {
+    0%,
+    38%,
+    100% {
+      transform: scale(1);
+    }
+    10% {
+      transform: scale(1.13) rotate(3deg);
+    }
+    18% {
+      transform: scale(0.98);
+    }
+    25% {
+      transform: scale(1.07);
+    }
+    70% {
+      transform: translateY(-5%) rotate(4deg);
+    }
+  }
+  @keyframes guardian-ripple {
+    0% {
+      transform: scale(0.78);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.55;
+    }
+    58%,
+    100% {
+      transform: scale(1.35);
+      opacity: 0;
+    }
+  }
+  @keyframes trophy-lift {
+    0%,
+    100% {
+      transform: translateY(3%) rotate(-3deg);
+    }
+    45% {
+      transform: translateY(-7%) rotate(9deg);
+    }
+    65% {
+      transform: translateY(-4%) rotate(5deg);
+    }
+  }
+}

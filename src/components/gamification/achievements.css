@@ -16,7 +16,7 @@
 }
 .achievement-medal {
   width: min(34%, 230px);
-  right: 2%;
+  right: max(2%, 25px);
   top: 50%;
   transform: translateY(-50%);
 }
@@ -30,7 +30,29 @@
 @media (prefers-reduced-motion: no-preference) {
   .achievement-ribbon {
     transform-origin: 120px 30px;
-    animation: medal-swing 850ms ease-out both;
+    animation:
+      medal-swing 850ms ease-out both,
+      medal-sway 5s 850ms ease-in-out infinite;
+  }
+  .achievement-ring {
+    animation: medal-orbit 24s linear infinite;
+  }
+  @keyframes medal-orbit {
+    to {
+      stroke-dashoffset: -495;
+    }
+  }
+  @keyframes medal-sway {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    25% {
+      transform: rotate(5deg);
+    }
+    75% {
+      transform: rotate(-5deg);
+    }
   }
   .achievement-fill {
     transform-origin: left;

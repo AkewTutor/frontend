@@ -1,3 +1,4 @@
+import CardArtMotion from '@/components/common/CardArtMotion';
 import {
   HeartHandshake,
   Ellipsis,
@@ -64,13 +65,20 @@ export default function GuardianSettingsPage() {
               : 'Manage student links, review invitations and see who is connected to your account.'}
           </p>
         </div>
-        <div
-          aria-hidden="true"
-          className="relative mr-1 grid size-16 shrink-0 place-items-center rounded-full border border-white/25 bg-white/10 sm:mr-8 sm:size-24"
-        >
-          <div className="absolute -inset-4 rounded-full border border-dashed border-white/25" />
-          <HeartHandshake className="size-3/5 -rotate-6 text-[#ffad96] motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-700" />
-        </div>
+        <CardArtMotion>
+          <div
+            aria-hidden="true"
+            className="relative mr-1 grid size-16 shrink-0 place-items-center rounded-full border border-white/25 bg-white/10 sm:mr-8 sm:size-24"
+          >
+            <div className="guardian-halo absolute inset-0 rounded-full border border-[#99efdc] opacity-0" />
+            <div className="card-orbit absolute -inset-4 rounded-full border border-dashed border-white/25">
+              <span className="absolute left-1/2 top-0 size-2 -translate-y-1/2 rounded-full bg-[#99efdc]" />
+              <span className="absolute left-1/2 bottom-0 size-1.5 translate-y-1/2 rounded-full bg-[#ffad96]" />
+            </div>
+
+            <HeartHandshake className="guardian-heart size-3/5 -rotate-6 text-[#ffad96]" />
+          </div>
+        </CardArtMotion>
       </section>
       {isLoading ? (
         <div role="status" className="h-36 rounded-2xl bg-muted motion-safe:animate-pulse">
