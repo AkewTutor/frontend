@@ -45,7 +45,7 @@ export default function PlatformReportsPage() {
       {activity ? (
         <ActivityHistoryTable search={search} clearSearch={() => setQuery('')} />
       ) : (
-        <TutorPerformanceTable search={search} />
+        <TutorPerformanceTable search={search} clearSearch={() => setQuery('')} />
       )}
     </div>
   );

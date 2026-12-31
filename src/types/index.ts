@@ -700,7 +700,15 @@ export interface TutorPerformanceRow {
   createdAt: string;
 }
 
+export type TutorGroupBand = 'none' | 'one' | 'multiple';
 export interface TutorPerformancePage {
+  summary?: {
+    byGroups: Record<TutorGroupBand, number>;
+    activeGroups: number;
+    completedSessions: number;
+    tutorMisses: number;
+    badges: number;
+  };
   tutors: TutorPerformanceRow[];
   page: number;
   limit: number;

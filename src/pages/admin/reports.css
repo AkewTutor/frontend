@@ -141,3 +141,104 @@
 .activity-records :is([data-state='UNDER_REVIEW'], [data-state='OPEN'], [data-state='PENDING']) {
   background: color-mix(in srgb, #e9a839 16%, transparent);
 }
+
+.tutor-summary > div {
+  padding: 0.65rem 0;
+}
+.tutor-summary > div:nth-child(even) {
+  border-left: 1px solid #fff3;
+  padding-left: clamp(0.55rem, 5cqw, 1.25rem);
+}
+.tutor-summary > div:nth-child(n + 3) {
+  border-top: 1px solid #fff3;
+}
+.tutor-report {
+  container-type: inline-size;
+}
+.tutor-list {
+  table-layout: fixed;
+}
+.tutor-list :is(th, td) {
+  text-align: center;
+  white-space: normal;
+  padding: 0.75rem 0.5rem;
+  line-height: 1.35;
+}
+.tutor-list :is(th, td):first-child {
+  text-align: left;
+  width: 23%;
+}
+.tutor-list th {
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--color-muted);
+}
+.tutor-list th:first-child {
+  padding-left: 0.75rem;
+  border-radius: 0.65rem 0 0 0.65rem;
+}
+.tutor-list th:last-child {
+  border-radius: 0 0.65rem 0.65rem 0;
+}
+.tutor-list :is([aria-sort], [data-sorted='true']) {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+}
+.tutor-avatar {
+  color: var(--color-primary);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.tutor-list tbody tr:nth-child(3n + 2) .tutor-avatar {
+  color: #9574dc;
+}
+.tutor-list tbody tr:nth-child(3n) .tutor-avatar {
+  color: #df7358;
+}
+.metric-label {
+  display: none;
+}
+@container (max-width:810px) {
+  .tutor-list thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .tutor-list,
+  .tutor-list tbody {
+    display: block;
+  }
+  .tutor-list tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+    padding: 0.85rem 0;
+  }
+  .tutor-list td:first-child {
+    grid-column: 1/-1;
+    width: 100%;
+    padding: 0 0 0.3rem;
+  }
+  .tutor-list td:not(:first-child) {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.15rem;
+    padding: 0.45rem;
+    border-radius: 0.5rem;
+    text-align: left;
+    font-size: 16px;
+  }
+  .metric-label {
+    display: block;
+    font-size: 12px;
+    color: var(--color-muted-foreground);
+  }
+}
+@container (max-width:308px) {
+  .tutor-list tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

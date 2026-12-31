@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 
 import { QUERY_KEYS } from '@/constants';
 import api from '@/lib/axios';
@@ -7,6 +7,7 @@ import type {
   ActivityHistoryPage,
   PlatformHealth,
   TutorPerformancePage,
+  TutorGroupBand,
 } from '@/types';
 
 // GET /admin/reports/platform-health (UC-90/91). Polled every 60s.
@@ -24,9 +25,11 @@ export function useTutorPerformance(params: {
   limit?: number;
   sortBy?: string;
   verificationStatus?: string;
+  groups?: TutorGroupBand;
 }) {
   return useQuery({
     queryKey: [QUERY_KEYS.TUTOR_PERFORMANCE, params],
+    placeholderData: keepPreviousData,
     queryFn: () =>
       api
         .get<TutorPerformancePage>('/admin/reports/tutor-performance', { params })
