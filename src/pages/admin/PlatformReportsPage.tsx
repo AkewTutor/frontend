@@ -9,6 +9,7 @@ import TutorPerformanceTable from '@/components/admin-support/TutorPerformanceTa
 import { usePlatformHealth } from '@/hooks/useAdminReporting';
 
 export default function PlatformReportsPage() {
+  const [activity, setActivity] = useState(false);
   const [query, setQuery] = useState('');
   const search = query.trim().toLowerCase();
   const { data: health, isLoading, isError, refetch } = usePlatformHealth();
@@ -23,8 +24,8 @@ export default function PlatformReportsPage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search tutors and activity on this page"
-            aria-label="Search tutors and activity on this page"
+            placeholder="Search this report page"
+            aria-label="Search this report page"
             className="w-full min-w-0 bg-transparent text-sm outline-none"
           />
         </label>
@@ -32,7 +33,7 @@ export default function PlatformReportsPage() {
 
       <section
         aria-label="Platform statistics"
-        className="relative isolate overflow-hidden rounded-2xl bg-linear-to-r from-[#003b46] to-[#087579] p-3 sm:px-5 text-white"
+        className="relative isolate overflow-hidden rounded-2xl bg-linear-to-r from-[#003b46] to-[#087579] p-5 sm:px-6 text-white"
       >
         <div className="mb-3 flex min-h-12 items-center justify-between gap-3 pr-9">
           <div>
@@ -63,8 +64,32 @@ export default function PlatformReportsPage() {
         {health && <PlatformStatsGrid health={health} />}
       </section>
 
-      <TutorPerformanceTable search={search} />
-      <ActivityHistoryTable search={search} />
+      <div
+        role="group"
+        aria-label="Report view"
+        className="flex w-fit gap-1 rounded-xl border bg-card p-1"
+      >
+        {['Tutors', 'Activity'].map((label, i) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={activity === (i === 1)}
+            onClick={() => {
+              setActivity(i === 1);
+              setQuery('');
+            }}
+            className="min-h-10 rounded-lg px-5 text-sm font-semibold text-muted-foreground hover:bg-muted aria-pressed:bg-[#087578] aria-pressed:text-white"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div hidden={activity}>
+        <TutorPerformanceTable search={search} />
+      </div>
+      <div hidden={!activity}>
+        <ActivityHistoryTable search={search} />
+      </div>
     </div>
   );
 }

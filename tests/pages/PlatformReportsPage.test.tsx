@@ -63,6 +63,9 @@ describe('PlatformReportsPage', () => {
 
     const stats = screen.getByText('Open disputes');
     const tutors = screen.getByRole('heading', { name: 'Tutor performance' });
+    expect(screen.queryByRole('heading', { name: 'Activity history' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Activity' }));
+    expect(tutors).not.toBeVisible();
     const activity = screen.getByRole('heading', { name: 'Activity history' });
 
     expect(stats.compareDocumentPosition(tutors) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

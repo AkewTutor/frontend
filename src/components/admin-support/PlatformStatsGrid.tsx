@@ -12,20 +12,31 @@ export default function PlatformStatsGrid({ health }: PlatformStatsGridProps) {
     { label: 'Pending payout batches', value: health.pendingPayoutBatches },
   ];
 
+  const peak = Math.max(1, ...stats.map((stat) => stat.value));
+  const colors = ['#ff9885', '#ffc779', '#a9edf0', '#bfb5ff'];
   return (
-    <div className="flex flex-col gap-2">
-      <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-        {stats.map(({ label, value }) => (
+    <div>
+      <ul className="grid gap-2">
+        {stats.map(({ label, value }, index) => (
           <li
             key={label}
-            className="flex flex-col-reverse justify-end gap-1 rounded-xl border border-white/15 bg-white/10 px-3 py-2 sm:flex-row sm:items-center sm:justify-between"
+            className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[15rem_1fr_3rem]"
           >
-            <p className="text-xs text-[#def7f5]">{label}</p>
-            <p className="text-xl font-bold tabular-nums">{value}</p>
+            <span className="text-xs sm:text-sm">{label}</span>
+            <span
+              className="col-span-2 row-start-2 h-2 overflow-hidden rounded-full bg-white/15 sm:col-span-1 sm:col-start-2 sm:row-start-1"
+              aria-hidden="true"
+            >
+              <span
+                className="block h-full rounded-full motion-safe:transition-[width] motion-safe:duration-700"
+                style={{ width: (100 * value) / peak + '%', backgroundColor: colors[index] }}
+              />
+            </span>
+            <strong className="text-right text-sm tabular-nums">{value}</strong>
           </li>
         ))}
       </ul>
-      <p className="text-xs text-[#def7f5]">
+      <p className="mt-3 text-xs text-[#c0efeb]">
         Last updated {new Date(health.generatedAt).toLocaleString()}
       </p>
     </div>

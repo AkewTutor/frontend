@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import EmptyState from '@/components/common/EmptyState';
-import StatusBadge from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { totalPages as getTotalPages } from '@/lib/totalPages';
 import {
@@ -83,38 +82,42 @@ export default function TutorPerformanceTable({ search = '' }: { search?: string
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Verification</TableHead>
+                    <TableHead>Tutor</TableHead>
+
                     <TableHead>Students taught</TableHead>
-                    <TableHead>Active cohorts</TableHead>
+
                     <TableHead>Completed sessions</TableHead>
-                    <TableHead>Tutor-caused misses</TableHead>
-                    <TableHead>Badges</TableHead>
                     <TableHead>Complaints</TableHead>
+                    <TableHead>Details</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rows.map((t) => (
                     <TableRow key={t.tutorId}>
                       <TableCell data-label="Name" className="font-medium">
-                        {t.fullName}
-                      </TableCell>
-                      <TableCell data-label="Verification">
-                        <StatusBadge
-                          className="text-xs px-2 py-1 bg-muted text-primary"
-                          status={t.verificationStatus}
-                        />
+                        <span className="block font-semibold">{t.fullName}</span>
+                        <span className="text-xs font-normal text-muted-foreground">
+                          {t.verificationStatus.charAt(0) +
+                            t.verificationStatus.slice(1).toLowerCase().replaceAll('_', ' ')}
+                        </span>
                       </TableCell>
                       <TableCell data-label="Students taught">{t.uniqueStudentsTaught}</TableCell>
-                      <TableCell data-label="Active cohorts">{t.activeCohortCount}</TableCell>
                       <TableCell data-label="Completed sessions">
                         {t.completedSessionCount}
                       </TableCell>
-                      <TableCell data-label="Tutor-caused misses">
-                        {t.tutorCausedMissCount}
-                      </TableCell>
-                      <TableCell data-label="Badges">{t.badgeCount}</TableCell>
                       <TableCell data-label="Complaints">{t.complaintCount}</TableCell>
+                      <TableCell data-label="Details">
+                        <details>
+                          <summary className="cursor-pointer font-semibold text-primary">
+                            More
+                          </summary>
+                          <div className="mt-2 space-y-1 text-xs">
+                            <div>Active cohorts: {t.activeCohortCount}</div>
+                            <div>Tutor-caused misses: {t.tutorCausedMissCount}</div>
+                            <div>Badges: {t.badgeCount}</div>
+                          </div>
+                        </details>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

@@ -62,10 +62,23 @@
   text-decoration: underline;
 }
 
-@media(min-width:48rem){
-.admin-workspace main {padding-left:16rem}
-.admin-workspace header > div:first-child > div:first-child {width:16rem}
+@media (min-width: 900px) {
+  .admin-workspace main {
+    padding-left: 16rem;
+  }
+  .admin-workspace header > div:first-child > div:first-child {
+    width: 16rem;
+  }
 }
-.admin-workspace nav[aria-label="Admin navigation"] {width:16rem}
-.admin-workspace nav[aria-label="Admin navigation"] a {font-size: .8125rem;gap:.625rem;line-height:1.35;padding-block:.4rem}
-.admin-workspace nav[aria-label="Admin navigation"] svg {flex-shrink:0}
+.admin-workspace nav[aria-label='Admin navigation'] {
+  width: 16rem;
+}
+.admin-workspace nav[aria-label='Admin navigation'] a {
+  font-size: 0.8125rem;
+  gap: 0.625rem;
+  line-height: 1.35;
+  padding-block: 0.4rem;
+}
+.admin-workspace nav[aria-label='Admin navigation'] svg {
+  flex-shrink: 0;
+}
