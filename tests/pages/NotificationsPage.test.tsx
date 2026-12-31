@@ -114,3 +114,55 @@ describe('NotificationsPage', () => {
     expect(useMyNotificationsMock).toHaveBeenLastCalledWith(false, 1);
   });
 });
+
+it('returns to a valid unread page when its last item disappears', () => {
+  mockResult([makeNotification('n1')], 21);
+  const view = render(<NotificationsPage />);
+  fireEvent.click(screen.getByLabelText('Unread only'));
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  expect(useMyNotificationsMock).toHaveBeenLastCalledWith(true, 2);
+  mockResult([], 20);
+  view.rerender(<NotificationsPage />);
+  expect(useMyNotificationsMock).toHaveBeenLastCalledWith(true, 1);
+});
+
+it('distinguishes a cleared unread filter from an empty account', () => {
+  mockResult([]);
+  render(<NotificationsPage />);
+  fireEvent.click(screen.getByLabelText('Unread only'));
+  expect(screen.getByRole('status')).toHaveTextContent('No unread notifications');
+  fireEvent.click(screen.getByText('Show all notifications'));
+  expect(screen.getByRole('status')).toHaveTextContent('You have no notifications.');
+});
+
+it('offers retry instead of showing a failed read as empty', () => {
+  const refetch = vi.fn();
+  useMyNotificationsMock.mockReturnValue({ isError: true, refetch });
+  render(<NotificationsPage />);
+  fireEvent.click(screen.getByText('Try again'));
+  expect(refetch).toHaveBeenCalledOnce();
+  expect(screen.queryByText('You have no notifications.')).toBeNull();
+});
+
+it('groups by local day, keeps full announcement text and marks a linked item without navigating', () => {
+  const first = {
+    ...makeNotification('first'),
+    payload: { title: 'Schedule changed', link: '/student/upcoming-classes' },
+  };
+  const other = {
+    ...makeNotification('other'),
+    createdAt: '2026-10-02T12:00:00Z',
+    payload: { title: 'Announcement', body: 'Bring notes.' },
+  };
+  mockResult([first, other]);
+  render(
+    <MemoryRouter>
+      <NotificationsPage />
+    </MemoryRouter>
+  );
+  expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2);
+  expect(screen.getByText('Bring notes.')).toBeVisible();
+  fireEvent.click(screen.getAllByRole('button', { name: 'Mark read' })[0]);
+  expect(mutate).toHaveBeenCalledWith('first');
+  expect(screen.getByRole('link')).toHaveAttribute('href', '/student/upcoming-classes');
+});

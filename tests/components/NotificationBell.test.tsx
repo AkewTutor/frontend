@@ -110,3 +110,47 @@ describe('NotificationBell', () => {
     expect(screen.queryByRole('menu')).toBeNull();
   });
 });
+
+it('limits the preview to five and keeps the full list reachable', () => {
+  mockData(
+    6,
+    Array.from({ length: 6 }, (_, i) => makeNotification('n' + i, 'NEW_MESSAGE'))
+  );
+  renderBell();
+  fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+  expect(screen.getAllByRole('menuitem', { name: /new message/i })).toHaveLength(5);
+  expect(screen.getByText('View all')).toHaveAttribute('href', '/notifications');
+});
+
+it('returns keyboard focus to the bell when dismissed', () => {
+  mockData(1);
+  renderBell();
+  const bell = screen.getByRole('button', { name: 'Notifications' });
+  fireEvent.click(bell);
+  screen.getByRole('menuitem', { name: /new message/i }).focus();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(bell).toHaveFocus();
+});
+
+it('shows an error and retries instead of claiming there are no unread items', () => {
+  const refetch = vi.fn();
+  useMyNotificationsMock.mockReturnValue({ isError: true, refetch });
+  renderBell();
+  fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+  expect(screen.queryByText('No unread notifications')).toBeNull();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Try again' }));
+  expect(refetch).toHaveBeenCalledOnce();
+});
+
+it('keeps the existing destination for class notifications', () => {
+  mockData(1, [
+    {
+      ...makeNotification('n1', 'CLASS_REMINDER'),
+      payload: { link: '/student/upcoming-classes?attendance=session-1' },
+    },
+  ]);
+  renderBell();
+  fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: /class reminder/i }));
+  expect(navigate).toHaveBeenCalledWith('/student/upcoming-classes?attendance=session-1');
+});
