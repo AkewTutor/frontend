@@ -67,9 +67,12 @@ describe('SupportContactPage', () => {
     const { container } = renderPage();
 
     expect(container.querySelector('form')).toBeNull();
-    expect(container.querySelector('button')).toBeNull();
+    expect(container.querySelector('button[type=submit]')).toBeNull();
     expect(container.querySelector('input[type="submit"]')).toBeNull();
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Pause card animation' })).toHaveAttribute(
+      'type',
+      'button'
+    );
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 

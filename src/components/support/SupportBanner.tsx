@@ -1,3 +1,4 @@
+import CardArtMotion from '@/components/common/CardArtMotion';
 import { Headset, MessageSquareText, ShieldCheck } from 'lucide-react';
 import './supportBanner.css';
 
@@ -15,19 +16,21 @@ export default function SupportBanner({ complaints = false }: { complaints?: boo
             : 'Call the AKEW Tutor team or send a message on Telegram.'}
         </p>
       </div>
-      <div
-        aria-hidden="true"
-        className="support-art relative mr-1 grid size-16 shrink-0 place-items-center rounded-full border border-white/25 bg-white/10 sm:mr-10 sm:size-24"
-      >
-        <div className="support-ring absolute -inset-4 rounded-full border border-dashed border-white/30">
-          <span className="absolute left-[12%] top-[12%] size-2 rounded-full bg-[#91e5d4]" />
-          <span className="absolute bottom-0 left-1/2 size-1.5 rounded-full bg-[#ffad96]" />
+      <CardArtMotion>
+        <div
+          aria-hidden="true"
+          className="support-art relative mr-3 grid size-16 shrink-0 place-items-center rounded-full border border-white/25 bg-white/10 sm:mr-10 sm:size-24"
+        >
+          <div className="card-orbit absolute -inset-4 rounded-full border border-dashed border-white/30">
+            <span className="absolute left-[12%] top-[12%] size-2 rounded-full bg-[#91e5d4]" />
+            <span className="absolute bottom-0 left-1/2 size-1.5 rounded-full bg-[#ffad96]" />
+          </div>
+          <Icon className="size-[58%] text-[#d1fff6]" strokeWidth={1.8} />
+          <div className="support-bubble absolute -right-1 -bottom-1 grid size-[42%] rotate-12 place-items-center rounded-[30%] bg-[#ff907c] text-[#003b46] shadow-md">
+            <MessageSquareText className="size-[60%]" />
+          </div>
         </div>
-        <Icon className="size-[58%] text-[#d1fff6]" strokeWidth={1.8} />
-        <div className="support-bubble absolute -right-1 -bottom-1 grid size-[42%] rotate-12 place-items-center rounded-[30%] bg-[#ff907c] text-[#003b46] shadow-md">
-          <MessageSquareText className="size-[60%]" />
-        </div>
-      </div>
+      </CardArtMotion>
     </div>
   );
 }

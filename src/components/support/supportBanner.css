@@ -2,10 +2,10 @@
   .support-bubble {
     animation:
       support-pop 700ms 200ms both,
-      support-nod 1.5s 900ms ease-in-out 2;
+      support-nod 3s 900ms ease-in-out infinite;
   }
-  .support-ring {
-    animation: support-turn 4s ease-out;
+  .support-art > svg {
+    animation: support-float 4.8s ease-in-out infinite;
   }
   @keyframes support-pop {
     0% {
@@ -20,9 +20,9 @@
       opacity: 1;
     }
   }
-  @keyframes support-turn {
-    from {
-      transform: rotate(-110deg);
+  @keyframes support-float {
+    50% {
+      transform: translateY(-3px) rotate(-6deg);
     }
   }
   @keyframes support-nod {
