@@ -102,4 +102,17 @@ describe('GuardianSettingsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Resend' }));
     expect(mocks.resend.mutate.mock.calls[0][0]).toBe('r1');
   });
+  it('identifies the selected student in confirmation and cancels without revoking', () => {
+    setup('PARENT', [{ ...rel('r1', 'ACTIVE'), studentName: 'Sara T.' }]);
+    expect(screen.getByText('Sara T.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Revoke' }));
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Sara T.');
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(mocks.revoke.mutate).not.toHaveBeenCalled();
+  });
+  it('keeps revoked links read only', () => {
+    setup('PARENT', [rel('r1', 'REVOKED')]);
+    expect(screen.getByText('Revoked')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Revoke' })).toBeNull();
+  });
 });

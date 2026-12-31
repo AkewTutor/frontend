@@ -1,0 +1,28 @@
+/* The confirmation is portalled outside the workspace theme. */
+.guardian-confirm [data-slot='alert-dialog-action'] {
+  background: #b23d30;
+  border-color: #b23d30;
+  color: white;
+}
+.guardian-confirm button {
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 10px 16px;
+}
+body:has(.student-workspace.dark) .guardian-confirm {
+  background: #152b33;
+  color: #edf9fb;
+  border-color: #2d4851;
+}
+body:has(.student-workspace.dark)
+  .guardian-confirm
+  :is(
+    [data-slot='alert-dialog-footer'],
+    [data-slot='alert-dialog-cancel'],
+    [data-slot='alert-dialog-description'],
+    [data-slot='alert-dialog-title']
+  ) {
+  background: transparent;
+  color: inherit;
+  overflow-wrap: anywhere;
+}

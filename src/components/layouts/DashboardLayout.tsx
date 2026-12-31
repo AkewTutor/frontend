@@ -30,6 +30,8 @@ export default function DashboardLayout() {
     workspace &&
     (pathname === ROUTES.NOTIFICATIONS ||
       pathname === ROUTES.STUDENT_ACHIEVEMENTS ||
+      pathname === ROUTES.STUDENT_GUARDIAN_INVITE ||
+      pathname === ROUTES.PARENT_GUARDIAN_SETTINGS ||
       pathname === ROUTES.STUDENT_LEADERBOARD ||
       pathname === ROUTES.STUDENT_CHALLENGES ||
       pathname === ROUTES.TUTOR_ACHIEVEMENTS ||
