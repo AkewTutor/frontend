@@ -1,6 +1,7 @@
-import SidebarNav, { type SidebarProps } from '@/components/common/SidebarNav';
-import { PARENT_NAV } from '@/components/common/navItems';
+import type { SidebarProps } from './SidebarNav';
+import { WorkspaceSidebar } from './StudentSidebar';
+import { PARENT_GROUPS } from './navItems';
 
 export default function ParentSidebar(props: SidebarProps) {
-  return <SidebarNav items={PARENT_NAV} label="Parent navigation" {...props} />;
+  return <WorkspaceSidebar parent groups={PARENT_GROUPS} label="Parent navigation" {...props} />;
 }

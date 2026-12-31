@@ -17,26 +17,29 @@ interface AppHeaderProps {
 export default function AppHeader({ menuOpen, onMenuClick, night, toggleTheme }: AppHeaderProps) {
   const { user, logout } = useAuth();
 
-  const student = user?.role === 'STUDENT';
+  const parent = user?.role === 'PARENT';
+  const tutor = user?.role === 'TUTOR';
+  const workspace = parent || tutor || user?.role === 'STUDENT';
+  const role = parent ? 'Parent' : tutor ? 'Tutor' : 'Student';
   return (
     <header
       className={
         'fixed inset-x-0 top-0 z-40 h-16 ' +
-        (student
+        (workspace
           ? 'border-b border-border bg-card text-foreground'
           : 'bg-primary text-white shadow-header')
       }
     >
       <div
         className={
-          student
+          workspace
             ? 'flex h-full items-center px-1 sm:gap-2 sm:px-4 md:pl-0 md:pr-6'
             : 'flex h-full items-center justify-between px-4 md:px-6'
         }
       >
         <div
           className={
-            student
+            workspace
               ? 'flex items-center gap-1 md:mr-5 md:h-full md:w-56 md:border-r md:pl-7'
               : 'flex items-center gap-3'
           }
@@ -51,7 +54,7 @@ export default function AppHeader({ menuOpen, onMenuClick, night, toggleTheme }:
             <FontAwesomeIcon icon={faBars} />
           </button>
           <Link to={ROUTES.LANDING} className="flex items-center gap-2">
-            {student ? (
+            {workspace ? (
               <span className="student-logo text-2xl sm:text-3xl font-extrabold tracking-tight text-[#003B46] dark:text-white">
                 akew<span className="text-[#ff8875]">.</span>
               </span>
@@ -68,17 +71,26 @@ export default function AppHeader({ menuOpen, onMenuClick, night, toggleTheme }:
           </Link>
         </div>
 
-        {student && <StudentTools night={night} toggleTheme={toggleTheme} />}
-        <div className={student ? 'flex items-center sm:gap-3' : 'flex items-center gap-4'}>
-          <NotificationBell student={student} />
-          {student && user ? (
-            <Link to={ROUTES.STUDENT_PROFILE} className="hidden items-center gap-2 sm:flex">
+        {workspace && <StudentTools role={role} night={night} toggleTheme={toggleTheme} />}
+        <div className={workspace ? 'flex items-center sm:gap-3' : 'flex items-center gap-4'}>
+          <NotificationBell student={workspace} />
+          {workspace && user ? (
+            <Link
+              to={
+                parent
+                  ? ROUTES.PARENT_GUARDIAN_SETTINGS
+                  : tutor
+                    ? ROUTES.TUTOR_PROFILE
+                    : ROUTES.STUDENT_PROFILE
+              }
+              className="hidden items-center gap-2 sm:flex"
+            >
               <span className="grid size-9 place-items-center rounded-full bg-[#d8eeea] font-bold text-[#065f63]">
-                {user.email?.[0]?.toUpperCase() || 'S'}
+                {user.email?.[0]?.toUpperCase() || role[0]}
               </span>
               <span className="hidden max-w-40 truncate text-xs font-semibold md:block">
                 {user.email}
-                <span className="block text-xs font-normal text-muted-foreground">Student</span>
+                <span className="block text-xs font-normal text-muted-foreground">{role}</span>
               </span>
             </Link>
           ) : (
@@ -94,13 +106,13 @@ export default function AppHeader({ menuOpen, onMenuClick, night, toggleTheme }:
             onClick={logout}
             className={
               'inline-flex min-h-10 shrink-0 items-center gap-2 rounded-pill px-3 py-2 text-s font-semibold whitespace-nowrap transition-colors sm:px-4 ' +
-              (student
+              (workspace
                 ? 'border border-border hover:bg-muted'
                 : 'bg-dark text-white hover:bg-black')
             }
           >
             <FontAwesomeIcon icon={faRightFromBracket} aria-hidden="true" />
-            <span className={student ? 'sr-only' : 'max-[360px]:sr-only'}>Log out</span>
+            <span className={workspace ? 'sr-only' : 'max-[360px]:sr-only'}>Log out</span>
           </button>
         </div>
       </div>

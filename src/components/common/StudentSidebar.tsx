@@ -1,15 +1,26 @@
-import { NavLink } from 'react-router-dom';
+import { studentPath } from '@/lib/studentPath';
+import { NavLink, useSearchParams } from 'react-router-dom';
 
 import type { SidebarProps } from '@/components/common/SidebarNav';
 import { STUDENT_GROUPS } from '@/components/common/navItems';
 
-export default function StudentSidebar({ onNavigate }: SidebarProps) {
+export default function StudentSidebar(props: SidebarProps) {
+  return <WorkspaceSidebar groups={STUDENT_GROUPS} label="Student navigation" {...props} />;
+}
+
+export function WorkspaceSidebar({
+  onNavigate,
+  groups,
+  label,
+  parent,
+}: SidebarProps & { parent?: boolean; groups: typeof STUDENT_GROUPS; label: string }) {
+  const [params] = useSearchParams();
   return (
     <nav
-      aria-label="Student navigation"
+      aria-label={label}
       className="h-full w-60 max-w-[90vw] space-y-4 md:w-56 overflow-y-auto overscroll-contain border-r border-border bg-card px-3 py-4"
     >
-      {STUDENT_GROUPS.map((group) => (
+      {groups.map((group) => (
         <div key={group.label}>
           <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-[.14em] text-muted-foreground">
             {group.label}
@@ -17,7 +28,7 @@ export default function StudentSidebar({ onNavigate }: SidebarProps) {
           {group.items.map((item) => (
             <NavLink
               key={item.to}
-              to={item.to}
+              to={studentPath(item.to, parent ? params.get('studentId') : null)}
               end={item.end}
               onClick={onNavigate}
               className={({ isActive }) =>

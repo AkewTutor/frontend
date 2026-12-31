@@ -1,3 +1,6 @@
+import { Link, useSearchParams } from 'react-router-dom';
+import { ROUTES } from '@/constants';
+import { StudentRouteScope } from '@/components/gamification/StudentScope';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Input } from '@/components/ui/input';
@@ -9,7 +12,17 @@ interface StudentGroup {
   rows: AssessmentHistoryRow[];
 }
 
-export default function AssessmentHistoryPage() {
+export function ParentAssessmentHistoryPage() {
+  const [params] = useSearchParams();
+  if (!params.get('studentId')) return <AssessmentHistoryPage />;
+  return (
+    <StudentRouteScope>
+      {(id) => <AssessmentHistoryPage key={id} scopedId={id} />}
+    </StudentRouteScope>
+  );
+}
+
+export default function AssessmentHistoryPage({ scopedId }: { scopedId?: string } = {}) {
   const { user } = useAuth();
   const isAdmin = user?.role === 'ADMIN';
   const [input, setInput] = useState('');
@@ -21,8 +34,10 @@ export default function AssessmentHistoryPage() {
     return () => clearTimeout(handle);
   }, [input]);
 
-  const { data, isLoading, isError } = useAssessmentHistory({ q: isAdmin ? q : undefined });
-  const rows = data?.history ?? [];
+  const { data, isLoading, isError } = useAssessmentHistory(
+    scopedId ? { studentId: scopedId } : { q: isAdmin ? q : undefined }
+  );
+  const rows = (data?.history ?? []).filter((row) => !scopedId || row.studentId === scopedId);
 
   const groupMap = new Map<string, StudentGroup>();
   for (const r of rows) {
@@ -41,9 +56,15 @@ export default function AssessmentHistoryPage() {
     <div className="mx-auto max-w-4xl space-y-4 p-4">
       <h1 className="text-2xl font-bold">Assessment history</h1>
       <p className="text-sm text-gray-600">
-        {isAdmin
-          ? 'Students A to Z. Click a student to see every attempt, including ones the tutor reset and quizzes that were later deleted.'
-          : 'Your linked children A to Z. Click a child to see every attempt, including earlier attempts that were reset for a retry.'}
+        {scopedId ? (
+          <Link className="underline" to={ROUTES.PARENT_ASSESSMENT_HISTORY}>
+            View all linked students
+          </Link>
+        ) : isAdmin ? (
+          'Students A to Z. Click a student to see every attempt, including ones the tutor reset and quizzes that were later deleted.'
+        ) : (
+          'Your linked children A to Z. Click a child to see every attempt, including earlier attempts that were reset for a retry.'
+        )}
       </p>
 
       {isAdmin && (

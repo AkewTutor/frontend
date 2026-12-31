@@ -22,9 +22,13 @@ const SIDEBARS: Record<string, ComponentType<SidebarProps>> = {
 
 export default function DashboardLayout() {
   const { user } = useAuth();
-  const student = user?.role === 'STUDENT';
+  const parent = user?.role === 'PARENT';
+  const tutor = user?.role === 'TUTOR';
+  const workspace = parent || tutor || user?.role === 'STUDENT';
   const { pathname } = useLocation();
-  const overview = student && pathname === ROUTES.STUDENT_HOME;
+  const overview =
+    workspace &&
+    pathname === (parent ? ROUTES.PARENT_HOME : tutor ? ROUTES.TUTOR_HOME : ROUTES.STUDENT_HOME);
   const [night, setNight] = useState(() => localStorage.getItem('akew-overview-theme') === 'dark');
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -44,11 +48,11 @@ export default function DashboardLayout() {
     <div
       className={
         'min-h-screen bg-background ' +
-        (student ? 'student-workspace ' : '') +
+        (workspace ? 'student-workspace ' : '') +
         (overview ? (night ? 'overview dark' : 'overview') : '')
       }
     >
-      {student && (
+      {workspace && (
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
@@ -84,7 +88,7 @@ export default function DashboardLayout() {
           <div
             className={
               'absolute top-0 left-0 h-full pt-12 ' +
-              (user?.role === 'STUDENT' ? 'bg-card text-foreground' : 'bg-sidebar text-white')
+              (workspace ? 'bg-card text-foreground' : 'bg-sidebar text-white')
             }
           >
             <div className="h-full bg-sidebar">
@@ -102,7 +106,7 @@ export default function DashboardLayout() {
         </div>
       )}
 
-      <main className={student ? 'pt-16 md:pl-56' : 'pt-16 md:pl-64'}>
+      <main className={workspace ? 'pt-16 md:pl-56' : 'pt-16 md:pl-64'}>
         <div className={overview ? 'mx-auto max-w-[1450px] p-4 sm:p-6 lg:p-7' : 'p-6'}>
           <Outlet />
         </div>

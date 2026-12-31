@@ -1,19 +1,24 @@
+import { studentPath } from '@/lib/studentPath';
 import { useEffect, useRef, useState } from 'react';
 import { Search, Moon, Sun, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { STUDENT_NAV } from './navItems';
+import { STUDENT_NAV, PARENT_NAV, TUTOR_NAV } from './navItems';
 
 export default function StudentTools({
+  role,
   night,
   toggleTheme,
 }: {
+  role: 'Parent' | 'Student' | 'Tutor';
   night?: boolean;
   toggleTheme?: () => void;
 }) {
-  const { pathname } = useLocation();
+  const items = { Parent: PARENT_NAV, Student: STUDENT_NAV, Tutor: TUTOR_NAV }[role];
+  const { pathname, search } = useLocation();
+  const id = role === 'Parent' ? new URLSearchParams(search).get('studentId') : null;
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
-  const results = STUDENT_NAV.filter((item) =>
+  const results = items.filter((item) =>
     item.label.toLowerCase().includes(query.toLowerCase().trim())
   );
   useEffect(() => {
@@ -29,10 +34,8 @@ export default function StudentTools({
   return (
     <>
       <p className="hidden flex-1 text-sm font-semibold lg:block">
-        Student workspace <span className="mx-1 text-muted-foreground">/</span>{' '}
-        {toggleTheme
-          ? 'Overview'
-          : (STUDENT_NAV.find((item) => item.to === pathname)?.label ?? 'Student')}
+        {role} workspace <span className="mx-1 text-muted-foreground">/</span>{' '}
+        {toggleTheme ? 'Overview' : (items.find((item) => item.to === pathname)?.label ?? role)}
       </p>
       <button
         onClick={() => dialog.current?.showModal()}
@@ -56,7 +59,7 @@ export default function StudentTools({
             autoFocus
             aria-label="Search destinations"
             className="min-w-0 flex-1 rounded-lg p-2"
-            placeholder="Search student pages"
+            placeholder="Search pages"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -73,7 +76,7 @@ export default function StudentTools({
           {results.map(({ to, label, icon: Icon, color }) => (
             <Link
               key={to}
-              to={to}
+              to={studentPath(to, id)}
               onClick={() => dialog.current?.close()}
               className="flex items-center gap-3 rounded-xl p-3 text-sm hover:bg-muted"
             >

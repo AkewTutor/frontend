@@ -1,18 +1,15 @@
+import TutorDashboard from './tutor/TutorDashboard';
+import FamilyDashboard from './parent/FamilyDashboard';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faArrowRight,
-  faBookOpen,
-  faChartLine,
-  faMagnifyingGlass,
-} from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 
 import AttendancePrompts from '@/components/class-delivery/AttendancePrompts';
 import LessonArt from '@/components/student/LessonArt';
 import LearningOverview from '@/components/student/LearningOverview';
 import { useNextPaymentDue } from '@/hooks/useNextPaymentDue';
 import { formatLabel, formatSessionWindow } from '@/utils/sessionTime';
-import { Video, BookOpen } from 'lucide-react';
+import { Video, BookOpen, Search, ChartNoAxesCombined } from 'lucide-react';
 import PaymentDueBanner from '@/components/payments/PaymentDueBanner';
 import { ROUTES } from '@/constants';
 import { useMyCohorts } from '@/hooks/useCohort';
@@ -144,19 +141,22 @@ function QuickLinks() {
       label: 'My learning',
       detail: 'Schedule and class materials',
       to: ROUTES.STUDENT_UPCOMING_CLASSES,
-      icon: faBookOpen,
+      icon: BookOpen,
+      color: 'dark:text-blue-400',
     },
     {
       label: 'Find a tutor',
       detail: 'Explore your learning options',
       to: ROUTES.STUDENT_FIND_TUTOR,
-      icon: faMagnifyingGlass,
+      icon: Search,
+      color: 'dark:text-sky-400',
     },
     {
       label: 'Assessments & progress',
       detail: 'Review your learning feedback',
       to: ROUTES.STUDENT_PROGRESS,
-      icon: faChartLine,
+      icon: ChartNoAxesCombined,
+      color: 'dark:text-violet-300',
     },
   ];
 
@@ -172,8 +172,13 @@ function QuickLinks() {
             to={item.to}
             className="group flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-card p-3 transition hover:-translate-y-0.5 hover:border-[#087F83]/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087F83]"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#E7F3F2] text-[#087F83]">
-              <FontAwesomeIcon icon={item.icon} aria-hidden="true" />
+            <span
+              className={
+                'grid size-10 shrink-0 place-items-center rounded-xl bg-[#E7F3F2] text-[#087F83] dark:size-6 dark:bg-transparent ' +
+                item.color
+              }
+            >
+              <item.icon size={20} aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold">{item.label}</span>
@@ -278,6 +283,7 @@ export default function RoleHomePage() {
   const role = useAuthStore((state) => state.user?.role);
   if (role === 'STUDENT') return <StudentHome />;
 
-  // Parent and tutor home work has not started yet; keep their existing landing state unchanged.
-  return <div className="p-6">RoleHomePage (placeholder)</div>;
+  if (role === 'PARENT') return <FamilyDashboard />;
+  if (role === 'TUTOR') return <TutorDashboard />;
+  return null;
 }

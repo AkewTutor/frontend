@@ -1,3 +1,4 @@
+import { studentPath } from '@/lib/studentPath';
 import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { faCircleCheck, faLock } from '@fortawesome/free-solid-svg-icons';
@@ -32,7 +33,9 @@ function PauseContent({ studentId }: { studentId: string | undefined }) {
           Your payments are up to date.
         </p>
         <Button asChild>
-          <Link to={ROUTES.STUDENT_UPCOMING_CLASSES}>View upcoming classes</Link>
+          <Link to={studentPath(ROUTES.STUDENT_UPCOMING_CLASSES, studentId)}>
+            View upcoming classes
+          </Link>
         </Button>
       </div>
     );
@@ -52,7 +55,7 @@ function PauseContent({ studentId }: { studentId: string | undefined }) {
           : 'Your sessions will resume once payment goes through.'}
       </p>
       <Button asChild>
-        <Link to={ROUTES.PAYMENTS}>Pay now</Link>
+        <Link to={studentPath(ROUTES.PAYMENTS, studentId)}>Pay now</Link>
       </Button>
     </div>
   );

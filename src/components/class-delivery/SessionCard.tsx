@@ -97,7 +97,7 @@ export default function SessionCard({ session, overview = false, isNext = false 
         <p
           className={
             overview
-              ? 'w-fit rounded-full bg-[#e6f5f3] px-3 py-1 text-xs font-bold text-[#00676b]'
+              ? 'w-fit rounded-full bg-[#e6f5f3] px-3 py-1 text-xs font-bold text-[#00676b] dark:bg-teal-400/10 dark:text-teal-300'
               : 'text-s font-semibold tracking-wide text-primary uppercase'
           }
         >
