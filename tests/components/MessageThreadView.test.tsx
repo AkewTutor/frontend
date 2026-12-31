@@ -136,9 +136,11 @@ describe('MessageThreadView', () => {
     mockThread(thread());
     mockMessages([message()], 120, 50);
     const { unmount } = renderView();
-    expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText('Page 3 of 3')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
     expect(useMessagesMock).toHaveBeenLastCalledWith('c1', 2);
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(useMessagesMock).toHaveBeenLastCalledWith('c1', 3);
     unmount();
 
     mockMessages([message()], 1, 50);
@@ -174,4 +176,22 @@ describe('MessageThreadView', () => {
     renderView();
     expect(screen.getByText(/couldn.t load this conversation/i)).toBeInTheDocument();
   });
+});
+
+it('refetches the failed history and leaves the thread alone', () => {
+  const refetch = vi.fn();
+  mockThread(thread());
+  useMessagesMock.mockReturnValue({ isError: true, refetch });
+  renderView();
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(refetch).toHaveBeenCalledOnce();
+});
+
+it('withholds cached messages until the current access check completes', () => {
+  useThreadMock.mockReturnValue({ data: thread(), isFetchedAfterMount: false, isFetching: true });
+  mockMessages([message()]);
+  renderView();
+  expect(screen.getByText(/Loading messages/)).toBeInTheDocument();
+  expect(screen.queryByRole('log')).toBeNull();
+  expect(screen.queryByRole('textbox')).toBeNull();
 });

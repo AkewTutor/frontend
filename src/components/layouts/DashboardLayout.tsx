@@ -28,7 +28,8 @@ export default function DashboardLayout() {
   const { pathname } = useLocation();
   const overview =
     workspace &&
-    pathname === (parent ? ROUTES.PARENT_HOME : tutor ? ROUTES.TUTOR_HOME : ROUTES.STUDENT_HOME);
+    (pathname === ROUTES.MESSAGING ||
+      pathname === (parent ? ROUTES.PARENT_HOME : tutor ? ROUTES.TUTOR_HOME : ROUTES.STUDENT_HOME));
   const [night, setNight] = useState(() => localStorage.getItem('akew-overview-theme') === 'dark');
   const [drawerOpen, setDrawerOpen] = useState(false);
 

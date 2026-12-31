@@ -88,3 +88,16 @@ describe('MessageComposer', () => {
     }
   );
 });
+
+it('sends with Enter and leaves Shift+Enter and composing text alone', () => {
+  mutate.mockImplementation((_body, opts) => opts.onSuccess());
+  render(<MessageComposer cohortId="c1" threadStatus="ACTIVE" />);
+  const box = screen.getByLabelText('Message');
+  type('  Good morning  ');
+  fireEvent.keyDown(box, { key: 'Enter', shiftKey: true });
+  fireEvent.keyDown(box, { key: 'Enter', isComposing: true });
+  expect(mutate).not.toHaveBeenCalled();
+  fireEvent.keyDown(box, { key: 'Enter' });
+  expect(mutate).toHaveBeenCalledWith('Good morning', expect.any(Object));
+  expect(box).toHaveValue('');
+});
