@@ -117,11 +117,13 @@ describe('GuardianSettingsPage', () => {
   });
   it('filters student links while retaining the correct invitation action', () => {
     setup('PARENT', [rel('r1', 'ACTIVE'), rel('r2', 'INVITED', 'OPTIONAL_GUARDIAN')]);
-    fireEvent.click(screen.getByRole('button', { name: 'Invited 1' }));
+    fireEvent.change(screen.getByLabelText('Filter student links'), {
+      target: { value: 'Invited' },
+    });
     expect(screen.queryByText('Active')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
     expect(mocks.accept.mutate.mock.calls[0][0]).toBe('r2');
-    fireEvent.click(screen.getByRole('button', { name: 'All 2' }));
+    fireEvent.change(screen.getByLabelText('Filter student links'), { target: { value: 'All' } });
     expect(screen.getByText('Active')).toBeInTheDocument();
   });
 });

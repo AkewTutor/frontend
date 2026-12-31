@@ -1,4 +1,13 @@
-import { Mail, Info, Users, Send, UserRoundPlus, RefreshCw } from 'lucide-react';
+import {
+  HeartHandshake,
+  Users,
+  Unlink,
+  Mail,
+  Info,
+  Send,
+  UserRoundPlus,
+  RefreshCw,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -38,27 +47,28 @@ export default function GuardianSettingsPage() {
   const student = role === 'STUDENT';
   return (
     <div className="mx-auto max-w-[900px] space-y-5 text-foreground">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">
-            {student ? 'Invite a guardian' : 'Guardian settings'}
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+      <h1 className="text-2xl font-extrabold sm:text-3xl">
+        {student ? 'Invite a guardian' : 'Guardian settings'}
+      </h1>
+      <section className="relative isolate flex min-h-36 items-center justify-between gap-5 overflow-hidden rounded-2xl bg-gradient-to-r from-[#003b46] to-[#087579] p-5 text-white sm:px-8">
+        <div className="max-w-md">
+          <h2 className="text-xl font-bold sm:text-2xl">
+            {student ? 'Guardian access' : 'Family connections'}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-[#d1f1ef]">
             {student
-              ? 'Manage who can follow your learning.'
-              : 'Manage your linked students and invitations.'}
+              ? 'Students in grades 6 to 12 can invite a guardian by email or phone.'
+              : 'Manage student links, review invitations and see who is connected to your account.'}
           </p>
         </div>
-        {!student && (
-          <Link
-            to={ROUTES.PARENT_ADD_STUDENT}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#087578] px-4 text-sm font-semibold text-white hover:bg-[#00575b]"
-          >
-            <UserRoundPlus size={17} />
-            Add a student
-          </Link>
-        )}
-      </header>
+        <div
+          aria-hidden="true"
+          className="relative mr-1 grid size-16 shrink-0 place-items-center rounded-full border border-white/25 bg-white/10 sm:mr-8 sm:size-24"
+        >
+          <div className="absolute -inset-4 rounded-full border border-dashed border-white/25" />
+          <HeartHandshake className="size-3/5 -rotate-6 text-[#ffad96] motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-700" />
+        </div>
+      </section>
       {isLoading ? (
         <div role="status" className="h-36 rounded-2xl bg-muted motion-safe:animate-pulse">
           <span className="sr-only">Loading guardian settings</span>
@@ -96,29 +106,28 @@ function ParentMode({ relationships }: { relationships: ParentStudentRelationshi
           <Users size={21} className="text-primary" />
           Student links
         </h2>
-        {relationships.length > 0 && (
-          <div
-            role="group"
-            aria-label="Filter student links"
-            className="flex w-full rounded-xl bg-muted p-1 sm:w-auto"
+        <div className="flex flex-wrap items-center gap-3">
+          {relationships.length > 0 && (
+            <select
+              aria-label="Filter student links"
+              className="min-h-11 rounded-xl border bg-card px-3 text-sm font-medium text-foreground cursor-pointer hover:bg-muted"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option value="All">All statuses</option>
+              <option value="Active">Active links</option>
+              <option value="Invited">Pending invites</option>
+              <option value="Revoked">Revoked links</option>
+            </select>
+          )}
+          <Link
+            to={ROUTES.PARENT_ADD_STUDENT}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#087578] px-4 text-sm font-semibold text-white hover:bg-[#00575b]"
           >
-            {['All', 'Active', 'Invited', 'Revoked'].map((key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setFilter(key)}
-                aria-pressed={filter === key}
-                className="min-h-10 flex-1 rounded-lg px-1 text-xs font-semibold text-muted-foreground aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm sm:flex-auto sm:px-4 sm:text-sm motion-safe:transition-colors"
-              >
-                {key +
-                  ' ' +
-                  (key === 'All'
-                    ? relationships.length
-                    : relationships.filter((r) => r.status === key.toUpperCase()).length)}
-              </button>
-            ))}
-          </div>
-        )}
+            <UserRoundPlus size={17} />
+            Add a student
+          </Link>
+        </div>
       </div>
       {!shown.length && relationships.length ? (
         <p role="status" className="border-t p-8 text-center text-sm text-muted-foreground">
@@ -177,9 +186,9 @@ function ParentMode({ relationships }: { relationships: ParentStudentRelationshi
                     <button
                       type="button"
                       disabled={revoke.isPending || resend.isPending || accept.isPending}
-                      className="min-h-11 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-red-50 hover:text-red-800 dark:hover:bg-red-950 dark:hover:text-red-200"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 dark:bg-rose-400/10 dark:text-rose-300 dark:hover:bg-rose-400/20 motion-safe:transition-colors disabled:opacity-50"
                     >
-                      Revoke
+                      <Unlink size={16} aria-hidden="true" /> Revoke
                     </button>
                   </AlertDialogTrigger>
                   <AlertDialogContent className="guardian-confirm">
@@ -242,115 +251,65 @@ function StudentMode({ relationships }: { relationships: ParentStudentRelationsh
 
   return (
     <div className="space-y-6">
-      <section className="grid overflow-hidden rounded-2xl border bg-card sm:grid-cols-[3fr_2fr]">
-        <div className="p-5 sm:p-8">
-          <h2 className="text-xl font-bold">Guardian invitation</h2>
-          <p className="mt-2 mb-6 text-sm leading-relaxed text-muted-foreground">
-            Students in grades 6 to 12 can send an invitation by email or phone.
-          </p>
-          <form onSubmit={onSubmit} className="flex flex-col gap-3">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="guardianContact">Guardian email or phone</Label>
-              <div className="relative">
-                <Mail size={18} className="absolute top-4 left-4 text-muted-foreground" />
-                <Input
-                  placeholder="Email address or phone number"
-                  id="guardianContact"
-                  className="h-12 pl-11 rounded-xl border-border bg-card text-foreground"
-                  required
-                  autoCapitalize="none"
-                  disabled={invite.isPending}
-                  value={contact}
-                  onChange={(e) => setContact(e.target.value)}
-                />
-              </div>
+      <section className="rounded-2xl border bg-card p-5 sm:p-6">
+        <form onSubmit={onSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+            <Label htmlFor="guardianContact">Guardian email or phone</Label>
+            <div className="relative">
+              <Mail size={18} className="absolute top-4 left-4 text-muted-foreground" />
+              <Input
+                placeholder="Enter email or phone"
+                id="guardianContact"
+                className="h-12 pl-11 rounded-xl border-border bg-card text-foreground"
+                required
+                autoCapitalize="none"
+                disabled={invite.isPending}
+                value={contact}
+                onChange={(e) => setContact(e.target.value)}
+              />
             </div>
-            <button
-              type="submit"
-              className="inline-flex items-center justify-center gap-2 disabled:opacity-60 min-h-11 rounded-xl bg-[#087578] px-5 text-sm text-white hover:bg-[#00575b] sm:self-start font-semibold"
-              disabled={!contact.trim() || invite.isPending}
-            >
-              <Send size={16} />
-              {invite.isPending ? 'Sending...' : 'Send invite'}
-            </button>
-          </form>
-        </div>
-        <div className="guardian-art" aria-hidden="true">
-          <svg viewBox="0 0 300 250" fill="none">
-            <circle cx="150" cy="130" r="108" stroke="#ffffff30" strokeDasharray="4 7" />
-            <circle cx="150" cy="130" r="88" fill="#ffffff0e" />
-            <path
-              d="M44 62h20m-10-10v20m190 92h18m-9-9v18"
-              stroke="#ffc278"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-            <g transform="rotate(-8 150 130)">
-              <path d="M68 110 139 48q11-10 22 0l71 62v85H68Z" fill="#e95f49" />
-              <rect
-                className="guardian-note"
-                x="86"
-                y="55"
-                width="128"
-                height="128"
-                rx="13"
-                fill="#f4fffc"
-              />
-              <path d="M150 112c-55-32-15-56 0-35 15-21 55 3 0 35" fill="#ff806c" />
-              <path
-                d="M117 123h66m-54 10h42"
-                stroke="#94cfc9"
-                strokeWidth="5"
-                strokeLinecap="round"
-              />
-              <path d="M68 110l82 53 82-53v86q0 12-12 12H80q-12 0-12-12Z" fill="#ffab95" />
-              <path d="m70 202 71-56q9-7 18 0l71 56q-3 6-10 6H80q-8 0-10-6" fill="#ff8672" />
-            </g>
-            <circle cx="224" cy="68" r="24" fill="#9aebd3" />
-            <path
-              d="m214 68 7 7 14-15"
-              stroke="#00494e"
-              strokeWidth="5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
+          </div>
+          <button
+            type="submit"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold bg-[#ff8975] text-[#003b46] enabled:hover:bg-[#ff9f8d] disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed motion-safe:transition-colors"
+            disabled={!contact.trim() || invite.isPending}
+          >
+            {invite.isPending ? 'Sending...' : 'Send invite'}
+            <Send size={16} aria-hidden="true" />
+          </button>
+        </form>
       </section>
       {relationships.length > 0 && (
         <section className="rounded-2xl border bg-card">
           <h2 className="p-5 text-lg font-bold">Guardian links</h2>
-          {relationships.length > 0 && (
-            <ul className="divide-y border-t">
-              {relationships.map((r) => (
-                <li key={r.id} className="guardian-row">
-                  <GuardianInviteStatusCard
-                    relationship={r}
-                    busy={resend.isPending}
-                    onResend={
-                      r.relationshipType === 'OPTIONAL_GUARDIAN'
-                        ? () =>
-                            resend.mutate(r.id, {
-                              onSuccess: () => toast.success('Invite sent again.'),
-                              onError: (error) =>
-                                toast.error(
-                                  statusOf(error) === 409
-                                    ? 'This invite was already activated or revoked.'
-                                    : 'Could not resend the invite. Please try again.'
-                                ),
-                            })
-                        : undefined
-                    }
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-
+          <ul className="divide-y border-t">
+            {relationships.map((r) => (
+              <li key={r.id} className="guardian-row">
+                <GuardianInviteStatusCard
+                  relationship={r}
+                  busy={resend.isPending}
+                  onResend={
+                    r.relationshipType === 'OPTIONAL_GUARDIAN'
+                      ? () =>
+                          resend.mutate(r.id, {
+                            onSuccess: () => toast.success('Invite sent again.'),
+                            onError: (error) =>
+                              toast.error(
+                                statusOf(error) === 409
+                                  ? 'This invite was already activated or revoked.'
+                                  : 'Could not resend the invite. Please try again.'
+                              ),
+                          })
+                      : undefined
+                  }
+                />
+              </li>
+            ))}
+          </ul>
           {hasLink && (
             <p className="flex items-start gap-2 border-t p-5 text-sm text-muted-foreground">
               <Info size={17} className="mt-0.5 shrink-0 text-primary" />
-              You already have a guardian link. Check its status before sending another invite.
+              You already have a guardian link.
             </p>
           )}
         </section>

@@ -40,9 +40,9 @@ export default function GuardianInviteStatusCard({
           <Icon className="shrink-0 text-primary" size={22} />
         )}
         <div className="min-w-0">
-          <p className="font-bold [overflow-wrap:anywhere]">{title}</p>
+          <p className="text-sm font-semibold [overflow-wrap:anywhere]">{title}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Created{' '}
+            Link created{' '}
             <time dateTime={r.createdAt}>
               {new Date(r.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}
             </time>

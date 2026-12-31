@@ -27,14 +27,6 @@ body:has(.student-workspace.dark)
   overflow-wrap: anywhere;
 }
 
-.guardian-art {
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 65% 30%, #118c8b, #003b46);
-}
-.guardian-art svg {
-  width: min(100%, 310px);
-}
 .guardian-row {
   display: flex;
   align-items: center;
@@ -71,13 +63,6 @@ body:has(.student-workspace.dark)
   margin-right: 12px;
 }
 @media (max-width: 639px) {
-  .guardian-art {
-    grid-row: 1;
-    height: 132px;
-  }
-  .guardian-art svg {
-    width: 155px;
-  }
   .guardian-row {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -101,16 +86,5 @@ body:has(.student-workspace.dark)
     width: 34px;
     height: 34px;
     font-size: 13px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .guardian-art svg {
-    animation: guardian-arrive 650ms ease-out;
-  }
-  @keyframes guardian-arrive {
-    from {
-      transform: translateY(12px) rotate(-8deg);
-      opacity: 0.4;
-    }
   }
 }
