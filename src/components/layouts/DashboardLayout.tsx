@@ -61,6 +61,7 @@ export default function DashboardLayout() {
     <div
       className={
         'min-h-screen bg-background ' +
+        (admin ? 'admin-workspace ' : '') +
         (workspace ? 'student-workspace ' : '') +
         (themedPage ? (night ? 'overview dark' : 'overview') : '')
       }
