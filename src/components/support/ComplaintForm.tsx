@@ -152,7 +152,7 @@ function CohortPicker({ id, value, onChange }: PickerProps) {
   );
 }
 
-export default function ComplaintForm({ onSubmitted }: { onSubmitted?: () => void }) {
+export default function ComplaintForm() {
   const uid = useId();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -204,7 +204,7 @@ export default function ComplaintForm({ onSubmitted }: { onSubmitted?: () => voi
         setSessionId('');
         setPaymentId('');
         setCohortId('');
-        onSubmitted?.();
+
         navigate(ROUTES.COMPLAINTS);
       },
     });

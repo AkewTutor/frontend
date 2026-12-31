@@ -6,12 +6,7 @@ import { useMyComplaintDetail, useMyComplaints } from '@/hooks/useComplaints';
 
 vi.mock('@/hooks/useComplaints');
 vi.mock('@/components/support/ComplaintForm', () => ({
-  default: ({ onSubmitted }: { onSubmitted: () => void }) =>
-    createElement(
-      'button',
-      { 'data-testid': 'complaint-form', onClick: onSubmitted },
-      'Simulate success'
-    ),
+  default: () => createElement('div', { 'data-testid': 'complaint-form' }),
 }));
 vi.mock('@/components/common/EmptyState', () => ({
   default: ({ message }: { message: string }) =>
@@ -37,7 +32,11 @@ const mockList = (complaints: unknown[], total = complaints.length) =>
     error: null,
   } as never);
 
-const renderPage = () => render(createElement(SubmitComplaintPage));
+const renderPage = () => {
+  const view = render(createElement(SubmitComplaintPage));
+  fireEvent.click(screen.getByRole('button', { name: 'View history' }));
+  return view;
+};
 
 describe('SubmitComplaintPage', () => {
   beforeEach(() => {
@@ -59,16 +58,20 @@ describe('SubmitComplaintPage', () => {
     expect(refetch).toHaveBeenCalledOnce();
     expect(screen.getByTestId('complaint-form')).toBeInTheDocument();
   });
-  it('returns to unfiltered history after a successful submission', () => {
-    mockList([row('c1')], 24);
-    renderPage();
-    fireEvent.change(screen.getByLabelText('Filter by status'), { target: { value: 'RESOLVED' } });
-    fireEvent.click(screen.getByText('Next'));
-    fireEvent.click(screen.getByText('Simulate success'));
-    expect(useMyComplaints).toHaveBeenLastCalledWith(undefined, 1);
-    expect(screen.getByLabelText('Filter by status')).toHaveValue('');
+
+  it('loads history only on request and returns to the same form', () => {
+    render(createElement(SubmitComplaintPage));
+    const form = screen.getByTestId('complaint-form');
+    expect(form).toBeVisible();
+    expect(useMyComplaints).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'View history' }));
+    expect(form).not.toBeVisible();
+    expect(screen.getByTestId('complaint-c1')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to form' }));
+    expect(form).toBeVisible();
+    expect(screen.queryByTestId('complaint-c1')).toBeNull();
   });
-  it('hosts the form above the caller own complaint history', () => {
+  it('shows only the caller?s history when requested', () => {
     renderPage();
     expect(screen.getByTestId('complaint-form')).toBeInTheDocument();
     expect(screen.getByTestId('complaint-c1')).toBeInTheDocument();
