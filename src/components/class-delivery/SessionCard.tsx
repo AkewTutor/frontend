@@ -38,9 +38,10 @@ interface Props {
   session: SessionCardData;
   /** Highlights the soonest class on the page. */
   isNext?: boolean;
+  overview?: boolean;
 }
 
-export default function SessionCard({ session, isNext = false }: Props) {
+export default function SessionCard({ session, overview = false, isNext = false }: Props) {
   const [now, setNow] = useState(() => Date.now());
   const [joining, setJoining] = useState(false);
   useEffect(() => {
@@ -86,13 +87,31 @@ export default function SessionCard({ session, isNext = false }: Props) {
 
   return (
     <div
-      className={`flex flex-col gap-3 rounded-md border p-4 ${isNext ? 'border-primary border-2' : ''}`}
+      className={
+        overview
+          ? 'flex flex-col gap-3 rounded-m border border-border bg-card p-5'
+          : `flex flex-col gap-3 rounded-md border p-4 ${isNext ? 'border-primary border-2' : ''}`
+      }
     >
       {isNext && (
-        <p className="text-s font-semibold tracking-wide text-primary uppercase">Next class</p>
+        <p
+          className={
+            overview
+              ? 'w-fit rounded-full bg-[#e6f5f3] px-3 py-1 text-xs font-bold text-[#00676b]'
+              : 'text-s font-semibold tracking-wide text-primary uppercase'
+          }
+        >
+          Next class
+        </p>
       )}
 
-      <div className="flex items-start justify-between gap-3">
+      <div
+        className={
+          overview
+            ? 'flex flex-wrap items-start justify-between gap-3 [overflow-wrap:anywhere]'
+            : 'flex items-start justify-between gap-3'
+        }
+      >
         <div className="flex flex-col gap-1">
           <h3 className="text-lg font-semibold">
             {session.subjectName ?? 'Class'}
@@ -106,7 +125,7 @@ export default function SessionCard({ session, isNext = false }: Props) {
           </p>
           {chip && <span className="w-fit rounded-pill bg-ink/5 px-3 py-1 text-s">{chip}</span>}
         </div>
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex flex-col items-end gap-2 empty:hidden">
           {session.isMakeup && (
             <span className="rounded-pill bg-ink/5 px-3 py-1 text-s">Make-up class</span>
           )}

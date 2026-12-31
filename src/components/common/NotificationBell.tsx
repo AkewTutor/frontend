@@ -12,7 +12,7 @@ import type { AppNotification } from '@/types';
 const MAX_ITEMS = 5;
 const POLL_MS = 30_000;
 
-export default function NotificationBell() {
+export default function NotificationBell({ student = false }: { student?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -54,13 +54,16 @@ export default function NotificationBell() {
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((v) => !v)}
-        className="relative grid size-10 place-items-center text-white"
+        className="relative grid size-10 place-items-center rounded-full hover:bg-black/5"
       >
         <FontAwesomeIcon icon={faBell} aria-hidden="true" />
         {total > 0 && (
           <span
             data-testid="notification-badge"
-            className="absolute right-0 top-0 grid min-w-5 place-items-center rounded-pill bg-accent px-1 text-xs font-semibold text-dark"
+            className={
+              'absolute right-0 top-0 grid min-w-5 place-items-center rounded-pill px-1 text-xs font-semibold text-dark ' +
+              (student ? 'bg-[#ff8875]' : 'bg-accent')
+            }
           >
             {total > 9 ? '9+' : total}
           </span>
@@ -70,7 +73,7 @@ export default function NotificationBell() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-72 rounded-md bg-white p-2 text-dark shadow-lg"
+          className="fixed right-3 top-14 sm:absolute sm:top-full sm:right-0 mt-2 w-72 rounded-md bg-white p-2 text-dark shadow-lg"
         >
           {items.length === 0 ? (
             <p className="px-3 py-2 text-s">No unread notifications</p>

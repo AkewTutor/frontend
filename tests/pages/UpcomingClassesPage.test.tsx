@@ -92,6 +92,12 @@ describe('UpcomingClassesPage', () => {
     );
     expect(screen.getByText('Mathematics')).toBeInTheDocument();
     expect(screen.getByText('Next class')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Keep your learning moving.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your learning tools' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Learning library/ })).toHaveAttribute(
+      'href',
+      '/library'
+    );
   });
 
   it('shows the API error message (e.g. account on hold) instead of an empty list', () => {

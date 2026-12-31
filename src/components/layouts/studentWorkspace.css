@@ -1,0 +1,63 @@
+.student-workspace {
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 400;
+}
+.student-workspace :is(h1, h2, h3, .student-logo) {
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  letter-spacing: -0.035em;
+}
+.student-workspace.overview {
+  --color-accent: #ff8875;
+  background: #f4f6f7;
+  color: var(--color-foreground);
+  --color-border: #dfe7e9;
+  --color-foreground: #192f37;
+  --color-muted-foreground: #58707a;
+  --dashboard-link: #087578;
+}
+.student-workspace.overview.dark {
+  background: #0c1c22;
+  --color-card: #152b33;
+  --color-ink: #eef7fa;
+  --color-danger: #ffa397;
+  --color-muted: #213d45;
+  --color-border: #2d4851;
+  --color-foreground: #edf9fb;
+  --color-muted-foreground: #acc4cc;
+  --dashboard-link: #75d9d8;
+  --color-primary: #76ded9;
+}
+.student-workspace.overview.dark :focus-visible {
+  outline-color: #ff8875;
+}
+
+.overview .overview-panel {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: clamp(14px, 1.5vw, 22px);
+  overflow-wrap: anywhere;
+}
+.overview .panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.overview .panel-heading h2 {
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.overview .panel-heading a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--dashboard-link);
+  min-height: 32px;
+}
+.overview .panel-heading a:hover {
+  text-decoration: underline;
+}
