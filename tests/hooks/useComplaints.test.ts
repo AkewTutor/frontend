@@ -80,7 +80,9 @@ describe('useMyComplaints', () => {
     const { result } = renderHook(() => useMyComplaints('OPEN', 1), { wrapper: wrapper(client) });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(get).toHaveBeenCalledWith('/complaints/me', { params: { status: 'OPEN', page: 1 } });
+    expect(get).toHaveBeenCalledWith('/complaints/me', {
+      params: { status: 'OPEN', page: 1, limit: 4 },
+    });
     expect(
       client.getQueryCache().find({ queryKey: [QUERY_KEYS.MY_COMPLAINTS, 'OPEN', 1] })
     ).toBeDefined();

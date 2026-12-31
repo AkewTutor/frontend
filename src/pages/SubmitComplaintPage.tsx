@@ -23,7 +23,7 @@ function ComplaintDetails({ complaintId, id }: { complaintId: string; id: string
   return (
     <div
       id={id}
-      className="mt-3 space-y-3 rounded-xl bg-muted/60 p-4 leading-relaxed [overflow-wrap:anywhere] motion-safe:animate-in motion-safe:fade-in"
+      className="my-2 space-y-2 rounded-xl bg-muted/60 p-4 leading-relaxed [overflow-wrap:anywhere] motion-safe:animate-in motion-safe:fade-in"
     >
       {isLoading ? (
         <p role="status">Loading complaint details…</p>
@@ -112,7 +112,7 @@ function ComplaintHistory() {
   const { data, isLoading, error, refetch } = useMyComplaints(status, page);
 
   const complaints = data?.complaints ?? [];
-  const limit = data?.limit ?? 20;
+  const limit = data?.limit ?? 4;
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
@@ -125,10 +125,9 @@ function ComplaintHistory() {
   return (
     <section
       aria-label="Your complaints"
-
       className="motion-safe:animate-in motion-safe:fade-in min-w-0 rounded-2xl border bg-card px-5 sm:px-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 py-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-3">
         <span className="text-sm font-semibold text-muted-foreground">
           {isLoading || error ? 'Status' : total + (total === 1 ? ' complaint' : ' complaints')}
         </span>
@@ -179,26 +178,25 @@ function ComplaintHistory() {
               const expanded = expandedId === c.id;
               const detailsId = `complaint-details-${c.id}`;
               return (
-                <li key={c.id} data-testid={`complaint-${c.id}`} className="py-4 text-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-2 max-[480px]:flex-col max-[480px]:items-start">
+                <li key={c.id} data-testid={`complaint-${c.id}`} className="py-2 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-1 max-[375px]:flex-col max-[375px]:items-start">
                     <span>
                       <span className="block font-bold">{humanize(c.category)}</span>
                       <span className="mt-1 block text-xs text-muted-foreground">
-                        Filed{' '}
                         {new Date(c.createdAt).toLocaleDateString(undefined, {
                           dateStyle: 'medium',
                         })}
                       </span>
                     </span>
-                    <div className="flex flex-wrap items-center gap-2 max-[480px]:w-full max-[480px]:justify-between">
+                    <div className="flex flex-wrap items-center gap-1 max-[375px]:w-full max-[375px]:justify-between">
                       <StatusBadge
                         status={c.status}
-                        className="text-xs bg-muted text-foreground data-[status=RESOLVED]:bg-teal-50 data-[status=RESOLVED]:text-teal-900 data-[status=UNDER_REVIEW]:bg-amber-50 data-[status=UNDER_REVIEW]:text-amber-900 dark:data-[status=RESOLVED]:bg-teal-950 dark:data-[status=RESOLVED]:text-teal-200 dark:data-[status=UNDER_REVIEW]:bg-amber-950 dark:data-[status=UNDER_REVIEW]:text-amber-200"
+                        className="text-xs px-2 bg-muted text-foreground data-[status=RESOLVED]:bg-teal-50 data-[status=RESOLVED]:text-teal-900 data-[status=UNDER_REVIEW]:bg-amber-50 data-[status=UNDER_REVIEW]:text-amber-900 dark:data-[status=RESOLVED]:bg-teal-950 dark:data-[status=RESOLVED]:text-teal-200 dark:data-[status=UNDER_REVIEW]:bg-amber-950 dark:data-[status=UNDER_REVIEW]:text-amber-200"
                       />
                       <Button
                         type="button"
                         variant="ghost"
-                        className="min-h-11 rounded-xl px-1.5 text-sm font-semibold text-primary hover:bg-muted"
+                        className="min-h-11 rounded-xl px-1 text-xs sm:text-sm font-semibold text-primary hover:bg-muted"
                         size="sm"
                         aria-expanded={expanded}
                         aria-controls={expanded ? detailsId : undefined}

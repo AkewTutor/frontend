@@ -38,7 +38,7 @@ export function useMyComplaints(status?: ComplaintStatus, page = 1) {
     queryKey: [QUERY_KEYS.MY_COMPLAINTS, status, page],
     queryFn: () =>
       api
-        .get<MyComplaintsResponse>('/complaints/me', { params: { status, page } })
+        .get<MyComplaintsResponse>('/complaints/me', { params: { status, page, limit: 4 } })
         .then((r) => r.data),
   });
 }
