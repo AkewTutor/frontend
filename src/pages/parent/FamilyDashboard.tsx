@@ -103,7 +103,7 @@ function StudentOverview({ studentId, name }: { studentId: string; name: string 
           </div>
         ) : (
           <section className="lesson-feature overflow-hidden rounded-2xl text-white">
-            <LessonArt />
+            <LessonArt variant="parent" />
             <div className="lesson-copy px-5 py-6 sm:px-6">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold tracking-[.12em] uppercase">
                 {paused ? <Wallet size={15} /> : <CalendarDays size={15} />}
