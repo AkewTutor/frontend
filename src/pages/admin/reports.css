@@ -70,3 +70,74 @@
     color: var(--color-primary);
   }
 }
+
+.reports {
+  container-type: inline-size;
+}
+.report-overview {
+  display: grid;
+  gap: 1rem;
+}
+.report-overview > section {
+  container-type: inline-size;
+}
+.activity-pie {
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+}
+@container (min-width:840px) {
+  .report-overview {
+    grid-template-columns: minmax(0, 1.65fr) minmax(310px, 1fr);
+  }
+}
+@container (min-width:410px) {
+  .activity-pie {
+    grid-template-columns: minmax(0, 0.85fr) minmax(210px, 1fr);
+  }
+}
+@container (max-width:750px) {
+  .report-panel .activity-records tbody tr {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .report-panel .activity-records td {
+    font-size: 13px;
+    font-weight: 400;
+  }
+  .report-panel .activity-records td::before {
+    display: none;
+  }
+  .report-panel .activity-records td[data-label='Name'] {
+    grid-column: 1;
+    color: inherit;
+    font-weight: 700;
+  }
+  .report-panel .activity-records td[data-label='Current status'] {
+    grid-area: 1/2;
+    justify-self: end;
+  }
+  .report-panel .activity-records td[data-label='Recorded'] {
+    grid-area: 3/1/4/-1;
+    color: var(--color-muted-foreground);
+    font-size: 12px;
+  }
+  .report-panel .activity-records td[data-label='Section'] {
+    justify-self: end;
+  }
+}
+
+.activity-records
+  :is(
+    [data-state='RESOLVED'],
+    [data-state='APPROVED'],
+    [data-state='ACTIVE'],
+    [data-state='PAID'],
+    [data-state='VERIFIED']
+  ) {
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  color: var(--color-primary);
+}
+.activity-records :is([data-state='UNDER_REVIEW'], [data-state='OPEN'], [data-state='PENDING']) {
+  background: color-mix(in srgb, #e9a839 16%, transparent);
+}

@@ -16,9 +16,9 @@ import { useTutorPerformance } from '@/hooks/useAdminReporting';
 const LIMIT = 20;
 
 const SORT_OPTIONS = [
-  { value: 'uniqueStudentsTaught', label: 'Students taught' },
+  { value: 'uniqueStudentsTaught', label: 'Enrolled students' },
   { value: 'badgeCount', label: 'Badges' },
-  { value: 'complaintCount', label: 'Complaints' },
+  { value: 'complaintCount', label: 'Linked complaints' },
 ];
 
 export default function TutorPerformanceTable({ search = '' }: { search?: string }) {
@@ -35,7 +35,13 @@ export default function TutorPerformanceTable({ search = '' }: { search?: string
   return (
     <section className="report-panel space-y-2 rounded-2xl border bg-card p-3 sm:px-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">Tutor performance</h2>
+        <div>
+          <h2 className="text-lg font-bold">Tutor performance</h2>
+          <p className="text-xs text-muted-foreground">
+            Verified tutors · All time. Complaints include all reports linked to a tutor’s groups or
+            sessions.
+          </p>
+        </div>
         <label className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-medium">
           Sort by
           <select
@@ -84,10 +90,10 @@ export default function TutorPerformanceTable({ search = '' }: { search?: string
                   <TableRow>
                     <TableHead>Tutor</TableHead>
 
-                    <TableHead>Students taught</TableHead>
+                    <TableHead>Enrolled students</TableHead>
 
                     <TableHead>Completed sessions</TableHead>
-                    <TableHead>Complaints</TableHead>
+                    <TableHead>Linked complaints</TableHead>
                     <TableHead>Details</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -101,11 +107,11 @@ export default function TutorPerformanceTable({ search = '' }: { search?: string
                             t.verificationStatus.slice(1).toLowerCase().replaceAll('_', ' ')}
                         </span>
                       </TableCell>
-                      <TableCell data-label="Students taught">{t.uniqueStudentsTaught}</TableCell>
+                      <TableCell data-label="Enrolled students">{t.uniqueStudentsTaught}</TableCell>
                       <TableCell data-label="Completed sessions">
                         {t.completedSessionCount}
                       </TableCell>
-                      <TableCell data-label="Complaints">{t.complaintCount}</TableCell>
+                      <TableCell data-label="Linked complaints">{t.complaintCount}</TableCell>
                       <TableCell data-label="Details">
                         <details>
                           <summary className="cursor-pointer font-semibold text-primary">

@@ -660,6 +660,10 @@ export type ActivityEventType =
   'BOOKING' | 'PAYMENT' | 'DISPUTE' | 'TUTOR_VERIFICATION' | 'REFUND' | 'PAYOUT';
 
 export interface ActivityEvent {
+  currentStatus?: string;
+  subject?: string;
+  category?: string;
+  amountEtb?: string;
   id: string;
   eventType: ActivityEventType;
   summary: string;
@@ -676,6 +680,7 @@ export interface Pagination {
 }
 
 export interface ActivityHistoryPage {
+  countsByType?: Record<ActivityEventType, number>;
   events: ActivityEvent[];
   page: number;
   limit: number;

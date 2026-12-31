@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -13,13 +14,17 @@ const health = {
 
 describe('PlatformStatsGrid', () => {
   it('renders all four headline stats with the right values', () => {
-    render(<PlatformStatsGrid health={health} />);
+    render(
+      <MemoryRouter>
+        <PlatformStatsGrid health={health} />
+      </MemoryRouter>
+    );
 
     const cases: [string, string][] = [
-      ['Open disputes', '4'],
-      ['Overdue match approvals', '7'],
-      ['Recording compliance escalations', '3'],
-      ['Pending payout batches', '9'],
+      ['Open complaints', '4'],
+      ['Overdue approvals', '7'],
+      ['Escalated recordings', '3'],
+      ['Pending payouts', '9'],
     ];
     for (const [label, value] of cases) {
       expect(screen.getByText(label).closest('li')).toHaveTextContent(value);
@@ -27,7 +32,11 @@ describe('PlatformStatsGrid', () => {
   });
 
   it('shows a last-updated timestamp from generatedAt', () => {
-    render(<PlatformStatsGrid health={health} />);
+    render(
+      <MemoryRouter>
+        <PlatformStatsGrid health={health} />
+      </MemoryRouter>
+    );
 
     expect(
       screen.getByText(`Last updated ${new Date(health.generatedAt).toLocaleString()}`)
@@ -35,14 +44,20 @@ describe('PlatformStatsGrid', () => {
   });
 
   it('reflects refreshed values on re-render', () => {
-    const { rerender } = render(<PlatformStatsGrid health={health} />);
+    const { rerender } = render(
+      <MemoryRouter>
+        <PlatformStatsGrid health={health} />
+      </MemoryRouter>
+    );
     rerender(
-      <PlatformStatsGrid
-        health={{ ...health, openDisputes: 5, generatedAt: '2026-09-06T15:01:00Z' }}
-      />
+      <MemoryRouter>
+        <PlatformStatsGrid
+          health={{ ...health, openDisputes: 5, generatedAt: '2026-09-06T15:01:00Z' }}
+        />
+      </MemoryRouter>
     );
 
-    expect(screen.getByText('Open disputes').closest('li')).toHaveTextContent('5');
+    expect(screen.getByText('Open complaints').closest('li')).toHaveTextContent('5');
     expect(
       screen.getByText(`Last updated ${new Date('2026-09-06T15:01:00Z').toLocaleString()}`)
     ).toBeInTheDocument();

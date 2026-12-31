@@ -111,7 +111,7 @@ describe('useActivityHistory', () => {
     expect(qc.getQueryData([QUERY_KEYS.ACTIVITY_HISTORY, params])).toEqual(payload);
   });
 
-  it('does not poll', async () => {
+  it('refreshes every minute', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     mockedApi.get.mockResolvedValue({ data: { events: [], pagination: {} } });
     const { wrapper } = setup();
@@ -119,7 +119,7 @@ describe('useActivityHistory', () => {
     renderHook(() => useActivityHistory({ page: 1 }), { wrapper });
     await waitFor(() => expect(mockedApi.get).toHaveBeenCalledTimes(1));
 
-    await vi.advanceTimersByTimeAsync(120_000);
-    expect(mockedApi.get).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(mockedApi.get).toHaveBeenCalledTimes(2);
   });
 });
