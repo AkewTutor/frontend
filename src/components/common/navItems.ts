@@ -1,5 +1,6 @@
 import {
   type LucideIcon,
+  Bell,
   Video,
   CalendarDays,
   ClockAlert,
@@ -59,6 +60,13 @@ export interface NavItem {
   /** Exact match only (role home links). */
   end?: boolean;
 }
+
+const notifications = {
+  label: 'Notifications',
+  to: ROUTES.NOTIFICATIONS,
+  icon: Bell,
+  color: 'text-orange-600',
+};
 
 export const STUDENT_GROUPS: {
   label: string;
@@ -149,6 +157,7 @@ export const STUDENT_GROUPS: {
   {
     label: 'Account',
     items: [
+      notifications,
       {
         label: 'Profile',
         to: ROUTES.STUDENT_PROFILE,
@@ -247,6 +256,7 @@ export const PARENT_GROUPS: typeof STUDENT_GROUPS = [
   {
     label: 'Account',
     items: [
+      notifications,
       {
         label: 'Add student',
         to: ROUTES.PARENT_ADD_STUDENT,
@@ -291,6 +301,7 @@ export const TUTOR_GROUPS: typeof STUDENT_GROUPS = [
   {
     label: 'Account',
     items: [
+      notifications,
       { label: 'Profile', to: ROUTES.TUTOR_PROFILE, icon: UserRound, color: 'text-blue-600' },
       { label: 'Subjects', to: ROUTES.TUTOR_SUBJECTS, icon: BookOpen, color: 'text-violet-600' },
       { label: 'Earnings', to: ROUTES.TUTOR_EARNINGS, icon: Wallet, color: 'text-emerald-600' },

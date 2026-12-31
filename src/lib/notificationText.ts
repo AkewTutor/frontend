@@ -16,3 +16,17 @@ export function notificationText(n: Pick<AppNotification, 'type' | 'payload'>): 
   const body = typeof payload.body === 'string' && payload.body ? payload.body : null;
   return { title, body };
 }
+
+const date = new Intl.DateTimeFormat(undefined, {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
+
+export function notificationDay(createdAt: string) {
+  const time = new Date(createdAt);
+  const today = new Date();
+  if (time.toDateString() === today.toDateString()) return 'Today';
+  today.setDate(today.getDate() - 1);
+  return time.toDateString() === today.toDateString() ? 'Yesterday' : date.format(time);
+}

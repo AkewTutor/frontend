@@ -16,6 +16,11 @@ export default function StudentTools({
 }) {
   const items = { Parent: PARENT_NAV, Student: STUDENT_NAV, Tutor: TUTOR_NAV }[role];
   const { pathname, search } = useLocation();
+  const current = items.find((item) => item.to === pathname);
+  const isHome =
+    pathname === ROUTES.STUDENT_HOME ||
+    pathname === ROUTES.TUTOR_HOME ||
+    pathname === ROUTES.PARENT_HOME;
   const id = role === 'Parent' ? new URLSearchParams(search).get('studentId') : null;
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
@@ -36,11 +41,7 @@ export default function StudentTools({
     <>
       <p className="hidden flex-1 text-sm font-semibold lg:block">
         {role} workspace <span className="mx-1 text-muted-foreground">/</span>{' '}
-        {pathname === ROUTES.MESSAGING
-          ? 'Messages'
-          : toggleTheme
-            ? 'Overview'
-            : (items.find((item) => item.to === pathname)?.label ?? role)}
+        {isHome ? 'Overview' : (current?.label ?? role)}
       </p>
       <button
         onClick={() => dialog.current?.showModal()}
@@ -97,15 +98,7 @@ export default function StudentTools({
       {toggleTheme && (
         <button
           type="button"
-          aria-label={
-            pathname === ROUTES.MESSAGING
-              ? night
-                ? 'Use light mode'
-                : 'Use dark mode'
-              : night
-                ? 'Use light overview'
-                : 'Use dark overview'
-          }
+          aria-label={(night ? 'Use light ' : 'Use dark ') + (isHome ? 'overview' : 'mode')}
           onClick={toggleTheme}
           className="grid size-10 place-items-center rounded-xl hover:bg-muted sm:border"
         >

@@ -26,9 +26,10 @@ export default function DashboardLayout() {
   const tutor = user?.role === 'TUTOR';
   const workspace = parent || tutor || user?.role === 'STUDENT';
   const { pathname } = useLocation();
-  const overview =
+  const themedPage =
     workspace &&
-    (pathname === ROUTES.MESSAGING ||
+    (pathname === ROUTES.NOTIFICATIONS ||
+      pathname === ROUTES.MESSAGING ||
       pathname === (parent ? ROUTES.PARENT_HOME : tutor ? ROUTES.TUTOR_HOME : ROUTES.STUDENT_HOME));
   const [night, setNight] = useState(() => localStorage.getItem('akew-overview-theme') === 'dark');
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -50,7 +51,7 @@ export default function DashboardLayout() {
       className={
         'min-h-screen bg-background ' +
         (workspace ? 'student-workspace ' : '') +
-        (overview ? (night ? 'overview dark' : 'overview') : '')
+        (themedPage ? (night ? 'overview dark' : 'overview') : '')
       }
     >
       {workspace && (
@@ -62,7 +63,7 @@ export default function DashboardLayout() {
       <AppHeader
         night={night}
         toggleTheme={
-          overview
+          themedPage
             ? () => {
                 localStorage.setItem('akew-overview-theme', night ? 'light' : 'dark');
                 setNight(!night);
@@ -108,7 +109,7 @@ export default function DashboardLayout() {
       )}
 
       <main className={workspace ? 'pt-16 md:pl-56' : 'pt-16 md:pl-64'}>
-        <div className={overview ? 'mx-auto max-w-[1450px] p-4 sm:p-6 lg:p-7' : 'p-6'}>
+        <div className={themedPage ? 'mx-auto max-w-[1450px] p-4 sm:p-6 lg:p-7' : 'p-6'}>
           <Outlet />
         </div>
       </main>
