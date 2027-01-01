@@ -28,7 +28,9 @@ export default function DashboardLayout() {
   const workspace = admin || parent || tutor || user?.role === 'STUDENT';
   const { pathname } = useLocation();
   const themedPage = admin
-    ? pathname === ROUTES.ADMIN_HOME || pathname === ROUTES.ADMIN_REPORTS
+    ? pathname === ROUTES.ADMIN_HOME ||
+      pathname === ROUTES.ADMIN_REPORTS ||
+      pathname === ROUTES.ADMIN_DISPUTES
     : workspace &&
       (pathname === ROUTES.NOTIFICATIONS ||
         pathname === ROUTES.SUPPORT ||

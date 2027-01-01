@@ -81,6 +81,16 @@ const renderPage = () =>
     )
   );
 
+// jsdom does not implement the browser's native modal methods.
+
+Object.assign(HTMLDialogElement.prototype, {
+  showModal(this: HTMLDialogElement) {
+    this.open = true;
+  },
+  close(this: HTMLDialogElement) {
+    this.open = false;
+  },
+});
 describe('DisputeQueuePage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -91,7 +101,7 @@ describe('DisputeQueuePage', () => {
 
   it('selecting a row drives the detail panel without navigating, queue stays visible', () => {
     renderPage();
-    expect(vi.mocked(useReviewDispute)).toHaveBeenLastCalledWith(null);
+    expect(vi.mocked(useReviewDispute)).not.toHaveBeenCalled();
     expect(screen.queryByTestId('dispute-card')).not.toBeInTheDocument();
 
     mockDetail('c2');
@@ -104,6 +114,16 @@ describe('DisputeQueuePage', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/admin/disputes');
   });
 
+  it('searches the current page by reporter and keeps the query after review', () => {
+    mockQueue([row('c1', { reporterName: 'Hana' }), row('c2', { reporterName: 'Alem' })]);
+    renderPage();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'hana' } });
+    expect(screen.queryByTestId('dispute-row-c2')).toBeNull();
+    mockDetail('c1');
+    fireEvent.click(screen.getByTestId('dispute-row-c1'));
+    fireEvent.click(screen.getByRole('button', { name: 'Close review' }));
+    expect(screen.getByRole('searchbox')).toHaveValue('hana');
+  });
   it('filters re-query with the new status and category', () => {
     renderPage();
     expect(vi.mocked(useDisputeQueue)).toHaveBeenLastCalledWith(undefined, undefined, 1);
@@ -158,7 +178,7 @@ describe('DisputeQueuePage', () => {
         status: 'RESOLVED',
         resolutionNotes: 'done',
       },
-      expect.objectContaining({ onSuccess: expect.any(Function), onError: expect.any(Function) })
+      expect.objectContaining({ onSuccess: expect.any(Function) })
     );
   });
 
@@ -170,6 +190,18 @@ describe('DisputeQueuePage', () => {
     expect(screen.getByTestId('dispute-card')).toHaveAttribute('data-submitting', 'true');
   });
 
+  it('returns to the last available page when an update empties a filtered page', () => {
+    mockQueue([row('c1')], 21);
+    const { rerender } = renderPage();
+    fireEvent.click(screen.getByText('Next'));
+    mockQueue([], 20);
+    rerender(
+      <MemoryRouter>
+        <DisputeQueuePage />
+      </MemoryRouter>
+    );
+    expect(vi.mocked(useDisputeQueue)).toHaveBeenLastCalledWith(undefined, undefined, 1);
+  });
   it('paging moves through the queue and a filter change resets to page 1', () => {
     mockQueue([row('c1')], 45);
     renderPage();

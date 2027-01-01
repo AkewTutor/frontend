@@ -8,7 +8,7 @@ import { usePlatformHealth } from '@/hooks/useAdminReporting';
 
 const quickLinks = ADMIN_NAV.filter((item) => item.to !== ROUTES.ADMIN_HOME);
 const metrics = [
-  ['openDisputes', 'Open disputes', ROUTES.ADMIN_DISPUTES, 'text-[#bc4835]'],
+  ['openDisputes', 'Open disputes', ROUTES.ADMIN_DISPUTES + '?status=OPEN', 'text-[#bc4835]'],
   [
     'overdueMatchApprovals',
     'Overdue match approvals',

@@ -8,7 +8,7 @@ export default function PlatformStatsGrid({ health }: { health: PlatformHealth }
     {
       label: 'Open complaints',
       value: health.openDisputes,
-      to: ROUTES.ADMIN_DISPUTES,
+      to: ROUTES.ADMIN_DISPUTES + '?status=OPEN',
       icon: CircleAlert,
     },
     {
