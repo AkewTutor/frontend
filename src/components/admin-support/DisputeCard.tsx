@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { generatePath, Link } from 'react-router-dom';
 import { ROUTES } from '@/constants';
@@ -32,8 +32,8 @@ const ACTION_OPTIONS: { value: ResolutionAction; label: string }[] = [
   { value: 'TUTOR_SUSPENDED', label: 'Tutor suspended' },
 ];
 
-const FIELD_CLASS =
-  'w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60';
+const humanize = (value: string) => value[0] + value.slice(1).replaceAll('_', ' ').toLowerCase();
+const FIELD_CLASS = 'w-full text-sm disabled:cursor-not-allowed disabled:opacity-60';
 
 export default function DisputeCard({
   complaint,
@@ -42,11 +42,17 @@ export default function DisputeCard({
   isSubmitting = false,
 }: DisputeCardProps) {
   const uid = useId();
+  const [preview, setPreview] = useState(false);
   const [status, setStatus] = useState<FormStatus>('UNDER_REVIEW');
   const [action, setAction] = useState<ResolutionAction | ''>('');
   const [membershipId, setMembershipId] = useState('');
   const [notes, setNotes] = useState('');
   const [reporterMessage, setReporterMessage] = useState('');
+
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (preview) previewHeading.current?.focus();
+  }, [preview]);
 
   const isClosed = complaint.status === 'RESOLVED' || complaint.status === 'DISMISSED';
   const candidates = complaint.candidateMemberships ?? [];
@@ -71,12 +77,17 @@ export default function DisputeCard({
   };
 
   const needsAction = status === 'RESOLVED' && action === '';
-  const needsMembership = action === 'REFUND_ISSUED' && membershipId === '';
+  const needsMembership =
+    action === 'REFUND_ISSUED' && selectedMembership?.refundPreviewAmount == null;
   const canSubmit = !isSubmitting && notes.trim() !== '' && !needsAction && !needsMembership;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
+    setPreview(true);
+  };
+  function confirmUpdate() {
+    if (!preview || !canSubmit) return;
 
     // The refund amount is always server-computed (H4 fix): only the membership id is sent.
     const body: DisputeResolutionBody = {
@@ -87,25 +98,27 @@ export default function DisputeCard({
       ...(action === 'REFUND_ISSUED' ? { affectedCohortMembershipId: membershipId } : {}),
     };
     onResolve(body);
-  };
+  }
 
   return (
-    <article className="space-y-4 rounded-lg border border-neutral-200 p-4">
-      <header className="flex flex-wrap items-center gap-2">
-        <h3 className="font-semibold">{complaint.category.replace(/_/g, ' ')}</h3>
-        <StatusBadge status={complaint.status} />
-        <span className="text-sm text-neutral-600">
-          Reported by{' '}
-          {reporterName
-            ? `${reporterName} (${complaint.reporterRole.toLowerCase()})`
-            : complaint.reporterRole.toLowerCase()}{' '}
-          on {new Date(complaint.createdAt).toLocaleDateString()}
-        </span>
+    <article className="space-y-4 text-sm">
+      <header>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-xl font-bold">{humanize(complaint.category)}</h3>
+          <StatusBadge className="case-status" status={complaint.status} />
+        </div>
+        <p className="mt-2">
+          Reported by <strong>{reporterName || humanize(complaint.reporterRole)}</strong>{' '}
+          {reporterName && '(' + humanize(complaint.reporterRole) + ')'}
+        </p>
+        <time className="case-meta" dateTime={complaint.createdAt}>
+          {new Date(complaint.createdAt).toLocaleString()}
+        </time>
       </header>
-
-      <p className="whitespace-pre-wrap text-sm">{complaint.description}</p>
-
-      <ul className="space-y-1 text-sm">
+      <p className="rounded-xl bg-muted p-4 leading-relaxed whitespace-pre-wrap">
+        {complaint.description}
+      </p>
+      <ul className="space-y-2 text-xs text-muted-foreground empty:hidden">
         {complaint.relatedThreadId && (
           <li>
             <Link
@@ -141,13 +154,28 @@ export default function DisputeCard({
       </ul>
 
       {isClosed ? (
-        <section aria-label="Resolution outcome" className="text-sm">
+        <section aria-label="Resolution outcome" className="space-y-3 border-t pt-4">
+          <h3 className="font-bold text-base">Outcome</h3>
           <p>
-            Outcome:{' '}
-            {complaint.resolutionAction ? complaint.resolutionAction.replace(/_/g, ' ') : 'None'}
+            {complaint.resolutionAction
+              ? humanize(complaint.resolutionAction)
+              : humanize(complaint.status)}
           </p>
-          {complaint.resolutionNotes && <p>Notes: {complaint.resolutionNotes}</p>}
-          {complaint.reporterMessage && <p>Message to reporter: {complaint.reporterMessage}</p>}
+          {complaint.resolvedAt && (
+            <p className="case-meta">Closed {new Date(complaint.resolvedAt).toLocaleString()}</p>
+          )}
+          {complaint.resolutionNotes && (
+            <div>
+              <h4 className="font-semibold">Resolution notes</h4>
+              <p className="whitespace-pre-wrap">{complaint.resolutionNotes}</p>
+            </div>
+          )}
+          {complaint.reporterMessage && (
+            <div>
+              <h4 className="font-semibold">Message to reporter</h4>
+              <p className="whitespace-pre-wrap">{complaint.reporterMessage}</p>
+            </div>
+          )}
           {complaint.resolutionAction === 'TUTOR_SUSPENDED' && (
             <p>
               <Link className="underline" to={ROUTES.ADMIN_PEOPLE}>
@@ -156,16 +184,83 @@ export default function DisputeCard({
             </p>
           )}
         </section>
+      ) : preview ? (
+        <section className="space-y-3 border-t pt-4" aria-label="Confirm update">
+          <h3 ref={previewHeading} tabIndex={-1} className="scroll-mt-20 text-base font-bold">
+            Review update
+          </h3>
+          <div className="space-y-2 rounded-xl bg-muted p-4">
+            <p>
+              <strong>New status</strong> · {humanize(status)}
+            </p>
+            {action && (
+              <p>
+                <strong>Action</strong> · {humanize(action)}
+              </p>
+            )}
+            {action === 'TUTOR_SUSPENDED' && (
+              <p>This suspends the linked tutor. Active classes may need reassignment.</p>
+            )}
+            {action === 'WARNING_ISSUED' && (
+              <p>The tutor will receive your resolution notes in the warning.</p>
+            )}
+            {action === 'REFUND_ISSUED' && (
+              <p>
+                Refund for {selectedMembership?.studentDisplayName} · ETB{' '}
+                {selectedMembership?.refundPreviewAmount}. The server recalculates the amount on
+                confirmation.
+              </p>
+            )}
+            <h4 className="font-semibold">Resolution notes</h4>
+            <p className="whitespace-pre-wrap">{notes.trim()}</p>
+            <p>
+              The reporter will receive a status update
+              {reporterMessage.trim() ? ' with this message.' : '.'}
+            </p>
+            {reporterMessage.trim() && (
+              <p className="whitespace-pre-wrap">{reporterMessage.trim()}</p>
+            )}
+          </div>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              className="rounded-xl"
+              disabled={isSubmitting}
+              onClick={() => setPreview(false)}
+            >
+              Edit
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              className="rounded-xl"
+              loading={isSubmitting}
+              disabled={!canSubmit}
+              onClick={confirmUpdate}
+            >
+              Confirm update
+            </Button>
+          </div>
+        </section>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-3" aria-label="Resolve dispute">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-4 border-t pt-4"
+          aria-label="Resolve dispute"
+        >
+          <h3 className="text-base font-bold">Update complaint</h3>
           {complaint.resolutionNotes && (
-            <p className="text-sm">Latest note: {complaint.resolutionNotes}</p>
+            <p className="text-sm">
+              <strong>Latest note</strong> · {complaint.resolutionNotes}
+            </p>
           )}
           <div className="space-y-1">
             <Label htmlFor={`${uid}-status`}>Status</Label>
             <select
               id={`${uid}-status`}
-              className={FIELD_CLASS}
+              className={'workspace-picker ' + FIELD_CLASS}
               value={status}
               onChange={onStatusChange}
             >
@@ -182,7 +277,7 @@ export default function DisputeCard({
               <Label htmlFor={`${uid}-action`}>Resolution action</Label>
               <select
                 id={`${uid}-action`}
-                className={FIELD_CLASS}
+                className={'workspace-picker ' + FIELD_CLASS}
                 value={action}
                 onChange={onActionChange}
                 disabled={status !== 'RESOLVED'}
@@ -202,14 +297,14 @@ export default function DisputeCard({
                 ))}
               </select>
               {!canRefund && (
-                <p className="text-xs text-neutral-600">
+                <p className="text-xs text-muted-foreground">
                   {candidates.length === 0
                     ? 'Refund unavailable: no student membership could be identified for this complaint.'
                     : 'Refund unavailable: no linked student has a paid billing cycle with sessions left to refund.'}
                 </p>
               )}
               {!canSuspend && (
-                <p className="text-xs text-neutral-600">
+                <p className="text-xs text-muted-foreground">
                   Suspension unavailable: this complaint is not linked to a cohort or session with
                   an identifiable tutor.
                 </p>
@@ -222,7 +317,7 @@ export default function DisputeCard({
               <Label htmlFor={`${uid}-membership`}>Affected student</Label>
               <select
                 id={`${uid}-membership`}
-                className={FIELD_CLASS}
+                className={'workspace-picker ' + FIELD_CLASS}
                 value={membershipId}
                 onChange={(e) => setMembershipId(e.target.value)}
               >
@@ -240,8 +335,7 @@ export default function DisputeCard({
               </select>
               {selectedMembership?.refundPreviewAmount != null && (
                 <p data-testid="refund-preview" className="text-sm">
-                  Refund preview (read-only, calculated by the server): ETB{' '}
-                  {selectedMembership.refundPreviewAmount}
+                  Estimated refund · ETB {selectedMembership.refundPreviewAmount}
                 </p>
               )}
             </div>
@@ -249,6 +343,11 @@ export default function DisputeCard({
 
           <div className="space-y-1">
             <Label htmlFor={`${uid}-notes`}>Resolution notes</Label>
+            {action === 'WARNING_ISSUED' && (
+              <p role="alert" className="text-sm font-semibold">
+                The tutor will receive these notes in the warning.
+              </p>
+            )}
             <textarea
               id={`${uid}-notes`}
               className={FIELD_CLASS}
@@ -269,33 +368,17 @@ export default function DisputeCard({
               value={reporterMessage}
               onChange={(e) => setReporterMessage(e.target.value)}
             />
-            <p className="text-xs text-neutral-600">
-              The reporter will see this message. Resolution notes above stay internal.
+            <p className="text-xs text-muted-foreground">
+              The reporter receives this message with the status update.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={!canSubmit} loading={isSubmitting}>
-              Submit resolution
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={isSubmitting || notes.trim() === ''}
-              onClick={() =>
-                onResolve({
-                  status: 'DISMISSED',
-                  resolutionNotes: notes.trim(),
-                  ...(reporterMessage.trim() ? { reporterMessage: reporterMessage.trim() } : {}),
-                })
-              }
-            >
-              Dismiss complaint
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs text-muted-foreground">Resolution notes are required.</span>
+            <Button type="submit" size="sm" className="rounded-xl" disabled={!canSubmit}>
+              Review update
             </Button>
           </div>
-          <p className="text-xs text-neutral-600">
-            Resolution notes are required to submit or dismiss.
-          </p>
         </form>
       )}
     </article>

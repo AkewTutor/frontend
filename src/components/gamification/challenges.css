@@ -27,6 +27,41 @@
   .challenge-trail {
     animation: mark-trail 850ms ease-out both;
   }
+  .challenge-pennant {
+    transform-origin: 275px 28px;
+    animation: summit-breeze 2.8s ease-in-out infinite;
+  }
+  .challenge-sun {
+    animation: summit-sun 8s ease-in-out infinite alternate;
+  }
+  .challenge-birds {
+    animation: summit-glide 6s ease-in-out infinite alternate;
+  }
+  @keyframes summit-breeze {
+    0%,
+    100% {
+      transform: skewY(2deg);
+    }
+    32% {
+      transform: skewY(-6deg) scaleX(0.93);
+    }
+    62% {
+      transform: skewY(4deg) scaleX(0.98);
+    }
+    83% {
+      transform: skewY(-2deg);
+    }
+  }
+  @keyframes summit-sun {
+    to {
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes summit-glide {
+    to {
+      transform: translate(-24px, -11px);
+    }
+  }
   .challenge-fill {
     transform-origin: left;
     animation: show-progress 450ms ease-out both;

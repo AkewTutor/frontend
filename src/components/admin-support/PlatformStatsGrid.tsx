@@ -1,30 +1,56 @@
+import { ArrowUpRight, CircleAlert, Clock3, Video, Wallet } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '@/constants';
 import type { PlatformHealth } from '@/types';
 
-interface PlatformStatsGridProps {
-  health: PlatformHealth;
-}
-
-export default function PlatformStatsGrid({ health }: PlatformStatsGridProps) {
+export default function PlatformStatsGrid({ health }: { health: PlatformHealth }) {
   const stats = [
-    { label: 'Open disputes', value: health.openDisputes },
-    { label: 'Overdue match approvals', value: health.overdueMatchApprovals },
-    { label: 'Recording compliance escalations', value: health.recordingComplianceEscalations },
-    { label: 'Pending payout batches', value: health.pendingPayoutBatches },
+    {
+      label: 'Open complaints',
+      value: health.openDisputes,
+      to: ROUTES.ADMIN_DISPUTES + '?status=OPEN',
+      icon: CircleAlert,
+    },
+    {
+      label: 'Overdue approvals',
+      value: health.overdueMatchApprovals,
+      to: ROUTES.ADMIN_MATCHING_QUEUE,
+      icon: Clock3,
+    },
+    {
+      label: 'Escalated recordings',
+      value: health.recordingComplianceEscalations,
+      to: ROUTES.ADMIN_RECORDING_COMPLIANCE,
+      icon: Video,
+    },
+    {
+      label: 'Pending payouts',
+      value: health.pendingPayoutBatches,
+      to: ROUTES.ADMIN_PAYOUTS,
+      icon: Wallet,
+    },
   ];
 
   return (
-    <div className="flex flex-col gap-space-sm">
-      <ul className="grid grid-cols-1 gap-space-sm sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map(({ label, value }) => (
-          <li key={label} className="rounded-m bg-white p-6 shadow-card">
-            <p className="text-s text-muted-foreground">{label}</p>
-            <p className="text-l font-bold text-primary">{value}</p>
+    <>
+      <ul className="divide-y divide-white/15">
+        {stats.map(({ label, value, to, icon: Icon }) => (
+          <li key={label}>
+            <Link
+              to={to}
+              className="group -mx-2 flex min-h-11 items-center gap-3 rounded-lg px-2 text-sm hover:bg-white/10"
+            >
+              <Icon size={17} className="shrink-0 text-[#9eeadf]" />
+              <span>{label}</span>
+              <strong className="ml-auto text-base tabular-nums">{value}</strong>
+              <ArrowUpRight size={16} className="opacity-70 group-hover:opacity-100" />
+            </Link>
           </li>
         ))}
       </ul>
-      <p className="text-s text-muted-foreground">
+      <p className="mt-3 text-xs text-[#c0efeb]">
         Last updated {new Date(health.generatedAt).toLocaleString()}
       </p>
-    </div>
+    </>
   );
 }

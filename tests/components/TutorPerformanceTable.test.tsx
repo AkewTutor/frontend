@@ -54,6 +54,39 @@ describe('TutorPerformanceTable', () => {
     }
   });
 
+  it('keeps badges, groups and misses visible and filters from the full overview', () => {
+    const response = ok();
+    Object.assign(response.data, {
+      summary: {
+        byGroups: { none: 10, one: 20, multiple: 30 },
+        activeGroups: 80,
+        completedSessions: 750,
+        tutorMisses: 6,
+        badges: 8,
+      },
+    });
+    mocks.useTutorPerformance.mockReturnValue(response);
+    render(<TutorPerformanceTable />);
+    expect(screen.queryByText('More')).toBeNull();
+    expect(screen.getByText('Abebe Kebede').closest('tr')!.querySelector('details')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(screen.getByRole('button', { name: '2 or more active groups 30' }));
+    expect(mocks.useTutorPerformance).toHaveBeenLastCalledWith(
+      expect.objectContaining({ groups: 'multiple', page: 1 })
+    );
+    fireEvent.change(screen.getByLabelText('Sort by'), {
+      target: { value: 'tutorCausedMissCount' },
+    });
+    expect(mocks.useTutorPerformance).toHaveBeenLastCalledWith(
+      expect.objectContaining({ groups: 'multiple', sortBy: 'tutorCausedMissCount' })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filter' }));
+    expect(mocks.useTutorPerformance).toHaveBeenLastCalledWith({
+      page: 1,
+      limit: 20,
+      sortBy: 'tutorCausedMissCount',
+    });
+  });
   it('pagination changes only page', () => {
     render(<TutorPerformanceTable />);
 
@@ -79,12 +112,12 @@ describe('TutorPerformanceTable', () => {
     });
   });
 
-  it('disables Previous on the first page and Next on the last', () => {
+  it('hides pagination on a single page', () => {
     mocks.useTutorPerformance.mockReturnValue(ok(1));
     render(<TutorPerformanceTable />);
 
-    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Previous' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
   });
 
   it('shows an empty state when there are no tutors', () => {

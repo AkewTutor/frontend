@@ -32,7 +32,11 @@ const mockList = (complaints: unknown[], total = complaints.length) =>
     error: null,
   } as never);
 
-const renderPage = () => render(createElement(SubmitComplaintPage));
+const renderPage = () => {
+  const view = render(createElement(SubmitComplaintPage));
+  fireEvent.click(screen.getByRole('button', { name: 'View history' }));
+  return view;
+};
 
 describe('SubmitComplaintPage', () => {
   beforeEach(() => {
@@ -40,7 +44,34 @@ describe('SubmitComplaintPage', () => {
     mockList([row('c1'), row('c2', 'RESOLVED', 'PAYMENT_ISSUE')]);
   });
 
-  it('hosts the form above the caller own complaint history', () => {
+  it('distinguishes an empty filter from an empty history', () => {
+    mockList([]);
+    renderPage();
+    fireEvent.change(screen.getByLabelText('Filter by status'), { target: { value: 'OPEN' } });
+    expect(screen.getByRole('status')).toHaveTextContent('No complaints match this status.');
+  });
+  it('keeps the form available when retrying a history error', () => {
+    const refetch = vi.fn();
+    vi.mocked(useMyComplaints).mockReturnValue({ error: new Error('offline'), refetch } as never);
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(refetch).toHaveBeenCalledOnce();
+    expect(screen.getByTestId('complaint-form')).toBeInTheDocument();
+  });
+
+  it('loads history only on request and returns to the same form', () => {
+    render(createElement(SubmitComplaintPage));
+    const form = screen.getByTestId('complaint-form');
+    expect(form).toBeVisible();
+    expect(useMyComplaints).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'View history' }));
+    expect(form).not.toBeVisible();
+    expect(screen.getByTestId('complaint-c1')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to form' }));
+    expect(form).toBeVisible();
+    expect(screen.queryByTestId('complaint-c1')).toBeNull();
+  });
+  it('shows only the caller?s history when requested', () => {
     renderPage();
     expect(screen.getByTestId('complaint-form')).toBeInTheDocument();
     expect(screen.getByTestId('complaint-c1')).toBeInTheDocument();

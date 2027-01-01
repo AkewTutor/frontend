@@ -10,6 +10,7 @@ declare const process: { env: Record<string, string | undefined> };
 const mocks = vi.hoisted(() => ({ useActivityHistory: vi.fn() }));
 vi.mock('@/hooks/useAdminReporting', () => ({
   useActivityHistory: mocks.useActivityHistory,
+  usePlatformHealth: () => ({}),
 }));
 
 const ev = (id: string, relatedEntityType: string, eventType = 'DISPUTE') => ({
@@ -121,13 +122,52 @@ describe('ActivityHistoryTable', () => {
     expect(screen.queryByText(/9:30/)).not.toBeInTheDocument();
   });
 
-  it('renders the event type through StatusBadge', () => {
-    mocks.useActivityHistory.mockReturnValue(ok([ev('1', 'Cohort', 'TUTOR_VERIFICATION')]));
+  it('filters from the full period breakdown and resets from the centre button', () => {
+    const data = {
+      ...ok().data,
+      countsByType: {
+        PAYMENT: 70,
+        DISPUTE: 30,
+        TUTOR_VERIFICATION: 0,
+        BOOKING: 0,
+        PAYOUT: 0,
+        REFUND: 0,
+      },
+    };
+    mocks.useActivityHistory.mockReturnValue({ ...ok(), data });
     renderTable();
-
-    expect(document.querySelector('[data-status="TUTOR_VERIFICATION"]')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(screen.getByText(/Complaints/, { selector: 'title' }));
+    expect(mocks.useActivityHistory).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1, eventType: 'DISPUTE' })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Payments 70' }));
+    expect(screen.getByLabelText('Event type')).toHaveValue('PAYMENT');
+    fireEvent.click(screen.getByRole('button', { name: 'Show all events' }));
+    expect(screen.getByLabelText('Event type')).toHaveValue('');
   });
-
+  it('labels the reporter and lets an admin search by their displayed identity', () => {
+    const result = ok();
+    Object.assign(result.data.events[0], { personName: 'Hana M.' });
+    mocks.useActivityHistory.mockReturnValue(result);
+    render(
+      <MemoryRouter>
+        <ActivityHistoryTable search="hana" />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('Hana M.').parentElement).toHaveTextContent('Filed by Hana M.');
+  });
+  it('shows the category and current status without exposing complaint text', () => {
+    const result = ok();
+    Object.assign(result.data.events[0], {
+      category: 'SESSION_ISSUE',
+      currentStatus: 'UNDER_REVIEW',
+    });
+    mocks.useActivityHistory.mockReturnValue(result);
+    renderTable();
+    expect(screen.getByText('Session issue')).toBeVisible();
+    expect(screen.getByText('Under review')).toBeVisible();
+  });
   it('links only entity types that have an admin route', () => {
     mocks.useActivityHistory.mockReturnValue(
       ok([
@@ -142,7 +182,7 @@ describe('ActivityHistoryTable', () => {
     renderTable();
 
     const hrefOf = (id: string) =>
-      screen.getByText(`Summary ${id}`).closest('tr')!.querySelector('a')?.getAttribute('href');
+      screen.getByText(`#e-${id}`).closest('tr')!.querySelector('a')?.getAttribute('href');
 
     expect(hrefOf('1')).toBe(ROUTES.ADMIN_DISPUTES);
     expect(hrefOf('2')).toBe(ROUTES.ADMIN_TUTOR_VERIFICATION);

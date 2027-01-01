@@ -19,8 +19,9 @@ export default function AppHeader({ menuOpen, onMenuClick, night, toggleTheme }:
 
   const parent = user?.role === 'PARENT';
   const tutor = user?.role === 'TUTOR';
-  const workspace = parent || tutor || user?.role === 'STUDENT';
-  const role = parent ? 'Parent' : tutor ? 'Tutor' : 'Student';
+  const admin = user?.role === 'ADMIN';
+  const workspace = admin || parent || tutor || user?.role === 'STUDENT';
+  const role = admin ? 'Admin' : parent ? 'Parent' : tutor ? 'Tutor' : 'Student';
   return (
     <header
       className={
@@ -53,7 +54,7 @@ export default function AppHeader({ menuOpen, onMenuClick, night, toggleTheme }:
           >
             <FontAwesomeIcon icon={faBars} />
           </button>
-          <Link to={ROUTES.LANDING} className="flex items-center gap-2">
+          <Link to={admin ? ROUTES.ADMIN_HOME : ROUTES.LANDING} className="flex items-center gap-2">
             {workspace ? (
               <span className="student-logo text-2xl sm:text-3xl font-extrabold tracking-tight text-[#003B46] dark:text-white">
                 akew<span className="text-[#ff8875]">.</span>
@@ -77,11 +78,13 @@ export default function AppHeader({ menuOpen, onMenuClick, night, toggleTheme }:
           {workspace && user ? (
             <Link
               to={
-                parent
-                  ? ROUTES.PARENT_GUARDIAN_SETTINGS
-                  : tutor
-                    ? ROUTES.TUTOR_PROFILE
-                    : ROUTES.STUDENT_PROFILE
+                admin
+                  ? ROUTES.ADMIN_HOME
+                  : parent
+                    ? ROUTES.PARENT_GUARDIAN_SETTINGS
+                    : tutor
+                      ? ROUTES.TUTOR_PROFILE
+                      : ROUTES.STUDENT_PROFILE
               }
               className="hidden items-center gap-2 sm:flex"
             >

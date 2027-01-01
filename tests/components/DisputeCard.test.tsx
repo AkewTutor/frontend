@@ -131,7 +131,9 @@ describe('DisputeCard', () => {
     choose('Resolution action', 'REFUND_ISSUED');
     choose('Affected student', 'm1');
     choose('Resolution notes', 'Tutor no-show confirmed.');
-    fireEvent.click(screen.getByRole('button', { name: /submit resolution/i }));
+    fireEvent.click(screen.getByRole('button', { name: /review update/i }));
+    expect(onResolve).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm update' }));
 
     expect(onResolve).toHaveBeenCalledTimes(1);
     const body = onResolve.mock.calls[0][0];
@@ -145,6 +147,19 @@ describe('DisputeCard', () => {
     expect(JSON.stringify(body)).not.toContain('50.00');
   });
 
+  it('makes tutor warning visibility explicit and keeps drafts when editing a preview', () => {
+    renderCard(withMemberships);
+    choose('Status', 'RESOLVED');
+    choose('Resolution action', 'WARNING_ISSUED');
+    expect(screen.getByRole('alert')).toHaveTextContent('tutor will receive');
+    choose('Resolution notes', 'Arrive on time.');
+    choose('Message to the reporter (optional)', 'We reviewed the complaint.');
+    fireEvent.click(screen.getByRole('button', { name: 'Review update' }));
+    expect(screen.getByText(/tutor will receive your resolution notes/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.getByLabelText('Resolution notes')).toHaveValue('Arrive on time.');
+    expect(onResolve).not.toHaveBeenCalled();
+  });
   it('TUTOR_SUSPENDED is enabled when the complaint is linked to a cohort', () => {
     renderCard({ relatedCohortId: 'cohort-1' });
     choose('Status', 'RESOLVED');
@@ -165,7 +180,7 @@ describe('DisputeCard', () => {
 
   it('submit stays disabled until notes and the required choices are present', () => {
     renderCard(withMemberships);
-    const submit = screen.getByRole('button', { name: /submit resolution/i });
+    const submit = screen.getByRole('button', { name: /review update/i });
     expect(submit).toBeDisabled();
 
     choose('Resolution notes', 'Looking into it.');
@@ -185,7 +200,9 @@ describe('DisputeCard', () => {
     renderCard(withMemberships);
     choose('Status', 'DISMISSED');
     choose('Resolution notes', 'Not a policy violation.');
-    fireEvent.click(screen.getByRole('button', { name: /submit resolution/i }));
+    fireEvent.click(screen.getByRole('button', { name: /review update/i }));
+    expect(onResolve).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm update' }));
 
     expect(onResolve).toHaveBeenCalledWith({
       status: 'DISMISSED',
@@ -201,7 +218,7 @@ describe('DisputeCard', () => {
     });
 
     expect(screen.getByText(/Warned the tutor\./)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /submit resolution/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /review update/i })).toBeNull();
     expect(screen.queryByLabelText('Resolution action')).toBeNull();
   });
 });

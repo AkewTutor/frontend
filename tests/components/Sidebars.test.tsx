@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import { matchRoutes, MemoryRouter } from 'react-router-dom';
 import { describe, it, expect } from 'vitest';
@@ -51,7 +52,11 @@ describe('role sidebars', () => {
   it('lists each admin destination on Admin Home and keeps it behind the admin guard', () => {
     render(
       <MemoryRouter initialEntries={[ROUTES.ADMIN_HOME]}>
-        <AdminHomePage />
+        <QueryClientProvider
+          client={new QueryClient({ defaultOptions: { queries: { enabled: false } } })}
+        >
+          <AdminHomePage />
+        </QueryClientProvider>
       </MemoryRouter>
     );
     const nav = within(screen.getByRole('navigation', { name: 'Admin quick links' }));

@@ -1,27 +1,52 @@
+import { useState } from 'react';
+import '@/components/common/workspacePicker.css';
+import './reports.css';
+import { Search } from 'lucide-react';
 import ActivityHistoryTable from '@/components/admin-support/ActivityHistoryTable';
-import PlatformStatsGrid from '@/components/admin-support/PlatformStatsGrid';
 import TutorPerformanceTable from '@/components/admin-support/TutorPerformanceTable';
-import { usePlatformHealth } from '@/hooks/useAdminReporting';
 
 export default function PlatformReportsPage() {
-  const { data: health, isLoading, isError } = usePlatformHealth();
+  const [activity, setActivity] = useState(true);
+  const [query, setQuery] = useState('');
+  const search = query.trim().toLowerCase();
 
   return (
-    <div className="flex flex-col gap-space-lg p-6">
-      <h1 className="text-l font-bold">Platform reports</h1>
-
-      <section aria-label="Platform statistics">
-        {isLoading && <p className="text-s text-muted-foreground">Loading statistics…</p>}
-        {isError && (
-          <p role="alert" className="text-s text-destructive">
-            Could not load platform statistics.
-          </p>
-        )}
-        {health && <PlatformStatsGrid health={health} />}
-      </section>
-
-      <TutorPerformanceTable />
-      <ActivityHistoryTable />
+    <div className="reports mx-auto max-w-[1200px] space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-extrabold sm:text-3xl">Platform reports</h1>
+        <label className="flex min-h-10 w-full items-center gap-2 rounded-xl border bg-card px-3 focus-within:ring-2 focus-within:ring-primary sm:w-80">
+          <Search size={17} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={activity ? 'Search events on this page' : 'Search tutors on this page'}
+            aria-label="Search this report page"
+            className="w-full min-w-0 bg-transparent text-sm outline-none"
+          />
+        </label>
+      </div>
+      <div role="group" aria-label="Report view" className="flex gap-6 border-b">
+        {['Activity', 'Tutors'].map((label, i) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={activity === (i === 0)}
+            onClick={() => {
+              setActivity(i === 0);
+              setQuery('');
+            }}
+            className="-mb-px min-h-10 border-b-2 border-transparent px-1 text-sm font-bold text-muted-foreground hover:text-primary aria-pressed:border-primary aria-pressed:text-primary"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {activity ? (
+        <ActivityHistoryTable search={search} clearSearch={() => setQuery('')} />
+      ) : (
+        <TutorPerformanceTable search={search} clearSearch={() => setQuery('')} />
+      )}
     </div>
   );
 }

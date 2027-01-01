@@ -3,21 +3,24 @@ import { studentPath } from '@/lib/studentPath';
 import { useEffect, useRef, useState } from 'react';
 import { Search, Moon, Sun, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { STUDENT_NAV, PARENT_NAV, TUTOR_NAV } from './navItems';
+import { ADMIN_NAV, STUDENT_NAV, PARENT_NAV, TUTOR_NAV } from './navItems';
 
 export default function StudentTools({
   role,
   night,
   toggleTheme,
 }: {
-  role: 'Parent' | 'Student' | 'Tutor';
+  role: 'Admin' | 'Parent' | 'Student' | 'Tutor';
   night?: boolean;
   toggleTheme?: () => void;
 }) {
-  const items = { Parent: PARENT_NAV, Student: STUDENT_NAV, Tutor: TUTOR_NAV }[role];
+  const items = { Admin: ADMIN_NAV, Parent: PARENT_NAV, Student: STUDENT_NAV, Tutor: TUTOR_NAV }[
+    role
+  ];
   const { pathname, search } = useLocation();
   const current = items.find((item) => item.to === pathname);
   const isHome =
+    pathname === ROUTES.ADMIN_HOME ||
     pathname === ROUTES.STUDENT_HOME ||
     pathname === ROUTES.TUTOR_HOME ||
     pathname === ROUTES.PARENT_HOME;

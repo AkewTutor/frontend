@@ -1,3 +1,4 @@
+import '@/components/common/workspacePicker.css';
 import { useSearchParams } from 'react-router-dom';
 import { useState, type ReactNode } from 'react';
 import { faUserGroup } from '@fortawesome/free-solid-svg-icons';
@@ -60,7 +61,7 @@ function ParentScope({ children, studentId, onStudentChange }: StudentScopeProps
             id="student-select"
             value={studentId && studentId !== selected ? '' : selected}
             onChange={(e) => (onStudentChange ?? setPicked)(e.target.value)}
-            className="h-11 min-w-0 max-w-full rounded-xl border border-input bg-card px-3 text-sm text-foreground"
+            className="workspace-picker h-11 min-w-0 max-w-full rounded-xl border border-input bg-card px-3 text-sm text-foreground"
           >
             {studentId && studentId !== selected && (
               <option value="" disabled>

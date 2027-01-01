@@ -660,6 +660,11 @@ export type ActivityEventType =
   'BOOKING' | 'PAYMENT' | 'DISPUTE' | 'TUTOR_VERIFICATION' | 'REFUND' | 'PAYOUT';
 
 export interface ActivityEvent {
+  personName?: string;
+  currentStatus?: string;
+  subject?: string;
+  category?: string;
+  amountEtb?: string;
   id: string;
   eventType: ActivityEventType;
   summary: string;
@@ -676,6 +681,7 @@ export interface Pagination {
 }
 
 export interface ActivityHistoryPage {
+  countsByType?: Record<ActivityEventType, number>;
   events: ActivityEvent[];
   page: number;
   limit: number;
@@ -694,7 +700,15 @@ export interface TutorPerformanceRow {
   createdAt: string;
 }
 
+export type TutorGroupBand = 'none' | 'one' | 'multiple';
 export interface TutorPerformancePage {
+  summary?: {
+    byGroups: Record<TutorGroupBand, number>;
+    activeGroups: number;
+    completedSessions: number;
+    tutorMisses: number;
+    badges: number;
+  };
   tutors: TutorPerformanceRow[];
   page: number;
   limit: number;

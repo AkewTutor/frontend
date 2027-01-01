@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 
 import { QUERY_KEYS } from '@/constants';
 import api from '@/lib/axios';
@@ -7,6 +7,7 @@ import type {
   ActivityHistoryPage,
   PlatformHealth,
   TutorPerformancePage,
+  TutorGroupBand,
 } from '@/types';
 
 // GET /admin/reports/platform-health (UC-90/91). Polled every 60s.
@@ -24,9 +25,11 @@ export function useTutorPerformance(params: {
   limit?: number;
   sortBy?: string;
   verificationStatus?: string;
+  groups?: TutorGroupBand;
 }) {
   return useQuery({
     queryKey: [QUERY_KEYS.TUTOR_PERFORMANCE, params],
+    placeholderData: keepPreviousData,
     queryFn: () =>
       api
         .get<TutorPerformancePage>('/admin/reports/tutor-performance', { params })
@@ -34,14 +37,19 @@ export function useTutorPerformance(params: {
   });
 }
 
-// GET /admin/reports/activity (UC-91, FR-AD-021). Server defaults: dateRange=30d, all types. No polling.
-export function useActivityHistory(params: {
-  page?: number;
-  limit?: number;
-  dateRange?: '7d' | '30d' | '90d' | '1y' | 'all';
-  eventType?: ActivityEventType;
-}) {
+// GET /admin/reports/activity (UC-91, FR-AD-021). Server defaults: dateRange=30d, all types.
+export function useActivityHistory(
+  params: {
+    page?: number;
+    limit?: number;
+    dateRange?: '7d' | '30d' | '90d' | '1y' | 'all';
+    eventType?: ActivityEventType;
+  },
+  enabled = true
+) {
   return useQuery({
+    enabled,
+    refetchInterval: 60_000,
     queryKey: [QUERY_KEYS.ACTIVITY_HISTORY, params],
     queryFn: () =>
       api.get<ActivityHistoryPage>('/admin/reports/activity', { params }).then((r) => r.data),

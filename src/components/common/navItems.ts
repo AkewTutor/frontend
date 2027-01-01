@@ -1,6 +1,12 @@
 import {
   type LucideIcon,
   Bell,
+  Tag,
+  Percent,
+  Gavel,
+  ChartPie,
+  Megaphone,
+  FileText,
   Video,
   CalendarDays,
   ClockAlert,
@@ -26,30 +32,7 @@ import {
   Flag,
 } from 'lucide-react';
 import type { IconDefinition } from '@fortawesome/free-solid-svg-icons';
-import {
-  faBell,
-  faBook,
-  faBullhorn,
-  faCalendarDays,
-  faChartLine,
-  faChartPie,
-  faClipboardList,
-  faComments,
-  faFileLines,
-  faGavel,
-  faHouse,
-  faListCheck,
-  faMedal,
-  faMoneyBill,
-  faPercent,
-  faReceipt,
-  faTag,
-  faUserCheck,
-  faUserPlus,
-  faUsers,
-  faVideo,
-  faBolt,
-} from '@fortawesome/free-solid-svg-icons';
+import { faBell } from '@fortawesome/free-solid-svg-icons';
 
 import { ROUTES } from '@/constants';
 
@@ -324,30 +307,96 @@ export const TUTOR_GROUPS: typeof STUDENT_GROUPS = [
 ];
 export const TUTOR_NAV = TUTOR_GROUPS.flatMap((group) => group.items);
 
-export const ADMIN_NAV: NavItem[] = [
-  { label: 'Home', to: ROUTES.ADMIN_HOME, icon: faHouse, end: true },
-  { label: 'Tutor verification', to: ROUTES.ADMIN_TUTOR_VERIFICATION, icon: faUserCheck },
-  { label: 'People', to: ROUTES.ADMIN_PEOPLE, icon: faUsers },
-  { label: 'Subjects', to: ROUTES.ADMIN_SUBJECTS, icon: faBook },
-  { label: 'Matching queue', to: ROUTES.ADMIN_MATCHING_QUEUE, icon: faListCheck },
-  { label: 'Manual assignment', to: ROUTES.ADMIN_MANUAL_ASSIGNMENT, icon: faUserPlus },
-  { label: 'Recording compliance', to: ROUTES.ADMIN_RECORDING_COMPLIANCE, icon: faVideo },
-  { label: 'Library', to: ROUTES.ADMIN_LIBRARY, icon: faFileLines },
-  { label: 'Session misses', to: ROUTES.ADMIN_SESSION_MISSES, icon: faClipboardList },
-  { label: 'Reschedules', to: ROUTES.ADMIN_RESCHEDULES, icon: faCalendarDays },
-  { label: 'Assessments', to: ROUTES.ADMIN_ASSESSMENT_HISTORY, icon: faChartLine },
-  { label: 'Badges', to: ROUTES.ADMIN_BADGES, icon: faMedal },
-  { label: 'Challenges', to: ROUTES.ADMIN_CHALLENGES, icon: faBolt },
-  { label: 'Pricing', to: ROUTES.ADMIN_PRICING, icon: faTag },
-  { label: 'Promotions', to: ROUTES.ADMIN_PROMOTIONS, icon: faPercent },
-  { label: 'Refunds', to: ROUTES.ADMIN_REFUNDS, icon: faReceipt },
-  { label: 'Payouts', to: ROUTES.ADMIN_PAYOUTS, icon: faMoneyBill },
-  { label: 'Conversations', to: ROUTES.ADMIN_MESSAGING, icon: faComments },
-  { label: 'Disputes', to: ROUTES.ADMIN_DISPUTES, icon: faGavel },
-  { label: 'Reports', to: ROUTES.ADMIN_REPORTS, icon: faChartPie },
-  { label: 'Announcements', to: ROUTES.ADMIN_ANNOUNCEMENTS, icon: faBullhorn },
-  { label: 'Policies', to: ROUTES.ADMIN_POLICIES, icon: faFileLines },
+export const ADMIN_GROUPS: typeof STUDENT_GROUPS = [
+  {
+    label: 'Workspace',
+    items: [
+      { label: 'Home', to: ROUTES.ADMIN_HOME, icon: House, color: 'text-teal-600', end: true },
+      { label: 'Reports', to: ROUTES.ADMIN_REPORTS, icon: ChartPie, color: 'text-rose-600' },
+      {
+        label: 'Tutor verification',
+        to: ROUTES.ADMIN_TUTOR_VERIFICATION,
+        icon: ShieldCheck,
+        color: 'text-blue-600',
+      },
+      { label: 'People', to: ROUTES.ADMIN_PEOPLE, icon: Users, color: 'text-violet-600' },
+      { label: 'Subjects', to: ROUTES.ADMIN_SUBJECTS, icon: BookOpen, color: 'text-orange-600' },
+    ],
+  },
+  {
+    label: 'Learning',
+    items: [
+      {
+        label: 'Matching queue',
+        to: ROUTES.ADMIN_MATCHING_QUEUE,
+        icon: ClipboardCheck,
+        color: 'text-rose-600',
+      },
+      {
+        label: 'Manual assignment',
+        to: ROUTES.ADMIN_MANUAL_ASSIGNMENT,
+        icon: UserRoundPlus,
+        color: 'text-teal-600',
+      },
+      {
+        label: 'Recording compliance',
+        to: ROUTES.ADMIN_RECORDING_COMPLIANCE,
+        icon: Video,
+        color: 'text-blue-600',
+      },
+      { label: 'Library', to: ROUTES.ADMIN_LIBRARY, icon: Library, color: 'text-violet-600' },
+      {
+        label: 'Session misses',
+        to: ROUTES.ADMIN_SESSION_MISSES,
+        icon: ClockAlert,
+        color: 'text-orange-600',
+      },
+      {
+        label: 'Reschedules',
+        to: ROUTES.ADMIN_RESCHEDULES,
+        icon: CalendarDays,
+        color: 'text-rose-600',
+      },
+      {
+        label: 'Assessments',
+        to: ROUTES.ADMIN_ASSESSMENT_HISTORY,
+        icon: ChartNoAxesCombined,
+        color: 'text-teal-600',
+      },
+      { label: 'Badges', to: ROUTES.ADMIN_BADGES, icon: Award, color: 'text-blue-600' },
+      { label: 'Challenges', to: ROUTES.ADMIN_CHALLENGES, icon: Zap, color: 'text-violet-600' },
+    ],
+  },
+  {
+    label: 'Finance',
+    items: [
+      { label: 'Pricing', to: ROUTES.ADMIN_PRICING, icon: Tag, color: 'text-orange-600' },
+      { label: 'Promotions', to: ROUTES.ADMIN_PROMOTIONS, icon: Percent, color: 'text-rose-600' },
+      { label: 'Refunds', to: ROUTES.ADMIN_REFUNDS, icon: ReceiptText, color: 'text-teal-600' },
+      { label: 'Payouts', to: ROUTES.ADMIN_PAYOUTS, icon: Wallet, color: 'text-blue-600' },
+    ],
+  },
+  {
+    label: 'Support',
+    items: [
+      {
+        label: 'Conversations',
+        to: ROUTES.ADMIN_MESSAGING,
+        icon: MessagesSquare,
+        color: 'text-violet-600',
+      },
+      { label: 'Disputes', to: ROUTES.ADMIN_DISPUTES, icon: Gavel, color: 'text-orange-600' },
+      {
+        label: 'Announcements',
+        to: ROUTES.ADMIN_ANNOUNCEMENTS,
+        icon: Megaphone,
+        color: 'text-teal-600',
+      },
+      { label: 'Policies', to: ROUTES.ADMIN_POLICIES, icon: FileText, color: 'text-blue-600' },
+    ],
+  },
 ];
+export const ADMIN_NAV = ADMIN_GROUPS.flatMap((group) => group.items);
 
 // Re-exported so the bell can reuse it later without another import.
 export const NOTIFICATION_ICON = faBell;

@@ -41,8 +41,16 @@ function ConversationArt() {
           d="M87 53h37q11 0 11 11v18q0 10-10 10v10l-16-10H87q-11 0-11-10V64q0-11 11-11"
           fill="#ff8875"
         />
-        {[94, 106, 118].map((cx) => (
-          <circle key={cx} cx={cx} cy="73" r="3" fill="#003b46" />
+        {[94, 106, 118].map((cx, index) => (
+          <circle
+            className="[transform-box:fill-box] motion-safe:animate-bounce"
+            style={{ animationDelay: index * 140 + 'ms', animationIterationCount: 3 }}
+            key={cx}
+            cx={cx}
+            cy="73"
+            r="3"
+            fill="#003b46"
+          />
         ))}
       </g>
       <path

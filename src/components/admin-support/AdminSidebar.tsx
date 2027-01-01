@@ -1,6 +1,7 @@
-import SidebarNav, { type SidebarProps } from '@/components/common/SidebarNav';
-import { ADMIN_NAV } from '@/components/common/navItems';
+import { WorkspaceSidebar } from '@/components/common/StudentSidebar';
+import { type SidebarProps } from '@/components/common/SidebarNav';
+import { ADMIN_GROUPS } from '@/components/common/navItems';
 
 export default function AdminSidebar(props: SidebarProps) {
-  return <SidebarNav items={ADMIN_NAV} label="Admin navigation" {...props} />;
+  return <WorkspaceSidebar groups={ADMIN_GROUPS} label="Admin navigation" {...props} />;
 }
